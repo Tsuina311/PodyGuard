@@ -102,6 +102,9 @@ export function LimitedSeatMap({
           {long ? 'Two players sit across from two.' : 'One player on each side.'}
         </p>
       )}
+      {!seated && seatCount === 8 && (
+        <p className="text-muted mb-2 text-center text-xs">Round 1 is against the player across from you.</p>
+      )}
       {!seated && hasSeat && (
         <p className="text-muted mb-2 text-center text-xs">Tap another chair to swap seats.</p>
       )}

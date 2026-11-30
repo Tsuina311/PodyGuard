@@ -14,9 +14,8 @@ import { Panel } from '../ui/Panel';
 import { ThemeToggleCorner } from '../ui/ThemeToggle';
 import { useEventLive } from '../useEventLive';
 import { LimitedTimerDisplay } from './LimitedTimerDisplay';
-import { LimitedMatchProgress } from './LimitedMatchProgress';
-import { LimitedMatchStatus } from './LimitedMatchStatus';
-import { LIMITED_MODE_LABELS, limitedPhaseProgress, limitedSessionInProgress, participantName } from './limited-view';
+import { LimitedSwissRounds } from './LimitedSwissRounds';
+import { LIMITED_MODE_LABELS, limitedPhaseProgress, limitedSessionInProgress } from './limited-view';
 
 const PROJECTOR_SIZE_KEY = 'podyguard.limited-display.projector';
 
@@ -139,7 +138,6 @@ export function EventDisplayContent({ snapshot, projector = false }: { snapshot:
       )}
 
       {sessions.map((session) => {
-        const round = session.rounds.find((row) => row.number === session.currentRound);
         const progress = limitedPhaseProgress(session);
         const hasResults = session.rounds.some((row) => row.matches.some((match) => match.outcome && match.outcome !== 'BYE'));
         return (
@@ -157,30 +155,12 @@ export function EventDisplayContent({ snapshot, projector = false }: { snapshot:
               </div>
               <LimitedTimerDisplay timer={session.timer} roundNumber={session.currentRound} large={projector} />
             </div>
-            {round ? (
-              <div className="mb-5 grid gap-3 md:grid-cols-2">
-                {round.matches.map((match) => (
-                  <div key={match.id} className="rounded-xl border border-ink/10 p-4">
-                    <p className={projector ? 'mb-1 text-2xl font-semibold text-muted' : 'text-muted mb-1 text-xs uppercase tracking-widest'}>{match.tableLabel ?? (match.outcome === 'BYE' ? 'Bye' : `Match ${match.position}`)}</p>
-                    <p className={projector ? 'font-display text-3xl font-semibold sm:text-4xl' : 'font-display text-lg font-semibold'}>
-                      {participantName(session, match.playerAId)}
-                      {match.playerBId && <> <span className="text-muted">vs</span> {participantName(session, match.playerBId)}</>}
-                    </p>
-                    <p className={projector ? 'text-muted mt-1 text-xl' : 'text-muted mt-1 text-sm'}>
-                      <LimitedMatchStatus outcome={match.outcome} status={match.status}
-                        playerAName={participantName(session, match.playerAId)}
-                        playerBName={participantName(session, match.playerBId)} />
-                    </p>
-                    <LimitedMatchProgress match={match} />
-                  </div>
-                ))}
-              </div>
-            ) : null}
+            <LimitedSwissRounds session={session} large={projector} />
             {hasResults && session.standings.length > 0 ? (
               <div className="overflow-x-auto">
                 <table className={projector ? 'w-full min-w-[38rem] text-left text-2xl' : 'w-full min-w-[34rem] text-left text-sm'}>
                   <thead className={projector ? 'text-muted text-lg uppercase' : 'text-muted text-xs uppercase'}>
-                    <tr><th className="p-2">Rank</th><th>Name</th><th>Record</th><th>Points</th><th>MW%</th><th>OMW%</th></tr>
+                    <tr><th className="p-2">Rank</th><th>Name</th><th>Record</th><th>Points</th><th title="Match wins held by defeated opponents when you played">Win strength</th><th>MW%</th><th>OMW%</th></tr>
                   </thead>
                   <tbody className="divide-y divide-ink/5">
                     {session.standings.map((standing) => (
@@ -189,6 +169,7 @@ export function EventDisplayContent({ snapshot, projector = false }: { snapshot:
                         <td>{standing.displayName}</td>
                         <td>{standing.matchWins}-{standing.matchLosses}-{standing.draws}</td>
                         <td>{standing.points}</td>
+                        <td>{standing.strengthOfWins ?? 0}</td>
                         <td>{Math.round(standing.matchWinPercentage * 100)}%</td>
                         <td>{Math.round(standing.opponentMatchWinPercentage * 100)}%</td>
                       </tr>

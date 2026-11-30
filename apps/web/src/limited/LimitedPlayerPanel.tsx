@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import type {
   EventSnapshot,
   LimitedMatchOutcome,
@@ -67,7 +67,7 @@ export function LimitedPlayerPanel({
     participant.limitedQueueMode ?? enabled[0]?.mode ?? 'BOOSTER_DRAFT',
   );
   const [busy, setBusy] = useState(false);
-  const [trackerMatchId, setTrackerMatchId] = useState<string | null>(null);
+  const [openTrackerKey, setOpenTrackerKey] = useState<string | null>(null);
   const [gameScore, setGameScore] = useState<{ key: string; aWins: number; bWins: number } | null>(null);
   const session = activeLimitedSession(snapshot, participant.id);
   const match = currentLimitedMatch(session, participant.id);
@@ -78,6 +78,15 @@ export function LimitedPlayerPanel({
   const playerAGameWins = match?.playerAGameWins ?? currentScore?.aWins ?? Number(localScore?.[1] ?? 0);
   const playerBGameWins = match?.playerBGameWins ?? currentScore?.bWins ?? Number(localScore?.[2] ?? 0);
   const gameNumber = playerAGameWins + playerBGameWins + 1;
+  const previousGameWins: [number, number] | undefined = match?.gameWinners &&
+    [match.playerAGameWins ?? 0, match.playerBGameWins ?? 0];
+  // Older versions could write the previous board to the next game's save.
+  const gameTrackerKey = gameNumber === 1 ? trackerKey : `${trackerKey}.series.game-${gameNumber}`;
+  useEffect(() => {
+    if (openTrackerKey && (openTrackerKey !== gameTrackerKey || match?.outcome)) {
+      setOpenTrackerKey(null);
+    }
+  }, [openTrackerKey, gameTrackerKey, match?.outcome]);
   const self = session?.participants.find(
     (row) => row.participantId === participant.id,
   );
@@ -145,7 +154,7 @@ export function LimitedPlayerPanel({
       token,
       session.id,
       match.id,
-      { outcome, ...score },
+      { outcome, ...score, ...(previousGameWins && { previousGameWins }) },
     );
     remember(result.session);
   }
@@ -160,12 +169,12 @@ export function LimitedPlayerPanel({
     } else {
       if (!session) return;
       const result = await reportLimitedProgress(snapshot.event.joinCode, token, session.id, match.id,
-        { playerAGameWins: aWins, playerBGameWins: bWins });
+        { playerAGameWins: aWins, playerBGameWins: bWins, previousGameWins });
       remember(result.session);
       writeStored(scoreKey, `${aWins}-${bWins}`);
       setGameScore({ key: scoreKey, aWins, bWins });
     }
-    setTrackerMatchId(null);
+    setOpenTrackerKey(null);
   }
 
   const seatCount =
@@ -186,14 +195,14 @@ export function LimitedPlayerPanel({
     void act(async () => {
       if (!session.timer) await confirmLimitedPlay(snapshot.event.joinCode, token, session.id);
       const result = await reportLimitedProgress(snapshot.event.joinCode, token, session.id, match.id,
-        { playerAGameWins, playerBGameWins, startGame: true });
+        { playerAGameWins, playerBGameWins, startGame: true, previousGameWins });
       remember(result.session);
-      if (tracker) setTrackerMatchId(match.id);
+      if (tracker) setOpenTrackerKey(gameTrackerKey);
     });
   }
 
   if (
-    trackerMatchId === match?.id &&
+    openTrackerKey === gameTrackerKey &&
     session &&
     match?.playerBId &&
     !match.outcome
@@ -209,7 +218,8 @@ export function LimitedPlayerPanel({
         ) : null}
         <Suspense fallback={null}>
           <TrackerView
-            storageKey={gameNumber === 1 ? trackerKey : `${trackerKey}.game-${gameNumber}`}
+            key={gameTrackerKey}
+            storageKey={gameTrackerKey}
             players={[
               { id: participant.id, name: participant.displayName, commanders: [] },
               {
@@ -224,9 +234,9 @@ export function LimitedPlayerPanel({
             onFinish={(winnerId) =>
               recordGameWin(winnerId === match.playerAId ? 'PLAYER_A_WIN' : 'PLAYER_B_WIN')
             }
-            onQuit={() => setTrackerMatchId(null)}
+            onQuit={() => setOpenTrackerKey(null)}
             onOpenDesk={onOpenDesk && (() => {
-              setTrackerMatchId(null);
+              setOpenTrackerKey(null);
               onOpenDesk();
             })}
           />

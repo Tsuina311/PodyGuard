@@ -1,9 +1,12 @@
+import { randomUUID } from 'node:crypto';
 import type { Page } from '@playwright/test';
 import type { PlaygroupOverview, PublicLimitedSession } from '@podyguard/shared';
 import { expect, test } from './fixtures';
 import { createLimitedEvent, joinAsPlayer, prepareApp } from './helpers';
 
-async function seedDraftPlaygroup(host: Page, count: number, name = 'Draft Night Playgroup') {
+async function seedDraftPlaygroup(host: Page, count: number, label = 'Draft Night Playgroup') {
+  // The demo account and its playgroups persist across tests and retries.
+  const name = `${label} ${randomUUID()}`;
   const demo = await (await host.request.get('/test/demo')).json();
   const headers = { Authorization: `Bearer ${demo.token}` };
   const response = await host.request.post('/api/playgroups', {
@@ -138,7 +141,8 @@ for (const format of [
             const taken = player.getByRole('button', { name: 'Seat 1 Player 1', exact: true });
             await expect(taken).toBeDisabled();
             const openColor = await open.evaluate(button => getComputedStyle(button).backgroundColor);
-            expect(await taken.evaluate(button => getComputedStyle(button).backgroundColor)).not.toBe(openColor);
+            // The seat becomes disabled before its background transition finishes.
+            await expect(taken).not.toHaveCSS('background-color', openColor);
             expect(await open.evaluate(button => getComputedStyle(button).borderTopStyle)).toBe('dashed');
             expect(await taken.evaluate(button => getComputedStyle(button).borderTopStyle)).toBe('solid');
           }
@@ -245,7 +249,16 @@ for (const format of [
                   const opponentWin = await wins.nth(1).textContent();
                   await recordTrackedWin(player, opponentWin?.startsWith('Player 1 wins') ? 1 : 2);
                   await expect(player.getByText('Best of 3 · 0–1', { exact: true })).toBeVisible();
+                  for (const [slot, score] of [['A', '1–0'], ['B', '0–1']] as const) {
+                    await host.getByRole('button', { name: 'Edit game scores', exact: true }).click();
+                    await host.getByRole('combobox', { name: 'Game 1 winner', exact: true }).selectOption(slot);
+                    await host.getByRole('button', { name: 'Save game scores', exact: true }).click();
+                    await expect(player.getByText(`Best of 3 · ${score}`, { exact: true })).toBeVisible();
+                  }
                   await host.getByRole('tab', { name: 'Overview', exact: true }).click();
+                  const swiss = host.getByRole('region', { name: 'Swiss stage', exact: true });
+                  await expect(swiss.getByRole('heading', { name: /^Round 1/ })).toHaveAttribute('aria-current', 'step');
+                  await expect(swiss.getByText('Pairings pending', { exact: true })).toHaveCount(2);
                   const progress = host.getByTestId('limited-match-progress').filter({ hasText: 'Best of 3 · 0–1' });
                   await expect(progress).toHaveCount(1);
                   await expect(progress).toContainText('Game 2 · waiting to start');
@@ -288,6 +301,13 @@ for (const format of [
                 playerAGameWins: format.bestOf === 3 ? 2 : 1,
                 playerBGameWins: opponentWins,
               });
+              if (playgroup && round === 1) {
+                const draftSeats = new Map(session!.participants.map((person) => [person.participantId, person.draftSeat]));
+                expect(session!.rounds[0]!.matches.map((match) => [
+                  draftSeats.get(match.playerAId),
+                  draftSeats.get(match.playerBId!),
+                ])).toEqual([[1, 5], [2, 6], [3, 7], [4, 8]]);
+              }
               if (opponentWins) await expect(player.getByText('Waiting for the other matches in this round.')).toBeVisible();
               if (!corrected && round === 1) {
                 host.once('dialog', dialog => dialog.accept('E2E: winner entered backwards'));
