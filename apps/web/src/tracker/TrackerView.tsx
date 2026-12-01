@@ -477,24 +477,23 @@ const starPositionClasses = [
   'top-[30%] left-0',
 ] as const;
 
-/*
-  The skull has no element until a seat is actually knocked out, so it is
-  fetched up front and the swap never waits on the network. The reference
-  outlives the effect because a decoded bitmap belongs to its image element,
-  and a throwaway object lets the browser drop bitmap and cache entry at once.
-*/
-let warmEliminatedArt: HTMLImageElement | null = null;
+// Keep the preloaded elements alive so the browser can reuse decoded images.
+const preloadedTrackerArt = new Map<string, HTMLImageElement>();
 
-function usePreloadedEliminatedArt(): void {
+function usePreloadedTrackerArt(): void {
   useEffect(() => {
     preloadDungeonArt();
-    if (warmEliminatedArt) {
-      return;
+    const images = [
+      ELIMINATED_ART,
+      ...Object.values(COUNTER_ARTWORK).map(({ src }) => assetUrl(src)),
+    ];
+    for (const src of images) {
+      if (preloadedTrackerArt.has(src)) continue;
+      const image = new Image();
+      image.src = src;
+      preloadedTrackerArt.set(src, image);
+      void image.decode().catch(() => undefined);
     }
-    const image = new Image();
-    image.src = ELIMINATED_ART;
-    warmEliminatedArt = image;
-    void image.decode().catch(() => undefined);
   }, []);
 }
 
@@ -674,7 +673,7 @@ export function TrackerView({
   const tableShare = useTableShare(storageKey, state, eventContext, controller?.viewUrl);
   const duelBoard = state.players.length === 2;
   const screenClass = boardScreenClass(duelBoard ? 'flush' : 'tight');
-  usePreloadedEliminatedArt();
+  usePreloadedTrackerArt();
   const elapsed = useMatchClock(state);
   const spotlight = useFirstPlayerSpotlight(state, past.length);
   const winner = state.players.find((row) => row.id === state.winnerId) ?? null;

@@ -90,3 +90,27 @@ test('the portrait life keypad faces the selected player', async ({ page }) => {
     await expect(seat.getByText(total, { exact: true })).toBeVisible();
   }
 });
+
+test('counter artwork loads before the counter menu opens', async ({ page }) => {
+  await startPortraitDuel(page);
+  const counters = page.getByRole('dialog', { name: 'Counters for Ada', exact: true });
+  await expect(counters).toHaveCount(0);
+  await expect.poll(() => page.evaluate(() =>
+    performance.getEntriesByType('resource')
+      .filter(({ name }) => new URL(name).pathname.includes('/counter-art/'))
+      .map(({ name }) => new URL(name).pathname.split('/').at(-1))
+      .sort(),
+  )).toEqual([
+    'acorn.jpg', 'energy.jpg', 'experience.jpg', 'gate.jpg', 'hit.svg',
+    'poison.jpg', 'rad.jpg', 'ring.jpg', 'speed.png', 'tax.jpg', 'ticket.jpg',
+  ]);
+
+  const showControls = page.getByTitle('Show seat controls', { exact: true });
+  if (await showControls.isVisible()) await showControls.click();
+  await page.getByRole('button', { name: 'Open counters for Ada', exact: true }).click();
+  await expect(counters).toBeVisible();
+  await expect.poll(() => counters.locator('img').evaluateAll(images =>
+    images.length > 0 && images.every((image) =>
+      image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0),
+  )).toBe(true);
+});
