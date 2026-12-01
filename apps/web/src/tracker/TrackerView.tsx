@@ -1048,6 +1048,18 @@ export function TrackerView({
     ) ? 'rotate-180' : '';
   }
 
+  function playerSheetClass(playerId: string, index: number): string {
+    const turn = duelBoard
+      ? duelPlayerSheetTurnClass(activeBoardLayout, index, !landscape)
+      : podPlayerTurnClass(playerId);
+    return turn.includes('h-[100dvw]')
+      ? cx('bg-void/95 z-50 flex p-2 backdrop-blur-sm', turn)
+      : inBoardOverlayClass(
+          'z-50 bg-void/95 p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pl-[max(0.5rem,env(safe-area-inset-left))] pr-[max(0.5rem,env(safe-area-inset-right))] backdrop-blur-sm',
+          turn,
+        );
+  }
+
   // Portaled sheets need the board turn as well as the player's facing.
   function podPlayerViewportTurnClass(playerId: string): string {
     const facingAway = podPlayerTurnClass(playerId) === 'rotate-180';
@@ -2418,7 +2430,7 @@ export function TrackerView({
         so they share the board's rectangle.
       */}
       {commanderDamageRules
-        ? state.players.map((seat) => {
+        ? state.players.map((seat, index) => {
             const open = commanderPlayerId === seat.id;
             return (
               <div
@@ -2428,13 +2440,7 @@ export function TrackerView({
                 aria-hidden={!open}
                 inert={!open}
                 aria-label={t('tracker.commanderDamageOn', { name: seat.name })}
-                className={commanderSheetClass(
-                  open,
-                  inBoardOverlayClass(
-                    'z-50 bg-void/95 p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pl-[max(0.5rem,env(safe-area-inset-left))] pr-[max(0.5rem,env(safe-area-inset-right))] backdrop-blur-sm',
-                    podPlayerTurnClass(seat.id),
-                  ),
-                )}
+                className={commanderSheetClass(open, playerSheetClass(seat.id, index))}
                 onClick={(event) => {
                   if (open && event.target === event.currentTarget) {
                     closeCommanderSheet();
@@ -2459,29 +2465,10 @@ export function TrackerView({
           role="dialog"
           aria-modal="true"
           aria-label={t('tracker.countersFor', { name: counterPlayer.name })}
-          className={(() => {
-            const counterIndex = Math.max(
-              0,
-              state.players.findIndex((row) => row.id === counterPlayer.id),
-            );
-            const counterTurn = duelBoard
-              ? duelPlayerSheetTurnClass(
-                  activeBoardLayout,
-                  counterIndex,
-                  !landscape,
-                )
-              : podPlayerTurnClass(counterPlayer.id);
-            const counterSideways = counterTurn.includes('h-[100dvw]');
-            return counterSideways
-              ? cx(
-                  'bg-void/95 z-50 flex p-2 backdrop-blur-sm',
-                  counterTurn,
-                )
-              : inBoardOverlayClass(
-                  'z-50 bg-void/95 p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pl-[max(0.5rem,env(safe-area-inset-left))] pr-[max(0.5rem,env(safe-area-inset-right))] backdrop-blur-sm',
-                  counterTurn,
-                );
-          })()}
+          className={playerSheetClass(
+            counterPlayer.id,
+            state.players.findIndex((player) => player.id === counterPlayer.id),
+          )}
           onClick={(event) => {
             if (event.target === event.currentTarget) {
               setCounterPlayerId(null);
