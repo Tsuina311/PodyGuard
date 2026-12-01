@@ -26,6 +26,7 @@ import { Brand } from './ui/Brand';
 import { Button } from './ui/Button';
 import { Panel } from './ui/Panel';
 import { ThemeToggleCorner } from './ui/ThemeToggle';
+import { GameSetupBreadcrumbs } from './ui/GameSetupBreadcrumbs';
 import { forgetActiveMatch, rememberActiveMatch } from './active-match';
 import { removeStored } from './device-storage';
 
@@ -76,6 +77,11 @@ export function MatchSandboxPage() {
   };
 
   // Mirrors JoinPage: a running game hands the whole screen to the tracker.
+  function editSetup() {
+    forgetActiveMatch('/match');
+    void navigate('/match-config');
+  }
+
   if (showTracker) {
     return (
       <TrackerView
@@ -87,10 +93,13 @@ export function MatchSandboxPage() {
         players={players}
         requeueOnFinish={false}
         promptRearrange={promptRearrange}
-        onEditSetup={() => {
-          forgetActiveMatch('/match');
-          void navigate('/match-config');
-        }}
+        onEditSetup={editSetup}
+        setupNavigation={
+          <GameSetupBreadcrumbs
+            screen="preparation"
+            onEditSetup={() => forgetActiveMatch('/match')}
+          />
+        }
         onReplay={async (seats) => {
           const previousKey = trackerStorageKey(config);
           const next = replayMatchConfig(config, seats);

@@ -1,4 +1,19 @@
 {
+  "tableShare": {
+    "open": "Share live tracker",
+    "stop": "Stop sharing",
+    "hide": "Hide viewing link",
+    "scan": "Scan to view this table",
+    "privacy": "Only this device changes the game. Anyone with this private link can view public totals and commanders. Secret roles stay private.",
+    "view": "Open read-only tracker",
+    "expiryEvent": "Updates need this device open and online. Links expire after 24 hours without updates. Event links survive service restarts and transfers.",
+    "expiryLocal": "Updates need this device open and online. Links expire after 24 hours without updates and may need replacing after a service restart."
+  },
+  "breadcrumbs": {
+    "label": "Breadcrumbs",
+    "preparation": "Game preparation",
+    "limitedGame": "Limited game"
+  },
   "limitedTimeline": {
     "label": "Event progress",
     "join": "Join",
@@ -1263,7 +1278,8 @@
   },
   "theme": {
     "switchToLight": "Switch to light mode",
-    "switchToDark": "Switch to dark mode"
+    "switchToDark": "Switch to dark mode",
+    "switchToSunset": "Switch to sunset mode"
   },
   "hostMetrics": {
     "title": "Event recap",
@@ -1384,7 +1400,7 @@
     "reenterUndercity": "Venture into Undercity again (you still have the initiative)",
     "completed": "{{name}} (completed)",
     "ventureInto": "Venture into {{name}}",
-    "done": "Done",
+    "done": "Completed",
     "ventureTo": "Venture to {{room}}: {{effect}}",
     "releaseInitiative": "Release the initiative",
     "undoRoom": "Undo room",

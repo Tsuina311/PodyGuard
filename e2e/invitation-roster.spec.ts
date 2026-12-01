@@ -47,6 +47,8 @@ test('light mode shows the invitation roster and confirmed seats', async ({ page
   await expect(progress).toHaveAttribute('aria-valuenow', '2');
   await expect(roster.getByText('Full', { exact: true })).toBeVisible();
 
+  await page.getByRole('button', { name: 'Switch to sunset mode', exact: true }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'sunset');
   await page.getByRole('button', { name: 'Switch to dark mode', exact: true }).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await expect(max.getByText('Yes', { exact: true })).toBeVisible();

@@ -1,4 +1,9 @@
 {
+  "breadcrumbs": {
+    "label": "Fil d’Ariane",
+    "preparation": "Préparation de la partie",
+    "limitedGame": "Partie en Limité"
+  },
   "limitedTimeline": {
     "label": "Progression de l’événement",
     "join": "Rejoindre",
@@ -967,7 +972,8 @@
   },
   "theme": {
     "switchToLight": "Passer en mode clair",
-    "switchToDark": "Passer en mode sombre"
+    "switchToDark": "Passer en mode sombre",
+    "switchToSunset": "Passer en mode coucher de soleil"
   },
   "hostMetrics": {
     "title": "Bilan de l'événement",

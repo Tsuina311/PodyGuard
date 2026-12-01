@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
@@ -84,13 +84,23 @@ type HomeTab = 'play' | 'host' | 'scan';
 type FormatTab = 'constructed' | 'limited';
 
 export function HomePage() {
+  useLayoutEffect(() => { window.scrollTo(0, 0); }, []);
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const staleJoin =
-    (useLocation().state as { staleJoin?: boolean } | null)?.staleJoin === true;
+  const homeState = useLocation().state as {
+    staleJoin?: boolean;
+    homeTab?: HomeTab;
+    formatTab?: FormatTab;
+    resumeSetup?: boolean;
+  } | null;
+  const staleJoin = homeState?.staleJoin === true;
   const [ongoingMatch, setOngoingMatch] = useState(activeMatchPath);
-  const [tab, setTab] = useState<HomeTab>('play');
-  const [formatTab, setFormatTab] = useState<FormatTab>('constructed');
+  const [tab, setTab] = useState<HomeTab>(() =>
+    homeState?.homeTab === 'host' || homeState?.homeTab === 'scan' ? homeState.homeTab : 'play',
+  );
+  const [formatTab, setFormatTab] = useState<FormatTab>(() =>
+    homeState?.formatTab === 'limited' ? 'limited' : 'constructed',
+  );
   const [scannerOpen, setScannerOpen] = useState(false);
   const [name, setName] = useState('');
   const [allowThreePods, setAllowThreePods] = useState(true);
@@ -325,8 +335,13 @@ export function HomePage() {
       chosenGuests.length >= 2
         ? seatCountForMode(playResolved.gameMode, chosenGuests.length)
         : trackerSeats;
-    const names = defaultSeatNames(Math.max(seatCount, 8));
-    const commanders = emptySeatCommanders(Math.max(seatCount, 8));
+    const returningToSetup = homeState?.resumeSetup === true;
+    const names = defaultSeatNames(Math.max(seatCount, 8)).map(
+      (name, index) => returningToSetup ? config.names[index] ?? name : name,
+    );
+    const commanders = emptySeatCommanders(Math.max(seatCount, 8)).map(
+      (seat, index) => returningToSetup ? config.commanders[index] ?? seat : seat,
+    );
     const seatIdentities: Array<{
       guestProfileId?: string;
       savedDeckProfileId?: string;
@@ -376,8 +391,8 @@ export function HomePage() {
       names,
       commanders,
       playgroupId:
-        chosenGuests.length > 0 ? (selectedPlaygroupId ?? undefined) : undefined,
-      seatIdentities: chosenGuests.length > 0 ? seatIdentities : undefined,
+        chosenGuests.length > 0 ? (selectedPlaygroupId ?? undefined) : returningToSetup ? config.playgroupId : undefined,
+      seatIdentities: chosenGuests.length > 0 ? seatIdentities : returningToSetup ? config.seatIdentities : undefined,
     });
     void navigate('/match-config');
   }
@@ -1541,6 +1556,8 @@ function ConstructedModeGrid({
           return (
             <label
               key={mode}
+              data-glass-button
+              aria-disabled={disabled || undefined}
               title={
                 disabled ? t('home.brawlRequiresCommander') : undefined
               }

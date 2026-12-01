@@ -6,11 +6,11 @@
  * both totals upright. Pods of three or more keep their own grid.
  */
 
-/** How a two-player board uses the screen. Larger pods only have wide. */
+/** How the board uses the screen. */
 export type DuelBoardLayout = 'wide' | 'portrait';
 
 export function duelBoardLayouts(count: number): DuelBoardLayout[] {
-  return count === 2 ? ['wide', 'portrait'] : ['wide'];
+  return count >= 2 ? ['wide', 'portrait'] : ['wide'];
 }
 
 /** Both layouts stretch to the cell. The grid, not a square, sets the shape. */
@@ -88,7 +88,7 @@ export function duelPlayerSheetTurnClass(
 
 export function seatGridClass(
   count: number,
-  duelLayout: DuelBoardLayout = 'portrait',
+  duelLayout?: DuelBoardLayout,
 ): string {
   if (count === 2) {
     return duelLayout === 'wide'
@@ -97,6 +97,12 @@ export function seatGridClass(
   }
   if (count <= 1) {
     return 'grid-cols-1';
+  }
+  if (duelLayout === 'portrait') {
+    return count <= 4 ? 'grid-cols-1' : 'grid-cols-2';
+  }
+  if (duelLayout === 'wide') {
+    return count === 4 ? 'grid-cols-2 grid-rows-2' : 'grid-cols-3';
   }
   if (count === 3) {
     return 'grid-cols-1 landscape:grid-cols-3';

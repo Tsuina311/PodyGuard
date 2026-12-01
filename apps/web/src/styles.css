@@ -61,10 +61,28 @@
     --color-neon: #0891b2;
     /* Solid buttons need 4.5:1 at compact text sizes, not just large text. */
     --color-action: #0e7490;
+    --button-glass-highlight: var(--color-action);
     --color-plasma: #4f46e5;
     --color-danger: #e11d48;
     --color-warning: #b45309;
     --color-gain: #15803d;
+  }
+
+  html[data-theme='sunset'] {
+    color-scheme: dark;
+    --color-void: #180709;
+    --color-abyss: #300d12;
+    --color-hull: #39171a;
+    --color-ink: #fff1dc;
+    --color-muted: #d7a59a;
+    --color-beam: #ff7948;
+    --color-neon: #ffc15a;
+    --color-action: #ffc15a;
+    --color-plasma: #ef4565;
+    --color-danger: #ff9aab;
+    --color-warning: #ffdc83;
+    --color-gain: #a5e8a0;
+    --dungeon-choice-color: #ff70a6;
   }
 
   body {
@@ -264,27 +282,69 @@
 }
 
 @layer components {
-  .theme-toggle {
+  /* The overlay clips itself so popovers, focus rings, and badges stay visible. */
+  :where(button, a[role='button'], summary[role='button'], [data-glass-button]):not(.theme-toggle) {
     position: relative;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    align-items: center;
-    width: 4.25rem;
-    height: 2.25rem;
-    padding: 0.25rem;
-    border: 1px solid color-mix(in oklab, var(--color-muted) 24%, transparent);
-    border-radius: 999px;
-    color: var(--color-muted);
-    background: color-mix(in oklab, var(--color-hull) 82%, transparent);
-    box-shadow:
-      0 8px 24px color-mix(in oklab, var(--color-void) 38%, transparent),
-      inset 0 1px color-mix(in oklab, var(--color-ink) 9%, transparent);
-    backdrop-filter: blur(16px);
-    cursor: pointer;
   }
 
-  .theme-toggle:hover {
-    border-color: color-mix(in oklab, var(--color-neon) 55%, transparent);
+  :where(button, a[role='button'], summary[role='button'], [data-glass-button]):not(.theme-toggle)::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    background-image: linear-gradient(
+      110deg,
+      transparent 30%,
+      color-mix(in oklab, var(--button-glass-highlight, var(--color-ink)) 8%, transparent) 42%,
+      color-mix(in oklab, var(--color-neon) 24%, transparent) 49%,
+      color-mix(in oklab, var(--button-glass-highlight, var(--color-ink)) 22%, transparent) 52%,
+      transparent 65%
+    );
+    background-size: 300% 100%;
+    background-position: 100% 0;
+    box-shadow: inset 0 1px 0 color-mix(in oklab, var(--button-glass-highlight, var(--color-ink)) 25%, transparent);
+  }
+
+  [data-glass-press]::before {
+    animation: button-glass-sweep 600ms ease-out both;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    :where(button, a[role='button'], summary[role='button'], [data-glass-button]):not(.theme-toggle):not(:disabled):not([aria-disabled='true']):hover {
+      translate: 0 -1px;
+    }
+  }
+
+  :where(button, a[role='button'], summary[role='button'], [data-glass-button]):not(.theme-toggle):not(:disabled):not([aria-disabled='true']):active {
+    translate: 0 0;
+  }
+
+  /* Controls with an existing press animation already supply their own scale. */
+  :where(button, a[role='button'], summary[role='button'], [data-glass-button]):not(.theme-toggle):not(:disabled):not([aria-disabled='true']):not([class*='active:scale-']):active {
+    scale: 0.98;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :where(button, a[role='button'], summary[role='button'], [data-glass-button]) {
+      translate: none !important;
+      scale: none !important;
+    }
+  }
+
+  .theme-toggle {
+    position: relative;
+    flex-shrink: 0;
+    width: max(3.25rem, calc(var(--theme-count, 3) * 0.9rem));
+    height: max(3.25rem, calc(var(--theme-count, 3) * 0.9rem));
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    color: var(--color-muted);
+    background: transparent;
+    cursor: pointer;
   }
 
   .theme-toggle:focus-visible {
@@ -293,28 +353,43 @@
   }
 
   .theme-toggle__icon {
+    position: absolute;
     z-index: 1;
     display: grid;
+    width: 1.5rem;
+    height: 1.5rem;
     place-items: center;
-    font-size: 0.9rem;
-    line-height: 1;
+    transform: translate(-50%, -50%);
+    transition: color 200ms ease;
+  }
+
+  .theme-toggle__icon[data-active='true'] {
+    color: var(--color-void);
   }
 
   .theme-toggle__thumb {
     position: absolute;
-    top: 0.25rem;
-    left: 0.25rem;
-    width: 1.75rem;
-    height: 1.75rem;
+    width: 1.65rem;
+    height: 1.65rem;
     border-radius: 999px;
+    transform: translate(-50%, -50%);
     background: linear-gradient(135deg, var(--color-beam), var(--color-neon));
     box-shadow: 0 0 16px color-mix(in oklab, var(--color-neon) 50%, transparent);
-    transition: transform 250ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition: left 250ms ease, top 250ms ease;
   }
 
-  html[data-theme='light'] .theme-toggle__thumb {
-    transform: translateX(2rem);
+  @media (prefers-reduced-motion: reduce) {
+    .theme-toggle__thumb {
+      transition: none;
+    }
   }
+}
+
+@keyframes button-glass-sweep {
+  0% { opacity: 0; background-position: 100% 0; }
+  15% { opacity: 1; }
+  80% { opacity: 1; }
+  100% { opacity: 0; background-position: 0% 0; }
 }
 
 /*
@@ -552,6 +627,150 @@
   .table-die.is-tumbling,
   .table-die.is-settled {
     animation: none;
+  }
+}
+/* Molten light rises from the bottom while the content stays readable. */
+html[data-theme='sunset'] .bg-deep-space {
+  background-image:
+    radial-gradient(ellipse 75% 55% at 0% 100%, #f75c253d, transparent 75%),
+    radial-gradient(ellipse 50% 70% at 100% 85%, #f39a2830, transparent 75%),
+    radial-gradient(ellipse 80% 45% at 45% -10%, #ea42613d, transparent 80%),
+    linear-gradient(155deg, #39101b, #180709 50%, #46150c);
+  background-attachment: fixed;
+}
+
+html[data-theme='sunset'] .bg-grid {
+  opacity: 0.45;
+}
+
+/* A selected board layout owns its orientation, even on an upright phone. */
+.tracker-board--turned {
+  inset: auto;
+  top: 50%;
+  left: 50%;
+  width: 100dvh;
+  height: 100dvw;
+  transform: translate(-50%, -50%) rotate(90deg);
+}
+
+/* Four controls must fit the player face, including when that face is turned.
+   Reserve space for the gaps, padding and counter badges at the bottom. */
+.seat-quick-controls {
+  --seat-control-size: min(4rem, calc((100cqh - 2.5rem) / 4), 22cqw);
+  width: calc(var(--seat-control-size) + 0.5rem);
+  gap: min(0.5rem, 1cqh);
+  padding-bottom: 1rem;
+}
+
+.seat-quick-controls > button {
+  width: var(--seat-control-size);
+  min-width: var(--seat-control-size);
+  height: var(--seat-control-size);
+  min-height: var(--seat-control-size);
+  padding: 0;
+  font-size: min(1.25rem, calc(var(--seat-control-size) * 0.3));
+}
+
+.seat-quick-controls > button svg {
+  width: calc(var(--seat-control-size) * 0.5);
+  height: calc(var(--seat-control-size) * 0.5);
+}
+
+/* Measure the menu itself: a turned duel menu swaps the viewport dimensions. */
+.match-menu {
+  container: tracker-menu / size;
+}
+
+@container tracker-menu (max-height: 500px) and (min-aspect-ratio: 1/1) {
+  .match-menu__layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto minmax(15rem, 1fr);
+    gap: 6px;
+    min-height: 100%;
+  }
+
+  .match-menu__header {
+    grid-column: 2;
+    grid-row: 1;
+    margin-bottom: 0;
+  }
+
+  .match-menu__header > h4 {
+    display: none;
+  }
+
+  .match-menu__device {
+    grid-column: 1;
+    grid-row: 1;
+    align-self: center;
+    min-width: 0;
+  }
+
+  .match-menu__device > section {
+    margin-bottom: 0;
+    padding: 4px;
+  }
+
+  .match-menu__panes {
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    min-height: 0;
+    gap: 6px;
+  }
+
+  .match-menu__pane {
+    gap: 4px;
+    padding: 6px;
+    border-radius: 12px;
+  }
+
+  .match-menu__pane-body {
+    justify-content: flex-start;
+    gap: 4px;
+    overflow-y: auto;
+  }
+
+  .match-menu__pane-body > .grid {
+    gap: 4px;
+  }
+
+  .match-menu__pane button {
+    min-height: 40px;
+    height: auto;
+    min-width: 0;
+    gap: 6px;
+    padding: 6px 8px;
+    font-size: 12px;
+    line-height: 1.15;
+    white-space: normal;
+  }
+
+  .match-menu__pane button svg {
+    flex-shrink: 0;
+    width: 14px;
+    height: 14px;
+  }
+
+  .match-menu__clock {
+    font-size: 16px;
+  }
+}
+
+@container tracker-menu (max-height: 500px) and (min-width: 700px) {
+  .match-menu__pane {
+    gap: 6px;
+    padding: 8px;
+  }
+
+  .match-menu__pane button {
+    min-height: 44px;
+    font-size: 13px;
+  }
+
+  .match-menu__clock {
+    font-size: 24px;
   }
 }
 

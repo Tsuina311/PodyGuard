@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
@@ -11,6 +11,7 @@ import { Button } from '../ui/Button';
 import { Field } from '../ui/Field';
 import { Panel } from '../ui/Panel';
 import { ThemeToggleCorner } from '../ui/ThemeToggle';
+import { GameSetupBreadcrumbs } from '../ui/GameSetupBreadcrumbs';
 import { LimitedTimerDisplay } from './LimitedTimerDisplay';
 import { TablePreview } from './TablePlanner';
 import { LIMITED_MODE_LABELS } from './limited-view';
@@ -46,6 +47,7 @@ function playerName(
 }
 
 export function LocalLimitedPage() {
+  useLayoutEffect(() => { window.scrollTo(0, 0); }, []);
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [session, setSession] = useState<LocalLimitedSession | null>(() =>
@@ -88,6 +90,10 @@ export function LocalLimitedPage() {
       <ThemeToggleCorner />
       <header>
         <Brand className="mb-6" />
+        <GameSetupBreadcrumbs
+          screen="limited"
+          className="mb-3"
+        />
         <h1 className="font-display mb-2 text-3xl font-bold tracking-tight">
           {LIMITED_MODE_LABELS[session.config.mode]}
         </h1>

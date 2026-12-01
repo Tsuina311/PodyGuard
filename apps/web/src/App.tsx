@@ -33,6 +33,7 @@ import { LimitedDisplayPage } from './limited/LimitedDisplayPage';
 import { LocalLimitedPage } from './limited/LocalLimitedPage';
 import { cx } from './ui/cx';
 import { ServerWakeScreen } from './ui/ServerWakeScreen';
+import { ButtonEffects } from './ui/ButtonEffects';
 
 function LegacyLimitedDisplayRedirect() {
   const { joinCode = '' } = useParams();
@@ -68,6 +69,7 @@ export function App() {
   const waking = useServerWake() && !localOnly;
   return (
     <FeedbackProvider>
+      <ButtonEffects />
       <div className={cx(
         'bg-deep-space relative',
         tools ? 'h-dvh overflow-hidden' : 'min-h-screen overflow-x-clip',

@@ -32,7 +32,7 @@ export function TableShareControls({
   return (
     <section
       className="mb-2 shrink-0 rounded-xl border border-muted/25 p-2"
-      aria-label="Share live tracker"
+      aria-label={t('tableShare.open')}
     >
       <div className="flex flex-wrap gap-2">
         <Button
@@ -43,7 +43,7 @@ export function TableShareControls({
             if (!share.url) void share.start();
           }}
         >
-          Share live tracker
+          {t('tableShare.open')}
         </Button>
         {share.url && !share.required ? (
           <Button
@@ -51,12 +51,12 @@ export function TableShareControls({
             disabled={share.busy}
             onClick={() => void share.stop()}
           >
-            Stop sharing
+            {t('tableShare.stop')}
           </Button>
         ) : null}
         {expanded ? (
           <Button variant="ghost" onClick={() => setExpanded(false)}>
-            Hide viewing link
+            {t('tableShare.hide')}
           </Button>
         ) : null}
       </div>
@@ -82,12 +82,11 @@ export function TableShareControls({
             bgColor="#ffffff"
             fgColor="#000000"
             marginSize={2}
-            title="Scan to view this table"
+            title={t('tableShare.scan')}
           />
           <div className="min-w-0 flex-1 text-sm">
             <p>
-              Only this device changes the game. Anyone with this private link
-              can view public totals and commanders. Secret roles stay private.
+              {t('tableShare.privacy')}
             </p>
             <a
               className="break-all text-neon underline"
@@ -95,11 +94,10 @@ export function TableShareControls({
               target="_blank"
               rel="noreferrer"
             >
-              Open read-only tracker
+              {t('tableShare.view')}
             </a>
             <p>
-              Updates need this device open and online. Links expire after 24
-              hours without updates{share.required ? '. Event links survive service restarts and transfers.' : ' and may need replacing after a service restart.'}
+              {t(share.required ? 'tableShare.expiryEvent' : 'tableShare.expiryLocal')}
             </p>
           </div>
         </div>

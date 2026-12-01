@@ -1,4 +1,9 @@
 {
+  "breadcrumbs": {
+    "label": "Navigatiepad",
+    "preparation": "Spelvoorbereiding",
+    "limitedGame": "Limited-spel"
+  },
   "limitedTimeline": {
     "label": "Voortgang van het evenement",
     "join": "Deelname",
@@ -826,7 +831,8 @@
   },
   "theme": {
     "switchToLight": "Naar lichte modus",
-    "switchToDark": "Naar donkere modus"
+    "switchToDark": "Naar donkere modus",
+    "switchToSunset": "Naar zonsondergangmodus"
   },
   "hostMetrics": {
     "title": "Eventoverzicht",
@@ -943,7 +949,7 @@
     "takeAndEnterUndercity": "Initiative nemen en Undercity betreden",
     "completed": "{{name}} (voltooid)",
     "ventureInto": "Avontuur in {{name}}",
-    "done": "Klaar",
+    "done": "Voltooid",
     "ventureTo": "Ga naar {{room}}: {{effect}}",
     "releaseInitiative": "Initiative vrijgeven",
     "undoRoom": "Kamer ongedaan maken",

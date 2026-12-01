@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useLayoutEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { COMMANDER_POOLS, usesCommanderRules } from '@podyguard/shared';
 import { useTranslation } from 'react-i18next';
@@ -38,6 +38,7 @@ import { JoinQr } from './ui/JoinQr';
 import { Panel } from './ui/Panel';
 import { ThemeToggleCorner } from './ui/ThemeToggle';
 import { cx } from './ui/cx';
+import { GameSetupBreadcrumbs } from './ui/GameSetupBreadcrumbs';
 
 const inputClass =
   'h-10 w-full rounded-lg border border-muted/20 bg-void/70 px-3 text-sm outline-none placeholder:text-muted/50 focus:border-neon/70';
@@ -47,6 +48,7 @@ const inputClass =
  * this screen collects player names, commanders, and optional sandbox chrome.
  */
 export function MatchConfigPage() {
+  useLayoutEffect(() => { window.scrollTo(0, 0); }, []);
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [config, setConfig] = useState<MatchConfig>(() => loadMatchConfig());
@@ -144,6 +146,10 @@ export function MatchConfigPage() {
       <ThemeToggleCorner />
       <header>
         <Brand className="mb-6" />
+        <GameSetupBreadcrumbs
+          screen="setup"
+          className="mb-3"
+        />
         <h1 className="font-display mb-2 text-3xl font-bold tracking-tight">
           {t('matchConfig.title')}
         </h1>

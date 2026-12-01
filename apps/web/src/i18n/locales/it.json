@@ -1,4 +1,9 @@
 {
+  "breadcrumbs": {
+    "label": "Percorso di navigazione",
+    "preparation": "Preparazione della partita",
+    "limitedGame": "Partita Limited"
+  },
   "tablePlan": {
     "inventory": "{{tables}} tavoli · {{spaces}} spazi di gioco",
     "freeSpaces": "{{free}}/{{total}} spazi liberi",
@@ -925,7 +930,8 @@
   },
   "theme": {
     "switchToLight": "Passa alla modalità chiara",
-    "switchToDark": "Passa alla modalità scura"
+    "switchToDark": "Passa alla modalità scura",
+    "switchToSunset": "Passa alla modalità tramonto"
   },
   "hostMetrics": {
     "title": "Riepilogo evento",
@@ -1042,7 +1048,7 @@
     "takeAndEnterUndercity": "Prendi l'iniziativa ed entra nella Undercity",
     "completed": "{{name}} (completato)",
     "ventureInto": "Avventurati in {{name}}",
-    "done": "Fatto",
+    "done": "Completato",
     "ventureTo": "Vai a {{room}}: {{effect}}",
     "releaseInitiative": "Cedi l'iniziativa",
     "undoRoom": "Annulla stanza",
