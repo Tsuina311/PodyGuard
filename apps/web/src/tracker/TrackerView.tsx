@@ -1888,11 +1888,11 @@ export function TrackerView({
             <div
               className={cx(
                 '[container-type:size]',
-                duelSeatFaceClass(
+                duelBoard ? duelSeatFaceClass(
                   activeBoardLayout,
                   index,
                   duelBoard && !landscape,
-                ),
+                ) : 'absolute inset-0',
                 podPlayerTurnClass(player.id),
               )}
             >
@@ -4113,7 +4113,7 @@ function SeatPickBoard({
             <span
               className={cx(
                 '[container-type:size]',
-                duelSeatFaceClass(facingLayout, index, sideways),
+                players.length === 2 ? duelSeatFaceClass(facingLayout, index, sideways) : 'absolute inset-0',
                 players.length > 2 && boardLayout === 'wide' && seatFacesAway(
                   players.length, index, seatLayout,
                   { archenemy: archenemyBoard, archenemyId, playerId: seat.id },

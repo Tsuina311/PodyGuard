@@ -21,7 +21,9 @@ describe('duel seat layout', () => {
 
   it('turns a wide board sideways and leaves portrait upright', () => {
     expect(duelBoardLayouts(2)).toEqual(['wide', 'portrait']);
-    expect(duelBoardLayouts(4)).toEqual(['wide']);
+    expect(duelBoardLayouts(4)).toEqual(['wide', 'portrait']);
+    expect(seatGridClass(4, 'wide')).toBe('grid-cols-2 grid-rows-2');
+    expect(seatGridClass(4, 'portrait')).toBe('grid-cols-1');
     expect(duelBoardFrameClass('wide')).toBe('');
     expect(duelSeatClass('portrait')).toBe('');
     expect(duelSeatPlaceClass('wide', 0)).toBe('col-start-2 row-start-1');

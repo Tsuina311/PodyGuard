@@ -60,7 +60,8 @@ test('a four-player landscape game faces each player and keeps controls correct 
     if (document.fullscreenElement) await document.exitFullscreen();
   });
   await page.setViewportSize({ width: 390, height: 844 });
-  await expect.poll(seatAngles).toEqual([0, 0, 0, 0]);
+  await expect.poll(seatAngles).toEqual([180, 180, 0, 0]);
+  await expect(page.locator('[data-tracker-orientation]')).toHaveAttribute('data-tracker-orientation', 'landscape');
   await expect(seats.nth(0).getByText('39', { exact: true })).toBeVisible();
   await expect(seats.nth(2).getByText('41', { exact: true })).toBeVisible();
   await page.setViewportSize({ width: 844, height: 390 });

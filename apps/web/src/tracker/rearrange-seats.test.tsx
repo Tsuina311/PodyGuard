@@ -175,7 +175,7 @@ describe('duel board layout', () => {
     expect(board?.className).not.toContain('grid-cols-2');
   });
 
-  it('keeps a single full-width layout when there are more than two seats', async () => {
+  it('offers the layout picker for multiplayer seats', async () => {
     await startMatch(
       [
         { id: 'ada', name: 'Ada' },
@@ -185,7 +185,12 @@ describe('duel board layout', () => {
       ],
       'layout-pod-test',
     );
-    expect(screen.queryByRole('button', { name: 'Change layout' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Change layout' }));
+    fireEvent.click(screen.getByRole('button', { name: /Portrait/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    expect(document.querySelector('[data-board-layout]')?.getAttribute('data-board-layout')).toBe('portrait');
+    fireEvent.click(screen.getByRole('button', { name: /^Show seat controls/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^Match menu/ }));
     expect(screen.getByRole('button', { name: 'Rearrange seats' })).toBeTruthy();
   });
 });

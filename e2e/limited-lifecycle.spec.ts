@@ -48,7 +48,7 @@ async function recordTrackedWin(player: Page, seat: number) {
   await player.getByTitle('Show seat controls', { exact: true }).click();
   await player.getByTitle('Match menu', { exact: true }).click();
   await player.getByRole('button', { name: 'Game won by', exact: true }).click();
-  await player.getByRole('button', { name: `Seat ${seat}`, exact: true }).click();
+  await player.getByRole('button', { name: new RegExp(`, Seat ${seat}$`) }).click();
   await player.getByRole('button', { name: 'Yes, they won', exact: true }).click();
   await player.getByRole('button', { name: 'Record game result', exact: true }).click();
 }

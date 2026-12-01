@@ -160,7 +160,7 @@ for (const changeBracket of [false, true]) {
         if (await reveal.isVisible()) await reveal.click();
         await page.getByRole('button', { name: /^Match menu\./ }).click();
         await page.getByRole('button', { name: 'Game won by', exact: true }).click();
-        await page.getByRole('button', { name: 'Seat 1', exact: true }).click();
+        await page.getByRole('button', { name: /, Seat 1$/ }).click();
         await page.getByRole('button', { name: 'Yes, they won', exact: true }).click();
         const finished = page.waitForResponse(r => r.url().endsWith('/tracker/finish') && r.request().method() === 'POST');
         await page.getByRole('button', { name: 'Done & requeue', exact: true }).click();
@@ -199,7 +199,7 @@ for (const changeBracket of [false, true]) {
         if (await controls.isVisible()) await controls.click();
         await page.getByRole('button', { name: /^Match menu\./ }).click();
         await page.getByRole('button', { name: 'Game won by', exact: true }).click();
-        await page.getByRole('button', { name: 'Seat 1', exact: true }).click();
+        await page.getByRole('button', { name: /, Seat 1$/ }).click();
         await page.getByRole('button', { name: 'Yes, they won', exact: true }).click();
         const finished = page.waitForResponse(r => r.url().endsWith('/tracker/finish') && r.request().method() === 'POST');
         await page.getByRole('button', { name: 'Done & requeue', exact: true }).click();
