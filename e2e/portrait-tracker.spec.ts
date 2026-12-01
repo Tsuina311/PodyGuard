@@ -173,11 +173,11 @@ for (const playerCount of [2, 3, 4, 5]) {
     await expect(show).toBeVisible();
     const monarch = grid.getByRole('button', { name: /^.* is the monarch$/ });
     await expect(monarch).toBeVisible();
-    await expect.poll(() => monarch.evaluate(button => button.offsetWidth)).toBeLessThan(44);
+    await expect.poll(() => monarch.evaluate(button => button.getBoundingClientRect().width)).toBeLessThan(44);
     await expect(unusedCounter).toHaveCount(0);
 
     await show.click();
-    await expect.poll(() => monarch.evaluate(button => button.offsetWidth)).toBeGreaterThanOrEqual(44);
+    await expect.poll(() => monarch.evaluate(button => button.getBoundingClientRect().width)).toBeGreaterThanOrEqual(44);
     await unusedCounter.click();
     await expect(page.getByRole('dialog', { name: /^Counters for/ })).toBeVisible();
   });
