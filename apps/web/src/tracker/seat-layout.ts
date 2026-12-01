@@ -36,27 +36,42 @@ export function duelSeatPlaceClass(
   return index === 0 ? 'col-start-2 row-start-1' : 'col-start-1 row-start-1';
 }
 
-/**
- * Inner face of a seat. Wide on a tall phone swaps the seat's width and height,
- * then turns each total toward that side. Portrait leaves the lower seat
- * upright and turns the upper seat around so it faces the player at the top
- * of the phone.
- */
+export type PlayerFacing = -90 | 0 | 90 | 180;
+
+export function duelSeatFacing(
+  layout: DuelBoardLayout,
+  index: number,
+  sideways: boolean,
+): PlayerFacing {
+  if (layout === 'portrait') return index === 0 ? 180 : 0;
+  if (sideways) return index === 0 ? -90 : 90;
+  return 0;
+}
+
+export function sidewaysFacing(facing: PlayerFacing): boolean {
+  return facing === -90 || facing === 90;
+}
+
+export function facingClass(facing: PlayerFacing): string {
+  if (facing === -90) return '-rotate-90';
+  if (facing === 90) return 'rotate-90';
+  if (facing === 180) return 'rotate-180';
+  return '';
+}
+
+export function playerCardFaceClass(facing: PlayerFacing): string {
+  const box = sidewaysFacing(facing)
+    ? 'absolute top-1/2 left-1/2 h-[100cqw] w-[100cqh] -translate-x-1/2 -translate-y-1/2'
+    : 'absolute inset-0';
+  return [box, facingClass(facing)].filter(Boolean).join(' ');
+}
+
 export function duelSeatFaceClass(
   layout: DuelBoardLayout,
   index: number,
   sideways: boolean,
 ): string {
-  if (layout === 'portrait') {
-    return index === 0 ? 'absolute inset-0 rotate-180' : 'absolute inset-0';
-  }
-  if (layout !== 'wide' || !sideways) {
-    return 'absolute inset-0';
-  }
-  return [
-    'absolute top-1/2 left-1/2 h-[100cqw] w-[100cqh] -translate-x-1/2 -translate-y-1/2',
-    index === 0 ? '-rotate-90' : 'rotate-90',
-  ].join(' ');
+  return playerCardFaceClass(duelSeatFacing(layout, index, sideways));
 }
 
 /** The center clock turns with a sideways wide board so it reads the same way. */
@@ -74,16 +89,14 @@ export function duelPlayerSheetTurnClass(
   index: number,
   sideways: boolean,
 ): string {
-  if (layout === 'portrait' && index === 0) {
-    return 'rotate-180';
-  }
-  if (layout === 'wide' && sideways) {
-    return [
-      'absolute top-1/2 left-1/2 h-[100dvw] w-[100dvh] -translate-x-1/2 -translate-y-1/2',
-      index === 0 ? '-rotate-90' : 'rotate-90',
-    ].join(' ');
-  }
-  return '';
+  return playerDialogTurnClass(duelSeatFacing(layout, index, sideways));
+}
+
+export function playerDialogTurnClass(facing: PlayerFacing): string {
+  const rotation = facingClass(facing);
+  return sidewaysFacing(facing)
+    ? `absolute top-1/2 left-1/2 h-[100dvw] w-[100dvh] -translate-x-1/2 -translate-y-1/2 ${rotation}`
+    : rotation;
 }
 
 export function seatGridClass(
@@ -97,6 +110,10 @@ export function seatGridClass(
   }
   if (count <= 1) {
     return 'grid-cols-1';
+  }
+  if (duelLayout && count === 3) return 'grid-cols-2 grid-rows-2';
+  if (duelLayout && count === 5) {
+    return duelLayout === 'wide' ? 'grid-cols-3 grid-rows-2' : 'grid-cols-2 grid-rows-3';
   }
   if (duelLayout === 'portrait') {
     return count <= 4 ? 'grid-cols-1' : 'grid-cols-2';
@@ -115,6 +132,15 @@ export function seatGridClass(
     return 'grid-cols-2 landscape:grid-cols-3 landscape:grid-rows-2';
   }
   return 'grid-cols-2 landscape:grid-cols-3';
+}
+
+/** Both edges are explicit so an absolute dial is centered within the cell. */
+export function matchDialCellClass(count: number, layout: DuelBoardLayout): string {
+  if (count === 3 || (count === 5 && layout === 'wide')) {
+    return 'col-start-2 col-end-3 row-start-2 row-end-3';
+  }
+  if (count === 5) return 'col-start-2 col-end-3 row-start-3 row-end-4';
+  return '';
 }
 
 /**

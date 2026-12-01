@@ -5,21 +5,17 @@ import {
   SEAT_SPOTLIGHT_Z,
   boardGridStackClass,
   commanderDamageChipPaddingClass,
-  commanderSheetClass,
   lifeTapGlyph,
   matchDialStackClass,
   matchMenuBodyClass,
   seatSpotlightClass,
   tabletCounterBadgeClass,
   tabletDialClass,
-  tabletDungeonButtonClass,
   tabletLifeGlyphClass,
   tabletMenuButtonClass,
   tabletMenuButtonLargeClass,
   tabletMenuGridClass,
   tabletMenuStackButtonClass,
-  tabletSeatIconClass,
-  tabletSeatRailClass,
 } from './tracker-layout';
 
 const trackerSource = readFileSync(
@@ -45,15 +41,6 @@ describe('commander damage chip', () => {
     expect(commanderDamageChipPaddingClass()).toContain('tablet:py-3');
     expect(commanderDamageChipPaddingClass()).not.toMatch(/\bpy-1\b/);
     expect(trackerSource).toContain('commanderDamageChipPaddingClass()');
-  });
-
-  it('hides a closed sheet instead of painting it behind the seats', () => {
-    const open = 'absolute inset-0 flex z-50';
-    expect(commanderSheetClass(false, open)).toBe('hidden');
-    expect(commanderSheetClass(true, open)).toBe(open);
-    expect(commanderSheetClass(true, open)).not.toContain('rotate-90');
-    expect(trackerSource).toContain('commanderSheetClass(');
-    expect(trackerSource).not.toContain('life-flowers');
   });
 });
 
@@ -95,17 +82,22 @@ describe('tablet controls', () => {
     expect(trackerSource).toContain('tabletMenuButtonClass()');
     expect(trackerSource).toContain('tabletMenuGridClass()');
     expect(trackerSource).toContain('tabletDialClass()');
-    expect(tabletSeatRailClass()).toContain('tablet:w-20');
-    expect(tabletSeatIconClass()).toContain('tablet:size-16');
-    expect(tabletDungeonButtonClass()).toContain('tablet:w-16');
     expect(tabletLifeGlyphClass()).toBe('tablet:text-5xl');
     expect(tabletCounterBadgeClass()).toContain('tablet:text-sm');
-    expect(tabletSeatIconClass().startsWith('tablet:')).toBe(true);
     expect(trackerSource).toContain('size-9');
-    expect(trackerSource).toContain('w-9');
     expect(trackerSource).toContain('text-2xl');
-    expect(trackerSource).toContain('tabletSeatIconClass()');
-    expect(trackerSource).toContain('tabletSeatRailClass()');
     expect(trackerSource).toContain('tabletLifeGlyphClass()');
+  });
+});
+
+describe('player card controls', () => {
+  it('uses the card face for sizing and keeps both icon states in one grid', () => {
+    const styles = readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
+    const card = readFileSync(new URL('./PlayerCard.tsx', import.meta.url), 'utf8');
+    expect(styles).toContain('container: player-card / size');
+    expect(styles).toContain('clamp(2.75rem, min(calc((100cqh - 1.5rem) / 3), 34cqw), 4.5rem)');
+    expect(styles).toContain('grid-template-columns: repeat(2, var(--seat-control-size))');
+    expect(styles).toContain('prefers-reduced-motion: reduce');
+    expect(card.match(/className="player-card__controls"/g)).toHaveLength(1);
   });
 });

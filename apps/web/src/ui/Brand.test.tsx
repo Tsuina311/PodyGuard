@@ -24,6 +24,7 @@ describe('version tip', () => {
     fireEvent.click(screen.getByRole('button', { name: /PodyGuard version/ }));
     const tip = screen.getByTestId('app-version');
     expect(tip).toHaveTextContent(/^v/);
+    expect(tip.querySelector('time')).toHaveAttribute('datetime', '2026-12-01T20:18:10.000Z');
     expect(tip.parentElement).toHaveClass('top-full');
     fireEvent.click(screen.getByTestId('developer-mode-toggle'));
     expect(screen.getByTestId('developer-mode-toggle')).toHaveTextContent(

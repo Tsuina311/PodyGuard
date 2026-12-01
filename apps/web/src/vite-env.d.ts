@@ -14,6 +14,7 @@ declare const __LAN_HOST__: string;
 
 /** Human-facing semver from repo VERSION (or VITE_APP_VERSION). */
 declare const __APP_VERSION__: string;
+declare const __APP_RELEASED_AT__: string;
 
 /** Short git revision for diagnostics; not shown as the player-facing version. */
 declare const __APP_BUILD__: string;

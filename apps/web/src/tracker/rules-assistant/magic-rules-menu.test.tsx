@@ -41,6 +41,8 @@ describe('Magic Rules in the life tracker', () => {
           <TrackerView
             storageKey="magic-rules-test"
             persist={false}
+            gameMode="duel"
+            rulesFormat="normal"
             players={[
               { id: 'ada', name: 'Ada' },
               { id: 'bea', name: 'Bea' },
@@ -69,7 +71,7 @@ describe('Magic Rules in the life tracker', () => {
     expect(addLife).toBeTruthy();
     fireEvent.pointerDown(addLife as HTMLElement, { button: 0, pointerId: 1 });
     fireEvent.pointerUp(addLife as HTMLElement, { button: 0, pointerId: 1 });
-    expect(screen.getAllByText('41').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('21').length).toBeGreaterThan(0);
 
     fireEvent.click(screen.getByRole('button', { name: /Show seat controls/ }));
     fireEvent.click(screen.getByRole('button', { name: /Match menu/ }));
@@ -88,7 +90,7 @@ describe('Magic Rules in the life tracker', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Close Magic Rules' }));
     expect(screen.queryByRole('heading', { name: 'Magic Rules' })).toBeNull();
-    expect(screen.getAllByText('41').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('21').length).toBeGreaterThan(0);
     expect(screen.getByText('Ada')).toBeTruthy();
     expect(screen.getByText('Bea')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Start' })).toBeNull();

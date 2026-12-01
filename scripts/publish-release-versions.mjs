@@ -47,7 +47,9 @@ for (const sha of history.slice(0, start).reverse()) {
   if (multiple) console.log(`Multiple release labels for ${sha}. Using the ${bump} bump.`);
   version = nextVersion(version, bump);
   const ref = `refs/tags/${releaseTagPrefix}${version}`;
-  refs.push(`${sha}:${ref}`);
+  git('-c', 'user.name=github-actions[bot]', '-c', 'user.email=41898282+github-actions[bot]@users.noreply.github.com',
+    'tag', '-a', `${releaseTagPrefix}${version}`, sha, '-m', `PodyGuard v${version}`);
+  refs.push(`${ref}:${ref}`);
   console.log(`v${version} (${bump}) → ${sha}`);
 }
 

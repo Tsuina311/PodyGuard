@@ -112,6 +112,8 @@ import { dealAssassinContracts } from './assassin';
 import { dealTreacheryIdentities } from './treachery';
 import { planFirstPlayerReveal, type RevealHop } from './first-player-reveal';
 import { DungeonTracker } from './DungeonTracker';
+import { PlayerCard } from './PlayerCard';
+import { PlayerDialog } from './PlayerDialog';
 import { DiceToolsSheet } from './DiceToolsSheet';
 import { ModeRulesSheet } from './ModeRulesSheet';
 import { MagicRulesPanel } from './rules-assistant/RulesAssistantFrame';
@@ -137,29 +139,31 @@ import {
   duelPlayerSheetTurnClass,
   duelSeatClass,
   duelSeatFaceClass,
+  duelSeatFacing,
+  facingClass,
+  playerDialogTurnClass,
+  sidewaysFacing,
+  type PlayerFacing,
   duelSeatPlaceClass,
   seatGridClass,
+  matchDialCellClass,
   seatFacesAway,
   type DuelBoardLayout,
 } from './seat-layout';
 import {
   boardGridStackClass,
   commanderDamageChipPaddingClass,
-  commanderSheetClass,
   lifeTapGlyph,
   matchDialStackClass,
   matchMenuBodyClass,
   seatSpotlightClass,
   tabletCounterBadgeClass,
   tabletDialClass,
-  tabletDungeonButtonClass,
   tabletLifeGlyphClass,
   tabletMenuButtonClass,
   tabletMenuButtonLargeClass,
   tabletMenuGridClass,
   tabletMenuStackButtonClass,
-  tabletSeatIconClass,
-  tabletSeatRailClass,
 } from './tracker-layout';
 import { useLandscape } from './orientation';
 import { SEAT_CONTROLS_HIDE_MS } from './use-idle-dismiss';
@@ -396,77 +400,34 @@ const spotlightWash =
 const ELIMINATED_ART =
   'https://cards.scryfall.io/art_crop/front/e/7/e7e778ce-3f1e-4626-8f55-bba03970d91a.jpg?1783937590';
 
-/**
- * Bottom seats slide toward the empty centre cell. The nudge is a share of the
- * seat's own width so a dial-sized gap (~5.5rem) stays open on every phone —
- * a fixed rem that looked right on a Pixel closed the gap on an SE.
- */
-const bottomSeatNudge =
-  'landscape:translate-x-[clamp(0rem,calc((100%-5.5rem)/2),7rem)]';
-const bottomSeatNudgeLeft =
-  'landscape:-translate-x-[clamp(0rem,calc((100%-5.5rem)/2),7rem)]';
-
-/**
- * Where a seat lands on the board. Star keeps the circular table order so each
- * seat sits beside its two allies (empty bottom-centre holds the match dial):
- *
- *   4  0  1
- *   3  .  2
- *
- * Other five-player modes keep a simple fill with the fifth seat on the bottom
- * right, and nudge the bottom pair in toward the dial.
- */
+/** Keep Star's circular order with the bottom-center cell open for the dial. */
 function seatPlacementClass(
   count: number,
   index: number,
   layout: 'default' | 'star' = 'default',
-  horizontal?: boolean,
+  horizontal = false,
 ): string {
-  if (horizontal === false) return '';
-  if (horizontal === true) {
-    return seatPlacementClass(count, index, layout).replaceAll('landscape:', '');
-  }
+  if (!horizontal) return '';
   if (layout === 'star' && count === 5) {
     switch (index) {
       case 0:
-        return 'landscape:col-start-2 landscape:row-start-1';
+        return 'col-start-2 row-start-1';
       case 1:
-        return 'landscape:col-start-3 landscape:row-start-1';
+        return 'col-start-3 row-start-1';
       case 2:
-        return cx(
-          'landscape:col-start-3 landscape:row-start-2',
-          bottomSeatNudgeLeft,
-        );
+        return 'col-start-3 row-start-2';
       case 3:
-        return cx(
-          'landscape:col-start-1 landscape:row-start-2',
-          bottomSeatNudge,
-        );
+        return 'col-start-1 row-start-2';
       case 4:
-        return 'landscape:col-start-1 landscape:row-start-1';
+        return 'col-start-1 row-start-1';
       default:
         return '';
     }
   }
-  if (count === 5 && index === 3) {
-    return bottomSeatNudge;
-  }
   if (count === 5 && index === 4) {
-    return cx('landscape:col-start-3', bottomSeatNudgeLeft);
+    return 'col-start-3 row-start-2';
   }
   return '';
-}
-
-/**
- * Where the dial sits. Even pods: true screen centre. Odd pods (5+) leave an
- * empty cell on the board — park the dial there instead of on a life total.
- */
-function clockPositionClass(count: number, horizontal?: boolean): string {
-  if (count % 2 === 1 && count >= 5) {
-    if (horizontal !== undefined) return horizontal ? 'top-[62%] left-1/2' : 'top-1/2 left-1/2';
-    return 'top-1/2 left-1/2 landscape:top-[62%]';
-  }
-  return 'top-1/2 left-1/2';
 }
 
 const starPositionClasses = [
@@ -477,24 +438,23 @@ const starPositionClasses = [
   'top-[30%] left-0',
 ] as const;
 
-/*
-  The skull has no element until a seat is actually knocked out, so it is
-  fetched up front and the swap never waits on the network. The reference
-  outlives the effect because a decoded bitmap belongs to its image element,
-  and a throwaway object lets the browser drop bitmap and cache entry at once.
-*/
-let warmEliminatedArt: HTMLImageElement | null = null;
+// Keep the preloaded elements alive so the browser can reuse decoded images.
+const preloadedTrackerArt = new Map<string, HTMLImageElement>();
 
-function usePreloadedEliminatedArt(): void {
+function usePreloadedTrackerArt(): void {
   useEffect(() => {
     preloadDungeonArt();
-    if (warmEliminatedArt) {
-      return;
+    const images = [
+      ELIMINATED_ART,
+      ...Object.values(COUNTER_ARTWORK).map(({ src }) => assetUrl(src)),
+    ];
+    for (const src of images) {
+      if (preloadedTrackerArt.has(src)) continue;
+      const image = new Image();
+      image.src = src;
+      preloadedTrackerArt.set(src, image);
+      void image.decode().catch(() => undefined);
     }
-    const image = new Image();
-    image.src = ELIMINATED_ART;
-    warmEliminatedArt = image;
-    void image.decode().catch(() => undefined);
   }, []);
 }
 
@@ -674,7 +634,7 @@ export function TrackerView({
   const tableShare = useTableShare(storageKey, state, eventContext, controller?.viewUrl);
   const duelBoard = state.players.length === 2;
   const screenClass = boardScreenClass(duelBoard ? 'flush' : 'tight');
-  usePreloadedEliminatedArt();
+  usePreloadedTrackerArt();
   const elapsed = useMatchClock(state);
   const spotlight = useFirstPlayerSpotlight(state, past.length);
   const winner = state.players.find((row) => row.id === state.winnerId) ?? null;
@@ -1041,32 +1001,22 @@ export function TrackerView({
     ? state.players.findIndex((player) => player.id === lifeEntry.playerId)
     : -1;
 
-  function podPlayerTurnClass(playerId: string): string {
-    const index = state.players.findIndex(player => player.id === playerId);
-    return podLandscape && index >= 0 && seatFacesAway(
+  const playerFacing = new Map(state.players.map((player, index): [string, PlayerFacing] => {
+    if (duelBoard) return [player.id, duelSeatFacing(activeBoardLayout, index, !landscape)];
+    const facesAway = podLandscape && seatFacesAway(
       state.players.length, index, seatLayout,
-      { archenemy: archenemyBoard, archenemyId: state.archenemyId, playerId },
-    ) ? 'rotate-180' : '';
+      { archenemy: archenemyBoard, archenemyId: state.archenemyId, playerId: player.id },
+    );
+    return [player.id, facesAway ? 180 : 0];
+  }));
+
+  // The pod board itself can turn. Portaled dialogs must apply that turn too.
+  function viewportFacing(playerId: string): PlayerFacing {
+    const facing = playerFacing.get(playerId) ?? 0;
+    return podTurned ? (facing === 180 ? -90 : 90) : facing;
   }
 
-  // Portaled sheets need the board turn as well as the player's facing.
-  function podPlayerViewportTurnClass(playerId: string): string {
-    const facingAway = podPlayerTurnClass(playerId) === 'rotate-180';
-    return podTurned
-      ? duelPlayerSheetTurnClass('wide', facingAway ? 0 : 1, true)
-      : podPlayerTurnClass(playerId);
-  }
-
-  const dungeonTurn = dungeonPlayer
-    ? duelBoard
-      ? duelPlayerSheetTurnClass(
-          activeBoardLayout,
-          state.players.findIndex((player) => player.id === dungeonPlayer.id),
-          !landscape,
-        )
-      : podPlayerViewportTurnClass(dungeonPlayer.id)
-    : '';
-  const dungeonSideways = dungeonTurn.includes('h-[100dvw]');
+  const dungeonFacing = dungeonPlayer ? viewportFacing(dungeonPlayer.id) : 0;
 
   if (
     gameMode === 'assassin' &&
@@ -1828,6 +1778,97 @@ export function TrackerView({
     );
   }
 
+  const dialCell = archenemyBoard ? '' : matchDialCellClass(state.players.length, activeBoardLayout);
+  const matchDialPosition = cx(
+    matchDialStackClass(),
+    'top-1/2 left-1/2',
+    dialCell,
+    duelClockFaceClass(duelBoard && activeBoardLayout === 'wide' && !landscape),
+  );
+  const matchDial = spotlight.kickoffReady ? (
+    <button
+      type="button"
+      aria-label={t('tracker.start')}
+      onClick={() =>
+        send({ type: 'action', action: { type: 'begin' } })
+      }
+      className={cx(
+        'bg-action text-void hover:brightness-95 z-30 flex min-h-16 min-w-28 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full px-6 font-display text-lg font-bold shadow-[0_10px_30px_-8px_var(--color-void)] transition tablet:min-h-20 tablet:min-w-36 tablet:text-2xl',
+        matchDialPosition,
+      )}
+    >
+      {t('tracker.start')}
+    </button>
+  ) : (
+    <button
+      type="button"
+      title={
+        controlsVisible ? t('tracker.matchMenu') : t('tracker.showControls')
+      }
+      aria-label={
+        controlsVisible
+          ? `${t('tracker.matchMenuElapsed', { clock: formatClock(elapsed) })}${state.pausedAt ? t('tracker.matchMenuPaused') : ''}${state.dayNight ? t('tracker.matchMenuDayNight', { phase: t(state.dayNight === 'day' ? 'tracker.day' : 'tracker.night') }) : ''}`
+          : t('tracker.showControlsElapsed', { clock: formatClock(elapsed) })
+      }
+      aria-expanded={controlsVisible}
+      onClick={() => {
+        if (controlsVisible) {
+          clearControlsHideTimer();
+          setControlsVisible(false);
+          setMenuOpen(true);
+          return;
+        }
+        revealSeatControls();
+      }}
+      className={cx(
+        plate,
+        'hover:border-neon/50 z-30 flex size-16 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center gap-0.5 overflow-hidden rounded-full border font-mono shadow-[0_10px_30px_-8px_var(--color-void)] transition',
+        tabletDialClass(),
+        matchDialPosition,
+        state.pausedAt ? 'text-warning border-warning/50' : 'text-ink',
+        state.pausedAt ? '' : dayNightRing(state.dayNight),
+      )}
+    >
+      {/*
+        Day and night are table-wide but had nowhere to show, since the menu
+        that sets them is shut most of the game. The dial carries it instead:
+        a sun or a moon washed in behind the digits, dim enough to read the
+        time straight through. A negative layer keeps it above the plate and
+        below the numbers.
+      */}
+      {state.dayNight ? (
+        <span
+          aria-hidden
+          className="absolute inset-0 -z-10 flex items-center justify-center"
+        >
+          {state.dayNight === 'day' ? (
+            <Sun
+              size={46}
+              className="text-warning/45 fill-warning/25"
+              strokeWidth={1.5}
+            />
+          ) : (
+            <Moon
+              size={42}
+              className="text-beam/50 fill-beam/30"
+              strokeWidth={1.5}
+            />
+          )}
+        </span>
+      ) : null}
+      <span className="absolute inset-0 flex items-center justify-center text-sm leading-none font-bold tabular-nums tablet:text-2xl">
+        {formatClock(elapsed)}
+      </span>
+      <span aria-hidden className="absolute bottom-1.5 left-1/2 -translate-x-1/2 tablet:bottom-3">
+        {state.pausedAt ? (
+          <Pause size={11} />
+        ) : (
+          <MoreHorizontal size={12} className="text-muted" />
+        )}
+      </span>
+    </button>
+  );
+
   return (
     /*
       A running game owns the viewport: the screen is exactly one phone tall and
@@ -1852,124 +1893,58 @@ export function TrackerView({
         )}
       >
         {state.players.map((player, index) => {
-          // 4-seat: players 2 & 3 swap the pair/quad rails; all four center the pair.
-          // Chrome stays inside the seat flip so far-side players can read it.
-          const fourSeatBoard = state.players.length === 4;
-          const swapSeatChrome =
-            fourSeatBoard && (index === 1 || index === 2);
           return (
-          <article
-            key={player.id}
-            data-seat-id={player.id}
-            className={cx(
-              // Size container so life totals scale to THIS seat, not the phone
-              // viewport (vh broke under CSS force-rotate and on tall Androids).
-              'relative flex h-full min-h-0 flex-col overflow-hidden transition-transform duration-200 [container-type:size]',
-              duelBoard ? duelSeatPlaceClass(activeBoardLayout, index) : '',
-              duelBoard
-                ? 'rounded-none border-0 p-0'
-                : 'border-muted/20 rounded-xl border p-2',
-              duelSeatClass(activeBoardLayout),
-              player.eliminated ? 'opacity-50' : 'bg-ink/[0.03]',
-              archenemyBoard &&
-                player.id === state.archenemyId &&
-                podLandscape && 'col-span-3',
-              seatPlacementClass(state.players.length, index, seatLayout, duelBoard ? undefined : podLandscape),
-              // Shared life floats above the grid; seats pass taps through to it
-              // except on chrome, which stacks above so designations still work.
-              sharedLifeBoard && 'pointer-events-none z-20',
-              spotlightIds.has(player.id) && spotlightCard,
-              spotlightIds.has(player.id) &&
-                (spotlight.phase === 'sweep'
-                  ? spotlightSweep
-                  : spotlightLanded[spotlight.phase]),
-            )}
-          >
-            <div
+            <PlayerCard
+              key={player.id}
+              playerId={player.id}
+              facing={playerFacing.get(player.id) ?? 0}
+              controlsVisible={controlsVisible}
               className={cx(
-                '[container-type:size]',
-                duelBoard ? duelSeatFaceClass(
-                  activeBoardLayout,
-                  index,
-                  duelBoard && !landscape,
-                ) : 'absolute inset-0',
-                podPlayerTurnClass(player.id),
+                duelBoard ? duelSeatPlaceClass(activeBoardLayout, index) : '',
+                duelBoard
+                  ? 'rounded-none border-0 p-0'
+                  : 'border-muted/20 rounded-xl border p-2',
+                duelSeatClass(activeBoardLayout),
+                player.eliminated ? 'opacity-50' : 'bg-ink/[0.03]',
+                archenemyBoard &&
+                  player.id === state.archenemyId &&
+                  podLandscape && 'col-span-3',
+                seatPlacementClass(state.players.length, index, seatLayout, duelBoard ? undefined : podLandscape),
+                // Shared life floats above the grid; seats pass taps through to it
+                // except on chrome, which stacks above so designations still work.
+                sharedLifeBoard && 'pointer-events-none z-20',
+                spotlightIds.has(player.id) && spotlightCard,
+                spotlightIds.has(player.id) &&
+                  (spotlight.phase === 'sweep'
+                    ? spotlightSweep
+                    : spotlightLanded[spotlight.phase]),
               )}
-            >
-            <CommanderArt
-              commanders={player.commanders}
-              eliminated={player.eliminated}
-            />
-            {!commanderRules && !duelBoard ? (
-              <div className="pointer-events-none absolute inset-x-9 top-2 z-20 text-center tablet:inset-x-20 tablet:top-3">
-                <PlayerNameBadge name={player.name} />
-              </div>
-            ) : null}
-            {spotlightIds.has(player.id) ? (
-              <span aria-hidden className={spotlightWash} />
-            ) : null}
-            {emperorBoard && state.emperorIds.includes(player.id) ? (
-              <span className="absolute top-2 right-2 z-20">
-                <Badge tone="crown" title={t('tracker.emperorRange')}>
-                  <Star size={12} aria-hidden />
-                  <span className="sr-only">{t('tracker.emperor')}</span>
-                </Badge>
-              </span>
-            ) : null}
-            {leaderId === player.id ? (
-              <span className="absolute top-2 right-2 z-20">
-                <Badge tone="crown" title={t('tracker.leader')}>
-                  <Star size={12} aria-hidden />
-                  <span className="sr-only">{t('tracker.leader')}</span>
-                </Badge>
-              </span>
-            ) : null}
-            {gameMode === 'assassin' ? (
-              <span className="absolute top-2 left-2 z-20">
-                <Badge
-                  tone="dev"
-                  title={t('tracker.marks', {
-                    count: state.assassinScores[player.id] ?? 0,
-                  })}
-                >
-                  <Crosshair size={12} aria-hidden />
-                  <span aria-hidden className="text-[0.65rem] font-semibold tabular-nums">
-                    {state.assassinScores[player.id] ?? 0}
-                  </span>
-                  <span className="sr-only">
-                    {t('tracker.marks', {
-                      count: state.assassinScores[player.id] ?? 0,
-                    })}
-                  </span>
-                </Badge>
-              </span>
-            ) : null}
-            {/*
-              Life hit targets fill the whole seat. Chrome sits above and keeps
-              its own taps; hidden icons use pointer-events-none so life still
-              receives presses underneath.
-            */}
-            {!sharedLifeBoard ? (
-              <LifeRow
-                life={player.life}
-                flash={lifeDeltas[player.id]?.amount ?? null}
-                flashFading={lifeDeltas[player.id]?.fading ?? false}
-                color={seatColor(player.colorIndex)}
-                disabled={lifeDisabled}
-                onStep={(delta) =>
-                  send({
-                    type: 'action',
-                    action: { type: 'life', playerId: player.id, delta },
-                  })
-                }
-                onEnter={(sign) =>
-                  setLifeEntry({ playerId: player.id, sign })
-                }
-              />
-            ) : null}
-
-              <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-start justify-end gap-2 px-9 py-0.5 tablet:px-20">
-                <span className="pointer-events-auto flex shrink-0 flex-wrap justify-end gap-1">
+              artwork={(
+                <CommanderArt
+                  commanders={player.commanders}
+                  eliminated={player.eliminated}
+                />
+              )}
+              life={!sharedLifeBoard && (
+                <LifeRow
+                  life={player.life}
+                  flash={lifeDeltas[player.id]?.amount ?? null}
+                  flashFading={lifeDeltas[player.id]?.fading ?? false}
+                  color={seatColor(player.colorIndex)}
+                  disabled={lifeDisabled}
+                  onStep={(delta) =>
+                    send({
+                      type: 'action',
+                      action: { type: 'life', playerId: player.id, delta },
+                    })
+                  }
+                  onEnter={(sign) =>
+                    setLifeEntry({ playerId: player.id, sign })
+                  }
+                />
+              )}
+              header={(
+                <span className="pointer-events-auto flex min-w-0 flex-wrap justify-end gap-1">
                   {emperorBoard && !state.emperorIds.includes(player.id) ? (
                     <Badge tone="idle" title={t('tracker.generalRange')}>
                       <span className="sr-only">{t('tracker.general')}</span>
@@ -1989,191 +1964,222 @@ export function TrackerView({
                     <Badge tone="live">{t('tracker.winner')}</Badge>
                   ) : null}
                 </span>
-              </div>
-              <div className="pointer-events-none absolute inset-x-0 bottom-0 z-30 px-1.5 py-0.5 tablet:px-20 tablet:py-2">
-                <span className="flex w-full min-w-0 items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                  <CounterBadges
-                    player={player}
-                    hidePoison={sharedLifeBoard}
-                    hideTax={!commanderRules}
-                  />
-                </span>
-              </div>
-
-              <div
-                className={cx(
-                  'pointer-events-none absolute inset-y-0 z-20 flex flex-col items-center overflow-y-auto py-0.5 transition-[width,gap] duration-200 motion-reduce:transition-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
-                  controlsVisible ? 'seat-quick-controls' : 'w-9 gap-1',
-                  tabletSeatRailClass(),
-                  swapSeatChrome ? 'right-0' : 'left-0',
-                  fourSeatBoard && 'justify-center',
-                )}
-              >
-                <IconButton
-                  title={t('tracker.openCounters', { name: player.name })}
-                  disabled={Boolean(state.winnerId)}
-                  revealed={controlsVisible}
-                  onClick={() => setCounterPlayerId(player.id)}
-                >
-                  <SlidersHorizontal size={18} aria-hidden />
-                </IconButton>
-                {!sharedLifeBoard && commanderDamageRules ? (
-                  <CommanderDamageChip
-                    state={state}
-                    player={player}
+              )}
+              badges={(
+                <CounterBadges
+                  player={player}
+                  hidePoison={sharedLifeBoard}
+                  hideTax={!commanderRules}
+                />
+              )}
+              counters={(
+                <>
+                  <IconButton
+                    title={t('tracker.openCounters', { name: player.name })}
                     disabled={Boolean(state.winnerId)}
                     revealed={controlsVisible}
-                    onOpen={() => openCommanderSheet(player.id)}
-                  />
-                ) : null}
-              </div>
-
-              <div
-                className={cx(
-                  'pointer-events-none absolute inset-y-0 z-20 flex flex-col items-center overflow-y-auto py-0.5 transition-[width,gap] duration-200 motion-reduce:transition-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
-                  controlsVisible ? 'seat-quick-controls' : 'w-9 gap-1',
-                  tabletSeatRailClass(),
-                  swapSeatChrome ? 'left-0' : 'right-0',
-                )}
-              >
-                <IconButton
-                  title={
-                    player.id === state.monarchId
-                      ? t('tracker.isMonarch', { name: player.name })
-                      : t('tracker.makeMonarch', { name: player.name })
-                  }
-                  active={player.id === state.monarchId}
-                  revealed={controlsVisible}
-                  disabled={Boolean(state.winnerId)}
-                  onClick={() =>
-                    send({
-                      type: 'action',
-                      action: { type: 'monarch', playerId: player.id },
-                    })
-                  }
-                >
-                  <Crown size={18} aria-hidden />
-                </IconButton>
-                <DungeonButton
-                  name={player.name}
-                  completed={uniqueCompletedDungeonCount(
-                    state.completedDungeons?.[player.id],
-                  )}
-                  active={player.id === state.initiativeId}
-                  revealed={controlsVisible}
-                  disabled={Boolean(state.winnerId)}
-                  onClick={() => setDungeonPlayerId(player.id)}
-                />
-                <IconButton
-                  title={t('tracker.enduringStory', {
-                    name: player.name,
-                    has: t(
-                      player.enduringStory ? 'tracker.has' : 'tracker.doesNotHave',
-                    ),
-                  })}
-                  active={player.enduringStory}
-                  revealed={controlsVisible}
-                  disabled={Boolean(state.winnerId)}
-                  onClick={() =>
-                    send({
-                      type: 'action',
-                      action: {
-                        type: 'designation',
-                        playerId: player.id,
-                        designation: 'enduringStory',
-                        value: !player.enduringStory,
-                      },
-                    })
-                  }
-                >
-                  <BookOpen size={18} aria-hidden />
-                </IconButton>
-                <IconButton
-                  title={t('tracker.cityBlessing', {
-                    name: player.name,
-                    has: t(
-                      player.cityBlessing ? 'tracker.has' : 'tracker.doesNotHave',
-                    ),
-                  })}
-                  active={player.cityBlessing}
-                  revealed={controlsVisible}
-                  disabled={Boolean(state.winnerId)}
-                  onClick={() =>
-                    send({
-                      type: 'action',
-                      action: {
-                        type: 'designation',
-                        playerId: player.id,
-                        designation: 'cityBlessing',
-                        value: !player.cityBlessing,
-                      },
-                    })
-                  }
-                >
-                  <Building2 size={18} aria-hidden />
-                </IconButton>
-              </div>
-            {player.pendingLoss ? (
-              <div
-                role="dialog"
-                aria-modal="true"
-                aria-label={t('tracker.didLose', { name: player.name })}
-                className="bg-void/90 pointer-events-auto absolute inset-0 z-30 flex flex-col items-center justify-center gap-3 overflow-auto rounded-xl p-4 text-center backdrop-blur-sm"
-              >
-                <p className="font-display text-base font-semibold">
-                  {lossPrompt(player, state, t)}
-                </p>
-                <div className="flex flex-wrap justify-center gap-2">
-                  <Button
-                    size="sm"
-                    variant="primary"
-                    onClick={() => {
-                      if (gameMode === 'assassin') {
-                        setAssassinVictimId(player.id);
-                        return;
-                      }
-                      send({
-                        type: 'action',
-                        action: { type: 'confirmLoss', playerId: player.id },
-                      });
-                    }}
+                    onClick={() => setCounterPlayerId(player.id)}
                   >
-                    {t('tracker.yesTheyLost')}
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="glass"
+                    <SlidersHorizontal size={18} aria-hidden />
+                  </IconButton>
+                  {!sharedLifeBoard && commanderDamageRules ? (
+                    <CommanderDamageChip
+                      state={state}
+                      player={player}
+                      disabled={Boolean(state.winnerId)}
+                      revealed={controlsVisible}
+                      onOpen={() => openCommanderSheet(player.id)}
+                    />
+                  ) : null}
+                </>
+              )}
+              actions={(
+                <>
+                  <IconButton
+                    title={
+                      player.id === state.monarchId
+                        ? t('tracker.isMonarch', { name: player.name })
+                        : t('tracker.makeMonarch', { name: player.name })
+                    }
+                    active={player.id === state.monarchId}
+                    revealed={controlsVisible}
+                    disabled={Boolean(state.winnerId)}
                     onClick={() =>
                       send({
                         type: 'action',
-                        action: { type: 'declineLoss', playerId: player.id },
+                        action: { type: 'monarch', playerId: player.id },
                       })
                     }
                   >
-                    {t('tracker.noStillIn')}
-                  </Button>
+                    <Crown size={18} aria-hidden />
+                  </IconButton>
+                  <DungeonButton
+                    name={player.name}
+                    completed={uniqueCompletedDungeonCount(
+                      state.completedDungeons?.[player.id],
+                  )}
+                    started={Boolean(state.dungeons[player.id]?.visitedRoomIds.length)}
+                    active={player.id === state.initiativeId}
+                    revealed={controlsVisible}
+                    disabled={Boolean(state.winnerId)}
+                    onClick={() => setDungeonPlayerId(player.id)}
+                  />
+                  <IconButton
+                    title={t('tracker.enduringStory', {
+                      name: player.name,
+                      has: t(
+                        player.enduringStory ? 'tracker.has' : 'tracker.doesNotHave',
+                      ),
+                    })}
+                    active={player.enduringStory}
+                    revealed={controlsVisible}
+                    disabled={Boolean(state.winnerId)}
+                    onClick={() =>
+                      send({
+                        type: 'action',
+                        action: {
+                          type: 'designation',
+                          playerId: player.id,
+                          designation: 'enduringStory',
+                          value: !player.enduringStory,
+                        },
+                      })
+                    }
+                  >
+                    <BookOpen size={18} aria-hidden />
+                  </IconButton>
+                  <IconButton
+                    title={t('tracker.cityBlessing', {
+                      name: player.name,
+                      has: t(
+                        player.cityBlessing ? 'tracker.has' : 'tracker.doesNotHave',
+                      ),
+                    })}
+                    active={player.cityBlessing}
+                    revealed={controlsVisible}
+                    disabled={Boolean(state.winnerId)}
+                    onClick={() =>
+                      send({
+                        type: 'action',
+                        action: {
+                          type: 'designation',
+                          playerId: player.id,
+                          designation: 'cityBlessing',
+                          value: !player.cityBlessing,
+                        },
+                      })
+                    }
+                  >
+                    <Building2 size={18} aria-hidden />
+                  </IconButton>
+                </>
+              )}
+              overlay={player.pendingLoss && (
+                <div
+                  role="dialog"
+                  aria-modal="true"
+                  aria-label={t('tracker.didLose', { name: player.name })}
+                  className="bg-void/90 pointer-events-auto absolute inset-0 z-30 flex flex-col items-center justify-center gap-3 overflow-auto rounded-xl p-4 text-center backdrop-blur-sm"
+                >
+                  <p className="font-display text-base font-semibold">
+                    {lossPrompt(player, state, t)}
+                  </p>
+                  <div className="flex flex-wrap justify-center gap-2">
+                    <Button
+                      size="sm"
+                      variant="primary"
+                      onClick={() => {
+                        if (gameMode === 'assassin') {
+                          setAssassinVictimId(player.id);
+                          return;
+                        }
+                        send({
+                          type: 'action',
+                          action: { type: 'confirmLoss', playerId: player.id },
+                        });
+                      }}
+                    >
+                      {t('tracker.yesTheyLost')}
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="glass"
+                      onClick={() =>
+                        send({
+                          type: 'action',
+                          action: { type: 'declineLoss', playerId: player.id },
+                        })
+                      }
+                    >
+                      {t('tracker.noStillIn')}
+                    </Button>
+                  </div>
                 </div>
-              </div>
-            ) : null}
-            </div>
-            {!commanderRules && duelBoard ? (
-              <div className={cx(
-                // Anchor to the physical seat, outside its rotating inner face.
-                'pointer-events-none absolute z-20 w-max max-w-[calc(100%-4rem)] text-center',
-                activeBoardLayout === 'portrait'
-                  ? index === 0
-                    ? 'top-7 left-1/2 -translate-x-1/2 rotate-180'
-                    : 'bottom-7 left-1/2 -translate-x-1/2'
-                  : !landscape
-                    ? index === 0
-                      ? 'top-1/2 right-7 translate-x-1/2 -translate-y-1/2 -rotate-90'
-                      : 'top-1/2 left-7 -translate-x-1/2 -translate-y-1/2 rotate-90'
-                    : 'bottom-7 left-1/2 -translate-x-1/2',
+              )}
+              nameplate={!commanderRules && duelBoard && (
+                  <div className={cx(
+                    // Anchor the name to the physical seat seam.
+                    'pointer-events-none absolute z-20 w-max max-w-[calc(100%-4rem)] text-center',
+                    facingClass(playerFacing.get(player.id) ?? 0),
+                    activeBoardLayout === 'portrait'
+                      ? index === 0
+                        ? 'top-7 left-1/2 -translate-x-1/2'
+                        : 'bottom-7 left-1/2 -translate-x-1/2'
+                      : !landscape
+                        ? index === 0
+                          ? 'top-1/2 right-7 translate-x-1/2 -translate-y-1/2'
+                          : 'top-1/2 left-7 -translate-x-1/2 -translate-y-1/2'
+                        : 'bottom-7 left-1/2 -translate-x-1/2',
               )}>
-                <PlayerNameBadge name={player.name} />
-              </div>
-            ) : null}
-          </article>
+                  <PlayerNameBadge name={player.name} />
+                </div>
+              )}
+            >
+              {!commanderRules && !duelBoard ? (
+                <div className="pointer-events-none player-card__header absolute inset-x-0 top-2 z-20 text-center tablet:top-3">
+                  <PlayerNameBadge name={player.name} />
+                </div>
+              ) : null}
+              {spotlightIds.has(player.id) ? (
+                <span aria-hidden className={spotlightWash} />
+              ) : null}
+              {emperorBoard && state.emperorIds.includes(player.id) ? (
+                <span className="absolute top-2 right-2 z-20">
+                  <Badge tone="crown" title={t('tracker.emperorRange')}>
+                    <Star size={12} aria-hidden />
+                    <span className="sr-only">{t('tracker.emperor')}</span>
+                  </Badge>
+                </span>
+              ) : null}
+              {leaderId === player.id ? (
+                <span className="absolute top-2 right-2 z-20">
+                  <Badge tone="crown" title={t('tracker.leader')}>
+                    <Star size={12} aria-hidden />
+                    <span className="sr-only">{t('tracker.leader')}</span>
+                  </Badge>
+                </span>
+              ) : null}
+              {gameMode === 'assassin' ? (
+                <span className="absolute top-2 left-2 z-20">
+                  <Badge
+                    tone="dev"
+                    title={t('tracker.marks', {
+                      count: state.assassinScores[player.id] ?? 0,
+                    })}
+                >
+                    <Crosshair size={12} aria-hidden />
+                    <span aria-hidden className="text-[0.65rem] font-semibold tabular-nums">
+                      {state.assassinScores[player.id] ?? 0}
+                    </span>
+                    <span className="sr-only">
+                      {t('tracker.marks', {
+                        count: state.assassinScores[player.id] ?? 0,
+                      })}
+                    </span>
+                  </Badge>
+                </span>
+              ) : null}
+            </PlayerCard>
           );
         })}
         {duelBoard && !commanderRules ? (
@@ -2268,99 +2274,9 @@ export function TrackerView({
               );
             })
           : null}
+        {dialCell && matchDial}
       </div>
-      {/*
-        The dial sits at the screen centre so every seat can reach it. Odd pods
-        (5+) leave an empty board cell — the dial parks there instead. Before
-        kickoff it is a Start control: the draw has landed, the clock has not.
-      */}
-      {spotlight.kickoffReady ? (
-        <button
-          type="button"
-          aria-label={t('tracker.start')}
-          onClick={() =>
-            send({ type: 'action', action: { type: 'begin' } })
-          }
-          className={cx(
-            'bg-action text-void hover:brightness-95 z-30 flex min-h-16 min-w-28 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full px-6 font-display text-lg font-bold shadow-[0_10px_30px_-8px_var(--color-void)] transition tablet:min-h-20 tablet:min-w-36 tablet:text-2xl',
-            matchDialStackClass(),
-            clockPositionClass(state.players.length, duelBoard ? undefined : podLandscape),
-            duelClockFaceClass(duelBoard && activeBoardLayout === 'wide' && !landscape),
-          )}
-        >
-          {t('tracker.start')}
-        </button>
-      ) : (
-      <button
-        type="button"
-        title={
-          controlsVisible ? t('tracker.matchMenu') : t('tracker.showControls')
-        }
-        aria-label={
-          controlsVisible
-            ? `${t('tracker.matchMenuElapsed', { clock: formatClock(elapsed) })}${state.pausedAt ? t('tracker.matchMenuPaused') : ''}${state.dayNight ? t('tracker.matchMenuDayNight', { phase: t(state.dayNight === 'day' ? 'tracker.day' : 'tracker.night') }) : ''}`
-            : t('tracker.showControlsElapsed', { clock: formatClock(elapsed) })
-        }
-        aria-expanded={controlsVisible}
-        onClick={() => {
-          if (controlsVisible) {
-            clearControlsHideTimer();
-            setControlsVisible(false);
-            setMenuOpen(true);
-            return;
-          }
-          revealSeatControls();
-        }}
-        className={cx(
-          plate,
-          'hover:border-neon/50 z-30 flex size-16 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center gap-0.5 overflow-hidden rounded-full border font-mono shadow-[0_10px_30px_-8px_var(--color-void)] transition',
-          tabletDialClass(),
-          matchDialStackClass(),
-          clockPositionClass(state.players.length, duelBoard ? undefined : podLandscape),
-          duelClockFaceClass(duelBoard && activeBoardLayout === 'wide' && !landscape),
-          state.pausedAt ? 'text-warning border-warning/50' : 'text-ink',
-          state.pausedAt ? '' : dayNightRing(state.dayNight),
-        )}
-      >
-        {/*
-          Day and night are table-wide but had nowhere to show, since the menu
-          that sets them is shut most of the game. The dial carries it instead:
-          a sun or a moon washed in behind the digits, dim enough to read the
-          time straight through. A negative layer keeps it above the plate and
-          below the numbers.
-        */}
-        {state.dayNight ? (
-          <span
-            aria-hidden
-            className="absolute inset-0 -z-10 flex items-center justify-center"
-          >
-            {state.dayNight === 'day' ? (
-              <Sun
-                size={46}
-                className="text-warning/45 fill-warning/25"
-                strokeWidth={1.5}
-              />
-            ) : (
-              <Moon
-                size={42}
-                className="text-beam/50 fill-beam/30"
-                strokeWidth={1.5}
-              />
-            )}
-          </span>
-        ) : null}
-        <span className="absolute inset-0 flex items-center justify-center text-sm leading-none font-bold tabular-nums tablet:text-2xl">
-          {formatClock(elapsed)}
-        </span>
-        <span aria-hidden className="absolute bottom-1.5 left-1/2 -translate-x-1/2 tablet:bottom-3">
-          {state.pausedAt ? (
-            <Pause size={11} />
-          ) : (
-            <MoreHorizontal size={12} className="text-muted" />
-          )}
-        </span>
-      </button>
-      )}
+      {!dialCell && matchDial}
       {schemeOpen && currentScheme ? (
         <div
           role="dialog"
@@ -2394,7 +2310,7 @@ export function TrackerView({
               turnClass={
                 duelBoard
                   ? duelPlayerSheetTurnClass(activeBoardLayout, lifeEntryPlayerIndex, false)
-                  : podPlayerViewportTurnClass(lifeEntry.playerId)
+                  : playerDialogTurnClass(viewportFacing(lifeEntry.playerId))
               }
               playerName={state.players[lifeEntryPlayerIndex]?.name ?? 'player'}
               onConfirm={(amount) => {
@@ -2413,92 +2329,36 @@ export function TrackerView({
             document.body,
           )
         : null}
-      {/*
-        Commander / counter sheets stay inside the board shell (not portaled)
-        so they share the board's rectangle.
-      */}
-      {commanderDamageRules
-        ? state.players.map((seat) => {
-            const open = commanderPlayerId === seat.id;
-            return (
-              <div
-                key={seat.id}
-                role="dialog"
-                aria-modal={open}
-                aria-hidden={!open}
-                inert={!open}
-                aria-label={t('tracker.commanderDamageOn', { name: seat.name })}
-                className={commanderSheetClass(
-                  open,
-                  inBoardOverlayClass(
-                    'z-50 bg-void/95 p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pl-[max(0.5rem,env(safe-area-inset-left))] pr-[max(0.5rem,env(safe-area-inset-right))] backdrop-blur-sm',
-                    podPlayerTurnClass(seat.id),
-                  ),
-                )}
-                onClick={(event) => {
-                  if (open && event.target === event.currentTarget) {
-                    closeCommanderSheet();
-                  }
-                }}
-              >
-                <div className="flex h-full w-full min-h-0">
-                  <CommanderSheet
-                    state={state}
-                    player={seat}
-                    disabled={Boolean(state.winnerId)}
-                    dispatch={(action) => send({ type: 'action', action })}
-                    onClose={closeCommanderSheet}
-                  />
-                </div>
-              </div>
-            );
-          })
-        : null}
-      {counterPlayer ? (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={t('tracker.countersFor', { name: counterPlayer.name })}
-          className={(() => {
-            const counterIndex = Math.max(
-              0,
-              state.players.findIndex((row) => row.id === counterPlayer.id),
-            );
-            const counterTurn = duelBoard
-              ? duelPlayerSheetTurnClass(
-                  activeBoardLayout,
-                  counterIndex,
-                  !landscape,
-                )
-              : podPlayerTurnClass(counterPlayer.id);
-            const counterSideways = counterTurn.includes('h-[100dvw]');
-            return counterSideways
-              ? cx(
-                  'bg-void/95 z-50 flex p-2 backdrop-blur-sm',
-                  counterTurn,
-                )
-              : inBoardOverlayClass(
-                  'z-50 bg-void/95 p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pl-[max(0.5rem,env(safe-area-inset-left))] pr-[max(0.5rem,env(safe-area-inset-right))] backdrop-blur-sm',
-                  counterTurn,
-                );
-          })()}
-          onClick={(event) => {
-            if (event.target === event.currentTarget) {
-              setCounterPlayerId(null);
-            }
-          }}
+      {commanderDamageRules && commanderPlayer ? (
+        <PlayerDialog
+          label={t('tracker.commanderDamageOn', { name: commanderPlayer.name })}
+          facing={playerFacing.get(commanderPlayer.id) ?? 0}
+          onClose={closeCommanderSheet}
         >
-          <div className="flex h-full w-full min-h-0">
-            <CounterSheet
-              player={counterPlayer}
-              disabled={Boolean(state.winnerId)}
-              includeCommanderTax={commanderRules}
-              turned={podLandscape || (duelBoard && activeBoardLayout === 'wide' && !landscape)}
-              dispatch={(action) => send({ type: 'action', action })}
-              onClose={() => setCounterPlayerId(null)}
-            />
-          </div>
-        </div>
+          <CommanderSheet
+            state={state}
+            player={commanderPlayer}
+            disabled={Boolean(state.winnerId)}
+            dispatch={(action) => send({ type: 'action', action })}
+            onClose={closeCommanderSheet}
+          />
+        </PlayerDialog>
+      ) : null}
+      {counterPlayer ? (
+        <PlayerDialog
+          label={t('tracker.countersFor', { name: counterPlayer.name })}
+          facing={playerFacing.get(counterPlayer.id) ?? 0}
+          onClose={() => setCounterPlayerId(null)}
+        >
+          <CounterSheet
+            player={counterPlayer}
+            disabled={Boolean(state.winnerId)}
+            includeCommanderTax={commanderRules}
+            turned={podLandscape || sidewaysFacing(playerFacing.get(counterPlayer.id) ?? 0)}
+            dispatch={(action) => send({ type: 'action', action })}
+            onClose={() => setCounterPlayerId(null)}
+          />
+        </PlayerDialog>
       ) : null}
       {/*
         On a wide board the menu turns with the totals. On a portrait board it
@@ -2875,37 +2735,22 @@ export function TrackerView({
             document.body,
           )
         : null}
-      {dungeonPlayer
-        ? createPortal(
-            <div
-              role="dialog"
-              aria-modal="true"
-              aria-label={t('tracker.dungeonFor', { name: dungeonPlayer.name })}
-              className={trackerOverlayClass(
-                'z-50 bg-void/95 backdrop-blur-sm',
-              )}
-              onClick={(event) => {
-                if (event.target === event.currentTarget) {
-                  setDungeonPlayerId(null);
-                }
-              }}
-            >
-              <div className={cx(
-                'flex min-h-0 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] pl-[max(0.5rem,env(safe-area-inset-left))] pr-[max(0.5rem,env(safe-area-inset-right))]',
-                dungeonSideways ? dungeonTurn : cx('relative h-full w-full', dungeonTurn),
-              )}>
-                <DungeonTracker
-                  state={state}
-                  playerId={dungeonPlayer.id}
-                  sideways={dungeonSideways}
-                  dispatch={(action) => send({ type: 'action', action })}
-                  onClose={() => setDungeonPlayerId(null)}
-                />
-              </div>
-            </div>,
-            document.body,
-          )
-        : null}
+      {dungeonPlayer ? (
+        <PlayerDialog
+          viewport
+          label={t('tracker.dungeonFor', { name: dungeonPlayer.name })}
+          facing={dungeonFacing}
+          onClose={() => setDungeonPlayerId(null)}
+        >
+          <DungeonTracker
+            state={state}
+            playerId={dungeonPlayer.id}
+            sideways={sidewaysFacing(dungeonFacing)}
+            dispatch={(action) => send({ type: 'action', action })}
+            onClose={() => setDungeonPlayerId(null)}
+          />
+        </PlayerDialog>
+      ) : null}
       {/*
         A called game answers every control with nothing, so the result is the
         one thing on screen that still does something: leave, or take the call
@@ -4577,6 +4422,7 @@ function Chip({
       type="button"
       title={title}
       aria-label={title}
+      aria-hidden={!interactive || undefined}
       tabIndex={interactive ? undefined : -1}
       disabled={disabled}
       onPointerDown={(event) => {
@@ -5200,8 +5046,6 @@ function IconButton({
       }}
       className={cx(
         'flex shrink-0 touch-manipulation items-center justify-center rounded-lg text-sm transition-[width,height,opacity,transform] duration-200 motion-reduce:transition-none disabled:opacity-40',
-        revealed ? 'size-16 [&>svg]:size-8' : 'size-9',
-        tabletSeatIconClass(),
         interactive ? 'pointer-events-auto' : 'pointer-events-none',
         hidden && 'opacity-0',
         peek &&
@@ -5276,6 +5120,7 @@ function CommanderArt({
 function DungeonButton({
   name,
   completed,
+  started,
   active,
   revealed = true,
   disabled,
@@ -5283,6 +5128,7 @@ function DungeonButton({
 }: {
   name: string;
   completed: number;
+  started: boolean;
   active: boolean;
   revealed?: boolean;
   disabled: boolean;
@@ -5301,10 +5147,10 @@ function DungeonButton({
         filled,
         total: DUNGEON_COUNT,
       });
-  // Initiative and completed-dungeon markers stay directly tappable whenever
-  // visible, including while the other seat controls are hidden.
-  const peek = !revealed && (active || filled > 0);
-  const hidden = !revealed && !active && filled === 0;
+  // Keep the dungeon available while the rest of the seat controls are hidden.
+  const hasDungeonMarker = started || active || filled > 0;
+  const peek = !revealed && hasDungeonMarker;
+  const hidden = !revealed && !hasDungeonMarker;
   const interactive = !hidden;
   return (
     <button
@@ -5329,8 +5175,6 @@ function DungeonButton({
       }}
       className={cx(
         'flex shrink-0 touch-manipulation flex-col items-center justify-center gap-0.5 rounded-lg py-0.5 transition-[width,min-height,opacity,transform] duration-200 motion-reduce:transition-none disabled:opacity-40',
-        revealed ? 'min-h-16 w-16 [&>svg]:size-8' : 'min-h-9 w-9',
-        tabletDungeonButtonClass(),
         interactive ? 'pointer-events-auto' : 'pointer-events-none',
         hidden && 'opacity-0',
         peek &&
