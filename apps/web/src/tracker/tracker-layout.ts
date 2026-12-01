@@ -32,21 +32,6 @@ export function commanderDamageChipPaddingClass(): string {
   return 'px-1.5 py-2 tablet:min-h-14 tablet:gap-1.5 tablet:px-3 tablet:py-3 tablet:text-xl tablet:[&_svg]:size-7';
 }
 
-/** Side rails for seat icons. Phone stays `w-9`. */
-export function tabletSeatRailClass(): string {
-  return 'tablet:w-20 tablet:gap-2';
-}
-
-/** Counters, monarch, story, city. Phone stays `size-9`. */
-export function tabletSeatIconClass(): string {
-  return 'tablet:size-16 tablet:[&_svg]:size-8';
-}
-
-/** Dungeon button. Phone stays `min-h-9 w-9`. */
-export function tabletDungeonButtonClass(): string {
-  return 'tablet:min-h-16 tablet:w-16 tablet:gap-1 tablet:[&_svg]:size-8';
-}
-
 /** Plus / minus on a life half. Phone stays `text-2xl`. */
 export function tabletLifeGlyphClass(): string {
   return 'tablet:text-5xl';
@@ -74,14 +59,6 @@ export function matchMenuBodyClass(
     return 'justify-between';
   }
   return align === 'start' ? 'justify-start' : 'justify-center';
-}
-
-/**
- * Commander-damage sheet while it is not the one on top. `hidden` so the
- * columns do not show through the seat gaps. The sheet is not rotated.
- */
-export function commanderSheetClass(open: boolean, openClass: string): string {
-  return open ? openClass : 'hidden';
 }
 
 /**

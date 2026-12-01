@@ -653,16 +653,30 @@ html[data-theme='sunset'] .bg-grid {
   transform: translate(-50%, -50%) rotate(90deg);
 }
 
-/* Four controls must fit the player face, including when that face is turned.
-   Reserve space for the gaps, padding and counter badges at the bottom. */
-.seat-quick-controls {
-  --seat-control-size: min(4rem, calc((100cqh - 2.5rem) / 4), 22cqw);
-  width: calc(var(--seat-control-size) + 0.5rem);
-  gap: min(0.5rem, 1cqh);
-  padding-bottom: 1rem;
+/* The turned card face owns the dimensions used by its rails and badges. */
+.player-card__face {
+  container: player-card / size;
+  --seat-control-size: clamp(2.25rem, min(13cqw, 14cqh), 4rem);
+  --seat-control-gap: min(0.5rem, 1cqh);
+  --seat-rail-width: calc(var(--seat-control-size) + 0.5rem);
 }
 
-.seat-quick-controls > button {
+.player-card__face[data-controls-visible='true'] {
+  --seat-control-size: clamp(2.25rem, min(calc((100cqh - 2.5rem) / 4), 22cqw), 4rem);
+}
+
+.player-card__header {
+  padding-inline: var(--seat-rail-width);
+}
+
+.player-card__rail {
+  width: var(--seat-rail-width);
+  gap: var(--seat-control-gap);
+  padding-block: 0.125rem min(1rem, 8cqh);
+  scrollbar-width: none;
+}
+
+.player-card__rail > button {
   width: var(--seat-control-size);
   min-width: var(--seat-control-size);
   height: var(--seat-control-size);
@@ -671,9 +685,20 @@ html[data-theme='sunset'] .bg-grid {
   font-size: min(1.25rem, calc(var(--seat-control-size) * 0.3));
 }
 
-.seat-quick-controls > button svg {
+.player-card__rail > button svg {
   width: calc(var(--seat-control-size) * 0.5);
   height: calc(var(--seat-control-size) * 0.5);
+}
+
+@container player-card (max-height: 180px) {
+  .player-card__rail--open {
+    scrollbar-width: thin;
+    touch-action: pan-y;
+  }
+
+  .player-card__rail:not(.player-card__rail--open) > button[aria-hidden='true'] {
+    display: none;
+  }
 }
 
 /* Measure the menu itself: a turned duel menu swaps the viewport dimensions. */
