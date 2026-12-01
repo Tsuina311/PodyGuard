@@ -7,8 +7,8 @@ export type DungeonId =
   | 'undercity';
 
 /**
- * Room box on the printed card, as percentages of the card image so the
- * overlay scales with however wide the card is rendered.
+ * Room interior measured in pixels on the 488 x 680 card scan. The SVG shares
+ * that coordinate space, keeping the overlay aligned at every rendered size.
  */
 export type RoomRect = {
   x: number;
@@ -49,19 +49,14 @@ export const DUNGEONS: DungeonDefinition[] = [
     name: 'Lost Mine of Phandelver',
     image: '/dungeons/lost-mine.jpg',
     rooms: [
-      room('cave', 'Cave Entrance', 'Scry 1.', ['goblin', 'tunnels'], 1, {
-        x: 7.2,
-        y: 14.7,
-        w: 86.1,
-        h: 14.7,
-      }),
+      room('cave', 'Cave Entrance', 'Scry 1.', ['goblin', 'tunnels'], 1, { x: 41, y: 101, w: 408, h: 98 }),
       room(
         'goblin',
         'Goblin Lair',
         'Create a 1/1 red Goblin creature token.',
         ['store', 'pool'],
         2,
-        { x: 7.8, y: 33.1, w: 43, h: 14.7 },
+        { x: 41, y: 208, w: 199, h: 120 },
       ),
       room(
         'tunnels',
@@ -69,7 +64,7 @@ export const DUNGEONS: DungeonDefinition[] = [
         'Create a Treasure token.',
         ['pool', 'fungi'],
         2,
-        { x: 51.6, y: 33.1, w: 41.6, h: 14.7 },
+        { x: 250, y: 208, w: 199, h: 120 },
       ),
       room(
         'store',
@@ -77,7 +72,7 @@ export const DUNGEONS: DungeonDefinition[] = [
         'Put a +1/+1 counter on target creature.',
         ['temple'],
         3,
-        { x: 7.8, y: 50.7, w: 26.6, h: 22.1 },
+        { x: 41, y: 339, w: 123, h: 149 },
       ),
       room(
         'pool',
@@ -85,7 +80,7 @@ export const DUNGEONS: DungeonDefinition[] = [
         'Each opponent loses 1 life and you gain 1 life.',
         ['temple'],
         3,
-        { x: 35.9, y: 50.7, w: 28.7, h: 22.1 },
+        { x: 175, y: 339, w: 141, h: 149 },
       ),
       room(
         'fungi',
@@ -93,14 +88,9 @@ export const DUNGEONS: DungeonDefinition[] = [
         'Target creature gets -4/-0 until your next turn.',
         ['temple'],
         3,
-        { x: 66, y: 50.7, w: 27.2, h: 22.1 },
+        { x: 327, y: 339, w: 122, h: 149 },
       ),
-      room('temple', 'Temple of Dumathoin', 'Draw a card.', [], 4, {
-        x: 7.8,
-        y: 75,
-        w: 85.5,
-        h: 13.2,
-      }),
+      room('temple', 'Temple of Dumathoin', 'Draw a card.', [], 4, { x: 41, y: 499, w: 408, h: 91 }),
     ],
   },
   {
@@ -108,45 +98,25 @@ export const DUNGEONS: DungeonDefinition[] = [
     name: 'Dungeon of the Mad Mage',
     image: '/dungeons/mad-mage.jpg',
     rooms: [
-      room('portal', 'Yawning Portal', 'You gain 1 life.', ['level'], 1, {
-        x: 7.8,
-        y: 15.9,
-        w: 85.5,
-        h: 6.2,
-      }),
-      room('level', 'Dungeon Level', 'Scry 1.', ['bazaar', 'twisted'], 2, {
-        x: 7.8,
-        y: 23.5,
-        w: 85.5,
-        h: 6.6,
-      }),
-      room('bazaar', 'Goblin Bazaar', 'Create a Treasure token.', ['lost'], 3, {
-        x: 7.8,
-        y: 31.6,
-        w: 42,
-        h: 11.8,
-      }),
+      room('portal', 'Yawning Portal', 'You gain 1 life.', ['level'], 1, { x: 41, y: 101, w: 405, h: 44 }),
+      room('level', 'Dungeon Level', 'Scry 1.', ['bazaar', 'twisted'], 2, { x: 41, y: 156, w: 405, h: 41 }),
+      room('bazaar', 'Goblin Bazaar', 'Create a Treasure token.', ['lost'], 3, { x: 41, y: 208, w: 196, h: 93 }),
       room(
         'twisted',
         'Twisted Caverns',
         "Target creature can't attack until your next turn.",
         ['lost'],
         3,
-        { x: 50.8, y: 31.6, w: 42.4, h: 11.8 },
+        { x: 247, y: 208, w: 199, h: 93 },
       ),
-      room('lost', 'Lost Level', 'Scry 2.', ['runestone', 'graveyard'], 4, {
-        x: 7.8,
-        y: 45.6,
-        w: 85.5,
-        h: 6.6,
-      }),
+      room('lost', 'Lost Level', 'Scry 2.', ['runestone', 'graveyard'], 4, { x: 41, y: 313, w: 405, h: 43 }),
       room(
         'runestone',
         'Runestone Caverns',
         'Exile the top two cards of your library. You may play them.',
         ['deep'],
         5,
-        { x: 7.8, y: 52.9, w: 42, h: 14 },
+        { x: 41, y: 368, w: 196, h: 92 },
       ),
       room(
         'graveyard',
@@ -154,21 +124,16 @@ export const DUNGEONS: DungeonDefinition[] = [
         'Create two 1/1 black Skeleton creature tokens.',
         ['deep'],
         5,
-        { x: 50.8, y: 52.9, w: 42.4, h: 14 },
+        { x: 247, y: 368, w: 199, h: 92 },
       ),
-      room('deep', 'Deep Mines', 'Scry 3.', ['lair'], 6, {
-        x: 7.8,
-        y: 69.1,
-        w: 85.5,
-        h: 6.6,
-      }),
+      room('deep', 'Deep Mines', 'Scry 3.', ['lair'], 6, { x: 41, y: 472, w: 405, h: 42 }),
       room(
         'lair',
         "Mad Wizard's Lair",
         'Draw three cards and reveal them. You may cast one of them without paying its mana cost.',
         [],
         7,
-        { x: 7.8, y: 76.5, w: 85.5, h: 11 },
+        { x: 41, y: 526, w: 405, h: 64 },
       ),
     ],
   },
@@ -183,7 +148,7 @@ export const DUNGEONS: DungeonDefinition[] = [
         'Each player loses 1 life.',
         ['veils', 'oubliette'],
         1,
-        { x: 7.8, y: 14.7, w: 85.5, h: 14 },
+        { x: 41, y: 102, w: 405, h: 96 },
       ),
       room(
         'veils',
@@ -191,7 +156,7 @@ export const DUNGEONS: DungeonDefinition[] = [
         'Each player loses 2 life unless they discard a card.',
         ['sandfall'],
         2,
-        { x: 7.8, y: 30.6, w: 41.4, h: 17.9 },
+        { x: 41, y: 209, w: 196, h: 119 },
       ),
       room(
         'oubliette',
@@ -199,7 +164,7 @@ export const DUNGEONS: DungeonDefinition[] = [
         'Discard a card and sacrifice an artifact, a creature, and a land.',
         ['cradle'],
         2,
-        { x: 50.2, y: 30.6, w: 43, h: 36.3 },
+        { x: 247, y: 209, w: 199, h: 251 },
       ),
       room(
         'sandfall',
@@ -207,7 +172,7 @@ export const DUNGEONS: DungeonDefinition[] = [
         'Each player loses 2 life unless they sacrifice an artifact, creature, or land.',
         ['cradle'],
         3,
-        { x: 7.8, y: 50, w: 41.4, h: 17.4 },
+        { x: 41, y: 340, w: 196, h: 120 },
       ),
       room(
         'cradle',
@@ -215,7 +180,7 @@ export const DUNGEONS: DungeonDefinition[] = [
         'Create The Atropal, a legendary 4/4 black God Horror creature token with deathtouch.',
         [],
         4,
-        { x: 7.8, y: 71.6, w: 85.5, h: 16.2 },
+        { x: 41, y: 472, w: 405, h: 118 },
       ),
     ],
   },
@@ -231,7 +196,7 @@ export const DUNGEONS: DungeonDefinition[] = [
         'Search your library for a basic land card, reveal it, put it into your hand, then shuffle.',
         ['forge', 'well'],
         1,
-        { x: 7.8, y: 20, w: 85.5, h: 9.4 },
+        { x: 41, y: 136, w: 408, h: 69 },
       ),
       room(
         'forge',
@@ -239,45 +204,20 @@ export const DUNGEONS: DungeonDefinition[] = [
         'Put two +1/+1 counters on target creature.',
         ['trap', 'arena'],
         2,
-        { x: 7.8, y: 31.2, w: 42, h: 11.2 },
+        { x: 41, y: 216, w: 199, h: 66 },
       ),
-      room('well', 'Lost Well', 'Scry 2.', ['arena', 'stash'], 2, {
-        x: 51.6,
-        y: 31.2,
-        w: 41.6,
-        h: 11.2,
-      }),
-      room('trap', 'Trap!', 'Target player loses 5 life.', ['archives'], 3, {
-        x: 7.8,
-        y: 43.7,
-        w: 29.1,
-        h: 14,
-      }),
-      room('arena', 'Arena', 'Goad target creature.', ['archives', 'catacombs'], 3, {
-        x: 38.5,
-        y: 43.7,
-        w: 21.9,
-        h: 14,
-      }),
-      room('stash', 'Stash', 'Create a Treasure token.', ['catacombs'], 3, {
-        x: 61.9,
-        y: 43.7,
-        w: 31.4,
-        h: 14,
-      }),
-      room('archives', 'Archives', 'Draw a card.', ['throne'], 4, {
-        x: 7.8,
-        y: 59.1,
-        w: 42,
-        h: 12.1,
-      }),
+      room('well', 'Lost Well', 'Scry 2.', ['arena', 'stash'], 2, { x: 250, y: 216, w: 199, h: 66 }),
+      room('trap', 'Trap!', 'Target player loses 5 life.', ['archives'], 3, { x: 41, y: 295, w: 147, h: 91 }),
+      room('arena', 'Arena', 'Goad target creature.', ['archives', 'catacombs'], 3, { x: 201, y: 295, w: 92, h: 91 }),
+      room('stash', 'Stash', 'Create a Treasure token.', ['catacombs'], 3, { x: 305, y: 295, w: 144, h: 91 }),
+      room('archives', 'Archives', 'Draw a card.', ['throne'], 4, { x: 41, y: 400, w: 199, h: 90 }),
       room(
         'catacombs',
         'Catacombs',
         'Create a 4/1 black Skeleton creature token with menace.',
         ['throne'],
         4,
-        { x: 51.6, y: 59.1, w: 41.6, h: 12.1 },
+        { x: 250, y: 400, w: 199, h: 90 },
       ),
       room(
         'throne',
@@ -285,7 +225,7 @@ export const DUNGEONS: DungeonDefinition[] = [
         'Reveal the top ten cards of your library. Put a creature card from among them onto the battlefield with three +1/+1 counters on it. It gains hexproof until your next turn. Then shuffle.',
         [],
         5,
-        { x: 7.8, y: 72.9, w: 85.5, h: 17.1 },
+        { x: 41, y: 503, w: 408, h: 116 },
       ),
     ],
   },

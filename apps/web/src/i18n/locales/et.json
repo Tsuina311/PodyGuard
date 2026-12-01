@@ -639,7 +639,6 @@
     "taglineAfter": ", paigas.",
     "startPlaying": "Alusta mängimist",
     "ongoingGame": "pooleliolev mäng",
-    "noEventNeeded": "sündmust pole vaja",
     "startPlayingHint": "Avage selles seadmes mänguekraan. Võite lahkuda ja tagasi tulla ilma pooleliolevat mängu kaotamata.",
     "alwaysPlayers": "Selles režiimis on alati {{count}} mängijat.",
     "resumeGame": "Jätka mängu",

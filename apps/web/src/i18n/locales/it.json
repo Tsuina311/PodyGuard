@@ -1,4 +1,9 @@
 {
+  "breadcrumbs": {
+    "label": "Percorso di navigazione",
+    "preparation": "Preparazione della partita",
+    "limitedGame": "Partita Limited"
+  },
   "tablePlan": {
     "inventory": "{{tables}} tavoli · {{spaces}} spazi di gioco",
     "freeSpaces": "{{free}}/{{total}} spazi liberi",
@@ -756,12 +761,13 @@
     }
   },
   "home": {
+    "rulesFormat": "Regole di gioco",
+    "gameMode": "Modalità di gioco",
     "taglineBefore": "Il tuo prossimo",
     "taglineHighlight": "pod",
     "taglineAfter": ", organizzato.",
-    "startPlaying": "Inizia a giocare",
+    "startPlaying": "Partita rapida",
     "ongoingGame": "partita in corso",
-    "noEventNeeded": "nessun evento richiesto",
     "startPlayingHint": "Apri una schermata di battaglia su questo dispositivo. Esci e torna senza perdere una partita in sospeso.",
     "alwaysPlayers": "Sempre {{count}} giocatori in questa modalità.",
     "resumeGame": "Riprendi partita",
@@ -924,7 +930,8 @@
   },
   "theme": {
     "switchToLight": "Passa alla modalità chiara",
-    "switchToDark": "Passa alla modalità scura"
+    "switchToDark": "Passa alla modalità scura",
+    "switchToSunset": "Passa alla modalità tramonto"
   },
   "hostMetrics": {
     "title": "Riepilogo evento",
@@ -1041,7 +1048,7 @@
     "takeAndEnterUndercity": "Prendi l'iniziativa ed entra nella Undercity",
     "completed": "{{name}} (completato)",
     "ventureInto": "Avventurati in {{name}}",
-    "done": "Fatto",
+    "done": "Completato",
     "ventureTo": "Vai a {{room}}: {{effect}}",
     "releaseInitiative": "Cedi l'iniziativa",
     "undoRoom": "Annulla stanza",

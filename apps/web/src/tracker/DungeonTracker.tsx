@@ -1,33 +1,37 @@
-import { useState, type ReactNode } from 'react';
-import { Flag, Undo2, X } from 'lucide-react';
+import { useId, useState, type ReactNode } from 'react';
+import { Check, Flag, Undo2, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import {
   DUNGEONS,
   dungeonById,
   legalNextRoomIds,
-  type DungeonRoom,
 } from './dungeons';
 import type { TrackerAction, TrackerState } from './engine';
 import { assetUrl } from '../asset-url';
 import { Button } from '../ui/Button';
 import { cx } from '../ui/cx';
+import { useLandscape } from './orientation';
 
 type Props = {
   state: TrackerState;
   playerId: string;
   dispatch: (action: TrackerAction) => void;
   onClose: () => void;
+  sideways?: boolean;
 };
 
-/** Card scans are 488x680, so the whole map lives in that coordinate space. */
+/** Keep scan coordinates intact while cropping the printed footer from view. */
 const CARD_W = 488;
-const CARD_H = 680;
+const CARD_SCAN_H = 680;
+const CARD_H = 636;
 
 /*
   The card stays upright and letterboxes into whatever rectangle it is given.
 */
-export function DungeonTracker({ state, playerId, dispatch, onClose }: Props) {
+export function DungeonTracker({ state, playerId, dispatch, onClose, sideways = false }: Props) {
   const { t } = useTranslation();
+  const horizontal = useLandscape() !== sideways;
+  const cardClipId = useId();
   const progress = state.dungeons[playerId];
   const completedIds = new Set(state.completedDungeons[playerId] ?? []);
   const dungeonStarted = (progress?.visitedRoomIds.length ?? 0) > 0;
@@ -48,17 +52,6 @@ export function DungeonTracker({ state, playerId, dispatch, onClose }: Props) {
   const takeInitiative = () => {
     dispatch({ type: 'initiative', playerId });
     setConfirmInitiative(false);
-  };
-
-  const initiative = {
-    active: holdsInitiative,
-    onToggle: () => {
-      if (holdsInitiative) {
-        dispatch({ type: 'initiative', playerId: null });
-        return;
-      }
-      setConfirmInitiative(true);
-    },
   };
 
   const confirmOverlay = confirmInitiative ? (
@@ -100,8 +93,11 @@ export function DungeonTracker({ state, playerId, dispatch, onClose }: Props) {
 
   if (!progress || progress.completed) {
     return (
-      <Shell initiative={initiative} onClose={onClose} onStepBack={stepBack}>
-        <div className="relative grid min-h-0 flex-1 grid-cols-2 grid-rows-2 gap-1 landscape:grid-cols-4 landscape:grid-rows-1">
+      <Shell horizontal={horizontal} onClose={onClose} onStepBack={stepBack}>
+        <div className={cx(
+          'relative grid min-h-0 flex-1 gap-1',
+          horizontal ? 'grid-cols-4 grid-rows-1' : 'grid-cols-2 grid-rows-2',
+        )}>
           {DUNGEONS.map((dungeon) => {
             const isUndercity = dungeon.initiativeOnly;
             /*
@@ -124,11 +120,11 @@ export function DungeonTracker({ state, playerId, dispatch, onClose }: Props) {
                         : t('dungeon.ventureInto', { name: dungeon.name })
                   }
                   className={cx(
-                    'border-muted/20 relative aspect-[488/680] w-[min(100cqw,calc(100cqh*488/680))] overflow-hidden rounded-lg border transition',
+                    'border-muted/20 relative aspect-[488/636] w-[min(100cqw,calc(100cqh*488/636))] overflow-hidden rounded-[5.33%/4.09%] border transition',
                     isUndercity && !holdsInitiative
                       ? 'hover:border-warning/70 hover:shadow-[0_0_22px_-8px_var(--color-warning)]'
                       : 'hover:border-neon/60 hover:shadow-[0_0_22px_-8px_var(--color-neon)]',
-                    completedIds.has(dungeon.id) && 'border-amber-400/50',
+                    completedIds.has(dungeon.id) && 'border-warning/50',
                   )}
                   onClick={() => {
                     if (isUndercity) {
@@ -157,11 +153,14 @@ export function DungeonTracker({ state, playerId, dispatch, onClose }: Props) {
                     loading="eager"
                     decoding="async"
                     fetchPriority="high"
-                    className="size-full object-contain"
+                    className="absolute inset-x-0 top-0 h-auto w-full"
                   />
                   {completedIds.has(dungeon.id) ? (
-                    <span className="absolute top-1.5 right-1.5 rounded-full bg-amber-400/90 px-1.5 py-0.5 font-mono text-[0.6rem] font-bold text-void">
-                      {t('dungeon.done')}
+                    <span className="pointer-events-none absolute inset-x-0 bottom-[3%] flex justify-center px-2">
+                      <span className="inline-flex items-center gap-1 rounded-full border border-warning/50 bg-void/90 px-2 py-1 text-[0.65rem] leading-none font-semibold tracking-wide text-warning shadow-sm backdrop-blur-md">
+                        <Check size={12} aria-hidden className="shrink-0" />
+                        {t('dungeon.done')}
+                      </span>
                     </span>
                   ) : null}
                 </button>
@@ -180,7 +179,7 @@ export function DungeonTracker({ state, playerId, dispatch, onClose }: Props) {
 
   return (
     <Shell
-      initiative={initiative}
+      horizontal={horizontal}
       onClose={() => {
         if (progress && progress.visitedRoomIds.length === 0) {
           dispatch({ type: 'leaveDungeon', playerId });
@@ -199,20 +198,25 @@ export function DungeonTracker({ state, playerId, dispatch, onClose }: Props) {
           viewBox={`0 0 ${String(CARD_W)} ${String(CARD_H)}`}
           preserveAspectRatio="xMidYMid meet"
         >
-          <g>
+          <defs>
+            <clipPath id={cardClipId}>
+              <rect width={CARD_W} height={CARD_H} rx="26" ry="26" />
+            </clipPath>
+          </defs>
+          <g clipPath={`url(#${cardClipId})`}>
             <image
               href={assetUrl(dungeon.image)}
               x="0"
               y="0"
               width={CARD_W}
-              height={CARD_H}
+              height={CARD_SCAN_H}
             />
 
             {dungeon.rooms.map((room) => {
               const wasVisited = visited.has(room.id);
               const isCurrent = wasVisited && room.id === progress.roomId;
               const isLegal = legal.has(room.id);
-              const box = pixelRect(room);
+              const box = room.rect;
               return (
                 <rect
                   key={room.id}
@@ -220,12 +224,12 @@ export function DungeonTracker({ state, playerId, dispatch, onClose }: Props) {
                   y={box.y}
                   width={box.w}
                   height={box.h}
-                  rx="8"
+                  rx="1.5"
                   fill={
                     isCurrent
                       ? '#fcd34d'
                       : isLegal
-                        ? 'var(--color-neon)'
+                        ? 'var(--dungeon-choice-color, var(--color-neon))'
                         : wasVisited
                           ? 'var(--color-void)'
                           : 'transparent'
@@ -237,7 +241,7 @@ export function DungeonTracker({ state, playerId, dispatch, onClose }: Props) {
                     isCurrent
                       ? '#fde68a'
                       : isLegal
-                        ? 'var(--color-neon)'
+                        ? 'var(--dungeon-choice-color, var(--color-neon))'
                         : 'transparent'
                   }
                   strokeWidth="3"
@@ -293,36 +297,21 @@ export function DungeonTracker({ state, playerId, dispatch, onClose }: Props) {
 }
 
 function Shell({
-  initiative,
+  horizontal,
   onClose,
   onStepBack,
   children,
 }: {
-  initiative: { active: boolean; onToggle: () => void };
+  horizontal: boolean;
   onClose: () => void;
   onStepBack?: () => void;
   children: ReactNode;
 }) {
   const { t } = useTranslation();
   return (
-    <section className="flex h-full min-h-0 w-full flex-col gap-2 landscape:flex-row">
+    <section className={cx('flex h-full min-h-0 w-full gap-2', horizontal ? 'flex-row' : 'flex-col')}>
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">{children}</div>
-      <div className="flex shrink-0 justify-end gap-2 landscape:flex-col">
-        <ControlButton
-          label={
-            initiative.active
-              ? t('dungeon.releaseInitiative')
-              : t('dungeon.takeInitiative')
-          }
-          active={initiative.active}
-          onClick={initiative.onToggle}
-        >
-          <Flag
-            size={18}
-            aria-hidden
-            className={initiative.active ? 'fill-warning' : undefined}
-          />
-        </ControlButton>
+      <div className={cx('flex shrink-0 justify-end gap-2', horizontal && 'flex-col')}>
         {onStepBack ? (
           <ControlButton label={t('dungeon.undoRoom')} onClick={onStepBack}>
             <Undo2 size={18} aria-hidden />
@@ -338,12 +327,10 @@ function Shell({
 
 function ControlButton({
   label,
-  active,
   onClick,
   children,
 }: {
   label: string;
-  active?: boolean;
   onClick: () => void;
   children: ReactNode;
 }) {
@@ -352,25 +339,10 @@ function ControlButton({
       type="button"
       title={label}
       aria-label={label}
-      aria-pressed={active}
       onClick={onClick}
-      className={cx(
-        'flex size-10 shrink-0 items-center justify-center rounded-xl border transition',
-        active
-          ? 'border-warning/60 bg-[color-mix(in_oklab,var(--color-warning)_18%,var(--color-void))] text-warning shadow-[0_0_14px_-4px_var(--color-warning)]'
-          : 'border-muted/25 bg-void/85 text-muted hover:border-muted/45 hover:text-ink',
-      )}
+      className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-muted/25 bg-void/85 text-muted transition hover:border-muted/45 hover:text-ink"
     >
       {children}
     </button>
   );
-}
-
-function pixelRect(room: DungeonRoom) {
-  return {
-    x: (room.rect.x / 100) * CARD_W,
-    y: (room.rect.y / 100) * CARD_H,
-    w: (room.rect.w / 100) * CARD_W,
-    h: (room.rect.h / 100) * CARD_H,
-  };
 }

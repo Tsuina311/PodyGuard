@@ -120,7 +120,7 @@ export function LanguageSwitcher({
         type="button"
         className={cx(
           'border-muted/25 bg-hull/80 text-ink inline-flex size-11 shrink-0 items-center justify-center rounded-full border text-xl leading-none shadow-sm backdrop-blur-md',
-          'touch-manipulation transition hover:border-muted/40 active:scale-[0.97]',
+          'touch-manipulation transition-transform hover:border-muted/40 active:scale-[0.97]',
           open && 'border-neon/50 ring-neon/30 ring-1',
         )}
         aria-label={`${t('common.language')}: ${localeLabel(locale)}`}

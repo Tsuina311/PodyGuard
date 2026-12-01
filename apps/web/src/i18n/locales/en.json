@@ -1,4 +1,19 @@
 {
+  "tableShare": {
+    "open": "Share live tracker",
+    "stop": "Stop sharing",
+    "hide": "Hide viewing link",
+    "scan": "Scan to view this table",
+    "privacy": "Only this device changes the game. Anyone with this private link can view public totals and commanders. Secret roles stay private.",
+    "view": "Open read-only tracker",
+    "expiryEvent": "Updates need this device open and online. Links expire after 24 hours without updates. Event links survive service restarts and transfers.",
+    "expiryLocal": "Updates need this device open and online. Links expire after 24 hours without updates and may need replacing after a service restart."
+  },
+  "breadcrumbs": {
+    "label": "Breadcrumbs",
+    "preparation": "Game preparation",
+    "limitedGame": "Limited game"
+  },
   "limitedTimeline": {
     "label": "Event progress",
     "join": "Join",
@@ -866,7 +881,7 @@
     "taglineBefore": "Your next",
     "taglineHighlight": "pod",
     "taglineAfter": ", sorted.",
-    "startPlaying": "Start playing",
+    "startPlaying": "Quick game",
     "hostEvent": "Host event",
     "scanQr": "Scan QR",
     "menu": "Main menu",
@@ -874,6 +889,7 @@
     "constructed": "Constructed",
     "limited": "Limited",
     "rulesFormat": "Rules format",
+    "gameMode": "Game mode",
     "classicRules": "Classic",
     "commanderRules": "Commander",
     "brawlRequiresCommander": "Brawl is only available with Commander rules.",
@@ -894,7 +910,6 @@
     "startNewLimited": "Start a new limited pod",
     "resumeLimited": "Resume limited pod",
     "ongoingGame": "ongoing game",
-    "noEventNeeded": "no event needed",
     "startPlayingHint": "Open a battle screen on this device. Leave and come back without losing an unfinished game.",
     "alwaysPlayers": "Always {{count}} players in this mode.",
     "limitedCohortHint": "Always {{count}} players in the pod · every match is Swiss 1v1 (not multiplayer).",
@@ -1263,7 +1278,8 @@
   },
   "theme": {
     "switchToLight": "Switch to light mode",
-    "switchToDark": "Switch to dark mode"
+    "switchToDark": "Switch to dark mode",
+    "switchToSunset": "Switch to sunset mode"
   },
   "hostMetrics": {
     "title": "Event recap",
@@ -1384,7 +1400,7 @@
     "reenterUndercity": "Venture into Undercity again (you still have the initiative)",
     "completed": "{{name}} (completed)",
     "ventureInto": "Venture into {{name}}",
-    "done": "Done",
+    "done": "Completed",
     "ventureTo": "Venture to {{room}}: {{effect}}",
     "releaseInitiative": "Release the initiative",
     "undoRoom": "Undo room",

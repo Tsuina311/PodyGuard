@@ -28,6 +28,7 @@ export function LimitedFormatTiles({
       {modes.map((mode) => (
         <label
           key={mode}
+          data-glass-button
           className={cx(
             'cursor-pointer rounded-xl border p-2.5 text-center text-sm font-semibold transition',
             selected === mode

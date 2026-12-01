@@ -44,7 +44,7 @@ async function pickConstructedMode(
 }
 
 /**
- * Home → Start playing → constructed mode → Game setup (`#/match-config`).
+ * Home → Quick game → constructed mode → Game setup (`#/match-config`).
  */
 export async function openQuickPlaySetup(
   page: Page,
@@ -55,7 +55,7 @@ export async function openQuickPlaySetup(
   },
 ): Promise<void> {
   await openHome(page, options.homeUrl);
-  await page.getByRole('tab', { name: 'Start playing' }).click();
+  await page.getByRole('tab', { name: 'Quick game' }).click();
   await page.getByRole('tab', { name: 'Constructed' }).click();
   await pickConstructedMode(page, options);
   await page.getByRole('button', { name: 'Start a game' }).click();

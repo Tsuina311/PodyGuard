@@ -27,7 +27,7 @@ test('event name examples follow the mode and Limited help follows BO1 and BO3',
   await page.getByRole('tab', { name: 'Constructed' }).click();
   await expect(name).toHaveValue('My Friday event');
 
-  await page.getByRole('tab', { name: 'Start playing' }).click();
+  await page.getByRole('tab', { name: 'Quick game' }).click();
   await page.getByRole('tab', { name: 'Limited' }).click();
   await match.selectOption('BO1');
   await expect(page.getByText(/best of 1$/)).toBeVisible();

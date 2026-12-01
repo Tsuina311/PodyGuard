@@ -180,7 +180,7 @@ import { Button } from '../ui/Button';
 import { DungeonIcon } from '../ui/DungeonIcon';
 import { PortalIcon } from '../ui/PortalIcon';
 import { RingIcon } from '../ui/RingIcon';
-import { ThemeToggle, setAppTheme } from '../ui/ThemeToggle';
+import { ThemeToggle } from '../ui/ThemeToggle';
 import { LanguageSwitcher } from '../ui/LanguageSwitcher';
 import { cx } from '../ui/cx';
 
@@ -212,6 +212,8 @@ type Props = {
   promptRearrange?: boolean;
   /** Opens match setup so commanders can be cleared or swapped before kickoff. */
   onEditSetup?: () => void;
+  /** Optional navigation for local setup, hidden once the board is running. */
+  setupNavigation?: ReactNode;
   /** Leaves the screen without ending or clearing the current game. */
   onQuit: () => void;
   /**
@@ -261,7 +263,7 @@ type Props = {
 /*
   Fixed to the dynamic viewport so mobile browser chrome cannot push the last
   card out of reach. A two-player board is flush to the safe area so the two
-  halves meet. Larger pods keep a gutter. The shell is not rotated.
+  halves meet. Larger pods keep a gutter.
 */
 function boardScreenClass(bottom: 'tight' | 'roomy' | 'flush' = 'tight'): string {
   const inset =
@@ -287,12 +289,14 @@ function boardScreenClass(bottom: 'tight' | 'roomy' | 'flush' = 'tight'): string
 function PreGameScreen({
   children,
   actions,
+  navigation,
   contentClassName = 'max-w-lg',
   onCancel,
   fill = false,
 }: {
   children: ReactNode;
   actions?: ReactNode;
+  navigation?: ReactNode;
   contentClassName?: string;
   onCancel?: () => void;
   /** The body is a board that must fill the space above the actions. */
@@ -301,6 +305,7 @@ function PreGameScreen({
   const { t } = useTranslation();
   return (
     <section className={boardScreenClass('roomy')}>
+      {navigation ? <div className="mx-auto w-full max-w-3xl shrink-0 pb-2">{navigation}</div> : null}
       <div
         className={cx(
           'flex min-h-0 flex-1 flex-col gap-3 landscape:flex-row landscape:justify-center landscape:gap-6 landscape:px-4',
@@ -415,7 +420,12 @@ function seatPlacementClass(
   count: number,
   index: number,
   layout: 'default' | 'star' = 'default',
+  horizontal?: boolean,
 ): string {
+  if (horizontal === false) return '';
+  if (horizontal === true) {
+    return seatPlacementClass(count, index, layout).replaceAll('landscape:', '');
+  }
   if (layout === 'star' && count === 5) {
     switch (index) {
       case 0:
@@ -451,8 +461,9 @@ function seatPlacementClass(
  * Where the dial sits. Even pods: true screen centre. Odd pods (5+) leave an
  * empty cell on the board — park the dial there instead of on a life total.
  */
-function clockPositionClass(count: number): string {
+function clockPositionClass(count: number, horizontal?: boolean): string {
   if (count % 2 === 1 && count >= 5) {
+    if (horizontal !== undefined) return horizontal ? 'top-[62%] left-1/2' : 'top-1/2 left-1/2';
     return 'top-1/2 left-1/2 landscape:top-[62%]';
   }
   return 'top-1/2 left-1/2';
@@ -497,6 +508,7 @@ export function TrackerView({
   onReplay,
   promptRearrange = false,
   onEditSetup,
+  setupNavigation,
   onQuit,
   onOpenDesk,
   playerControls,
@@ -604,14 +616,6 @@ export function TrackerView({
   const [finishing, setFinishing] = useState(false);
   const [replaying, setReplaying] = useState(false);
   const [needsRearrange, setNeedsRearrange] = useState(promptRearrange);
-  const [facePlayers, setFacePlayers] = useState(
-    () => readStored('podyguard.tracker.face-players') !== 'false',
-  );
-  function toggleSeatFacing() {
-    const next = !facePlayers;
-    setFacePlayers(next);
-    writeStored('podyguard.tracker.face-players', String(next));
-  }
   const [boardLayout, setBoardLayout] = useState<DuelBoardLayout>(() => {
     if (!persist) {
       return 'wide';
@@ -890,15 +894,6 @@ export function TrackerView({
     onQuit();
   }
 
-  // Day / night on the table drives the app chrome: day is light mode, night is dark.
-  useEffect(() => {
-    if (state.dayNight === 'day') {
-      setAppTheme('light');
-    } else if (state.dayNight === 'night') {
-      setAppTheme('dark');
-    }
-  }, [state.dayNight]);
-
   useEffect(() => {
     if (controller) return;
     if (!persist) {
@@ -1040,17 +1035,38 @@ export function TrackerView({
   const activeBoardLayout = layoutChoices.includes(boardLayout)
     ? boardLayout
     : 'wide';
+  const podLandscape = !duelBoard && activeBoardLayout === 'wide';
+  const podTurned = !duelBoard && podLandscape !== landscape;
   const lifeEntryPlayerIndex = lifeEntry
     ? state.players.findIndex((player) => player.id === lifeEntry.playerId)
     : -1;
 
   function podPlayerTurnClass(playerId: string): string {
     const index = state.players.findIndex(player => player.id === playerId);
-    return !duelBoard && facePlayers && landscape && index >= 0 && seatFacesAway(
+    return podLandscape && index >= 0 && seatFacesAway(
       state.players.length, index, seatLayout,
       { archenemy: archenemyBoard, archenemyId: state.archenemyId, playerId },
     ) ? 'rotate-180' : '';
   }
+
+  // Portaled sheets need the board turn as well as the player's facing.
+  function podPlayerViewportTurnClass(playerId: string): string {
+    const facingAway = podPlayerTurnClass(playerId) === 'rotate-180';
+    return podTurned
+      ? duelPlayerSheetTurnClass('wide', facingAway ? 0 : 1, true)
+      : podPlayerTurnClass(playerId);
+  }
+
+  const dungeonTurn = dungeonPlayer
+    ? duelBoard
+      ? duelPlayerSheetTurnClass(
+          activeBoardLayout,
+          state.players.findIndex((player) => player.id === dungeonPlayer.id),
+          !landscape,
+        )
+      : podPlayerViewportTurnClass(dungeonPlayer.id)
+    : '';
+  const dungeonSideways = dungeonTurn.includes('h-[100dvw]');
 
   if (
     gameMode === 'assassin' &&
@@ -1058,7 +1074,7 @@ export function TrackerView({
   ) {
     return (
       <>
-        <PreGameScreen
+        <PreGameScreen navigation={setupNavigation}
           onCancel={leaveSetup}
           actions={
             <>
@@ -1103,7 +1119,7 @@ export function TrackerView({
 
   if (gameMode === 'assassin' && !state.assassinContractsReady) {
     return (
-      <PreGameScreen onCancel={leaveSetup} contentClassName="max-w-2xl">
+      <PreGameScreen navigation={setupNavigation} onCancel={leaveSetup} contentClassName="max-w-2xl">
         <AssassinTargetsSheet
           players={state.players}
           targets={state.assassinTargets}
@@ -1121,7 +1137,7 @@ export function TrackerView({
   if (deviceTreachery && Object.keys(state.treacheryRoles).length === 0) {
     return (
       <>
-        <PreGameScreen
+        <PreGameScreen navigation={setupNavigation}
           onCancel={leaveSetup}
           actions={
             <>
@@ -1166,7 +1182,7 @@ export function TrackerView({
 
   if (deviceTreachery && !state.treacheryRolesReady) {
     return (
-      <PreGameScreen onCancel={leaveSetup} contentClassName="max-w-2xl">
+      <PreGameScreen navigation={setupNavigation} onCancel={leaveSetup} contentClassName="max-w-2xl">
         <TreacheryRolesSheet
           players={state.players}
           roles={state.treacheryRoles}
@@ -1189,7 +1205,7 @@ export function TrackerView({
   ) {
     return (
       <>
-        <PreGameScreen
+        <PreGameScreen navigation={setupNavigation}
           onCancel={leaveSetup}
           contentClassName="max-w-xl"
           actions={
@@ -1323,7 +1339,7 @@ export function TrackerView({
     };
     return (
       <>
-        <PreGameScreen
+        <PreGameScreen navigation={setupNavigation}
           onCancel={leaveSetup}
           contentClassName="max-w-2xl"
           actions={
@@ -1497,7 +1513,7 @@ export function TrackerView({
   ) {
     return (
       <>
-        <PreGameScreen
+        <PreGameScreen navigation={setupNavigation}
           onCancel={leaveSetup}
           actions={
             <>
@@ -1585,7 +1601,7 @@ export function TrackerView({
     const teamsReady = selectedAllies.length === 2;
     return (
       <>
-        <PreGameScreen
+        <PreGameScreen navigation={setupNavigation}
           onCancel={leaveSetup}
           actions={
             <>
@@ -1692,7 +1708,7 @@ export function TrackerView({
     if (needsRearrange) {
       return (
         <>
-          <PreGameScreen
+          <PreGameScreen navigation={setupNavigation}
             fill
             contentClassName="max-w-none w-full"
             onCancel={leaveSetup}
@@ -1770,7 +1786,7 @@ export function TrackerView({
     }
     return (
       <>
-        <PreGameScreen
+        <PreGameScreen navigation={setupNavigation}
           onCancel={leaveSetup}
           actions={
             <>
@@ -1817,7 +1833,10 @@ export function TrackerView({
       A running game owns the viewport: the screen is exactly one phone tall and
       never scrolls, so the cards divide the full height.
     */
-    <section className={screenClass}>
+    <section
+      className={cx(screenClass, podTurned && 'tracker-board--turned')}
+      data-tracker-orientation={duelBoard ? undefined : podLandscape ? 'landscape' : 'portrait'}
+    >
       {/* auto-rows-fr splits the leftover height evenly between the seats. */}
       <div
         ref={boardRef}
@@ -1828,7 +1847,7 @@ export function TrackerView({
           duelBoard ? 'gap-0' : 'gap-2',
           duelBoardFrameClass(activeBoardLayout),
           archenemyBoard
-            ? 'grid-cols-1 landscape:grid-cols-3'
+            ? podLandscape ? 'grid-cols-3' : 'grid-cols-1'
             : seatGridClass(state.players.length, activeBoardLayout),
         )}
       >
@@ -1854,8 +1873,8 @@ export function TrackerView({
               player.eliminated ? 'opacity-50' : 'bg-ink/[0.03]',
               archenemyBoard &&
                 player.id === state.archenemyId &&
-                'landscape:col-span-3',
-              seatPlacementClass(state.players.length, index, seatLayout),
+                podLandscape && 'col-span-3',
+              seatPlacementClass(state.players.length, index, seatLayout, duelBoard ? undefined : podLandscape),
               // Shared life floats above the grid; seats pass taps through to it
               // except on chrome, which stacks above so designations still work.
               sharedLifeBoard && 'pointer-events-none z-20',
@@ -1869,11 +1888,11 @@ export function TrackerView({
             <div
               className={cx(
                 '[container-type:size]',
-                duelSeatFaceClass(
+                duelBoard ? duelSeatFaceClass(
                   activeBoardLayout,
                   index,
                   duelBoard && !landscape,
-                ),
+                ) : 'absolute inset-0',
                 podPlayerTurnClass(player.id),
               )}
             >
@@ -1881,6 +1900,11 @@ export function TrackerView({
               commanders={player.commanders}
               eliminated={player.eliminated}
             />
+            {!commanderRules && !duelBoard ? (
+              <div className="pointer-events-none absolute inset-x-9 top-2 z-20 text-center tablet:inset-x-20 tablet:top-3">
+                <PlayerNameBadge name={player.name} />
+              </div>
+            ) : null}
             {spotlightIds.has(player.id) ? (
               <span aria-hidden className={spotlightWash} />
             ) : null}
@@ -1978,7 +2002,8 @@ export function TrackerView({
 
               <div
                 className={cx(
-                  'pointer-events-none absolute inset-y-0 z-20 flex w-9 flex-col items-center gap-1 overflow-y-auto py-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
+                  'pointer-events-none absolute inset-y-0 z-20 flex flex-col items-center overflow-y-auto py-0.5 transition-[width,gap] duration-200 motion-reduce:transition-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
+                  controlsVisible ? 'seat-quick-controls' : 'w-9 gap-1',
                   tabletSeatRailClass(),
                   swapSeatChrome ? 'right-0' : 'left-0',
                   fourSeatBoard && 'justify-center',
@@ -2005,7 +2030,8 @@ export function TrackerView({
 
               <div
                 className={cx(
-                  'pointer-events-none absolute inset-y-0 z-20 flex w-9 flex-col items-center gap-1 overflow-y-auto py-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
+                  'pointer-events-none absolute inset-y-0 z-20 flex flex-col items-center overflow-y-auto py-0.5 transition-[width,gap] duration-200 motion-reduce:transition-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
+                  controlsVisible ? 'seat-quick-controls' : 'w-9 gap-1',
                   tabletSeatRailClass(),
                   swapSeatChrome ? 'left-0' : 'right-0',
                 )}
@@ -2130,6 +2156,23 @@ export function TrackerView({
               </div>
             ) : null}
             </div>
+            {!commanderRules && duelBoard ? (
+              <div className={cx(
+                // Anchor to the physical seat, outside its rotating inner face.
+                'pointer-events-none absolute z-20 w-max max-w-[calc(100%-4rem)] text-center',
+                activeBoardLayout === 'portrait'
+                  ? index === 0
+                    ? 'top-7 left-1/2 -translate-x-1/2 rotate-180'
+                    : 'bottom-7 left-1/2 -translate-x-1/2'
+                  : !landscape
+                    ? index === 0
+                      ? 'top-1/2 right-7 translate-x-1/2 -translate-y-1/2 -rotate-90'
+                      : 'top-1/2 left-7 -translate-x-1/2 -translate-y-1/2 rotate-90'
+                    : 'bottom-7 left-1/2 -translate-x-1/2',
+              )}>
+                <PlayerNameBadge name={player.name} />
+              </div>
+            ) : null}
           </article>
           );
         })}
@@ -2148,7 +2191,7 @@ export function TrackerView({
         <AllyArrows
           pairs={allyPairs}
           containerRef={boardRef}
-          layoutKey={`${landscape ? 'l' : 'p'}:${String(state.players.length)}`}
+          layoutKey={`${activeBoardLayout}:${landscape ? 'l' : 'p'}:${String(state.players.length)}`}
         />
         {/*
           A team's life reads like a single seat's: + above the total and −
@@ -2241,7 +2284,7 @@ export function TrackerView({
           className={cx(
             'bg-action text-void hover:brightness-95 z-30 flex min-h-16 min-w-28 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full px-6 font-display text-lg font-bold shadow-[0_10px_30px_-8px_var(--color-void)] transition tablet:min-h-20 tablet:min-w-36 tablet:text-2xl',
             matchDialStackClass(),
-            clockPositionClass(state.players.length),
+            clockPositionClass(state.players.length, duelBoard ? undefined : podLandscape),
             duelClockFaceClass(duelBoard && activeBoardLayout === 'wide' && !landscape),
           )}
         >
@@ -2273,7 +2316,7 @@ export function TrackerView({
           'hover:border-neon/50 z-30 flex size-16 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center gap-0.5 overflow-hidden rounded-full border font-mono shadow-[0_10px_30px_-8px_var(--color-void)] transition',
           tabletDialClass(),
           matchDialStackClass(),
-          clockPositionClass(state.players.length),
+          clockPositionClass(state.players.length, duelBoard ? undefined : podLandscape),
           duelClockFaceClass(duelBoard && activeBoardLayout === 'wide' && !landscape),
           state.pausedAt ? 'text-warning border-warning/50' : 'text-ink',
           state.pausedAt ? '' : dayNightRing(state.dayNight),
@@ -2306,14 +2349,16 @@ export function TrackerView({
             )}
           </span>
         ) : null}
-        <span className="text-sm leading-none font-bold tabular-nums tablet:text-2xl">
+        <span className="absolute inset-0 flex items-center justify-center text-sm leading-none font-bold tabular-nums tablet:text-2xl">
           {formatClock(elapsed)}
         </span>
-        {state.pausedAt ? (
-          <Pause size={11} aria-hidden />
-        ) : (
-          <MoreHorizontal size={12} className="text-muted" aria-hidden />
-        )}
+        <span aria-hidden className="absolute bottom-1.5 left-1/2 -translate-x-1/2 tablet:bottom-3">
+          {state.pausedAt ? (
+            <Pause size={11} />
+          ) : (
+            <MoreHorizontal size={12} className="text-muted" />
+          )}
+        </span>
       </button>
       )}
       {schemeOpen && currentScheme ? (
@@ -2349,7 +2394,7 @@ export function TrackerView({
               turnClass={
                 duelBoard
                   ? duelPlayerSheetTurnClass(activeBoardLayout, lifeEntryPlayerIndex, false)
-                  : podPlayerTurnClass(lifeEntry.playerId)
+                  : podPlayerViewportTurnClass(lifeEntry.playerId)
               }
               playerName={state.players[lifeEntryPlayerIndex]?.name ?? 'player'}
               onConfirm={(amount) => {
@@ -2448,7 +2493,7 @@ export function TrackerView({
               player={counterPlayer}
               disabled={Boolean(state.winnerId)}
               includeCommanderTax={commanderRules}
-              turned={duelBoard && activeBoardLayout === 'wide' && !landscape}
+              turned={podLandscape || (duelBoard && activeBoardLayout === 'wide' && !landscape)}
               dispatch={(action) => send({ type: 'action', action })}
               onClose={() => setCounterPlayerId(null)}
             />
@@ -2485,6 +2530,7 @@ export function TrackerView({
                   </>
                 }
                 sideways={duelBoard && activeBoardLayout === 'wide' && !landscape}
+                horizontal={duelBoard ? undefined : podLandscape}
                 state={state}
                 elapsed={elapsed}
                 canUndo={past.length > 0}
@@ -2492,8 +2538,6 @@ export function TrackerView({
                 archenemyBoard={archenemyBoard}
                 boardLayout={activeBoardLayout}
                 onBoardLayout={setBoardLayout}
-                facePlayers={facePlayers}
-                onToggleSeatFacing={toggleSeatFacing}
                 finishLabel={finishLabel}
                 dispatch={(action) => send({ type: 'action', action })}
                 onUndo={() => {
@@ -2837,13 +2881,8 @@ export function TrackerView({
               role="dialog"
               aria-modal="true"
               aria-label={t('tracker.dungeonFor', { name: dungeonPlayer.name })}
-              /*
-                Height is what a dungeon card is short of, so the frame keeps
-                only a hairline top and bottom. Width it has to spare, so the
-                sides stay clear of a landscape notch.
-              */
               className={trackerOverlayClass(
-                'z-50 bg-void/95 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] pl-[max(0.5rem,env(safe-area-inset-left))] pr-[max(0.5rem,env(safe-area-inset-right))] backdrop-blur-sm',
+                'z-50 bg-void/95 backdrop-blur-sm',
               )}
               onClick={(event) => {
                 if (event.target === event.currentTarget) {
@@ -2851,12 +2890,18 @@ export function TrackerView({
                 }
               }}
             >
-              <DungeonTracker
-                state={state}
-                playerId={dungeonPlayer.id}
-                dispatch={(action) => send({ type: 'action', action })}
-                onClose={() => setDungeonPlayerId(null)}
-              />
+              <div className={cx(
+                'flex min-h-0 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] pl-[max(0.5rem,env(safe-area-inset-left))] pr-[max(0.5rem,env(safe-area-inset-right))]',
+                dungeonSideways ? dungeonTurn : cx('relative h-full w-full', dungeonTurn),
+              )}>
+                <DungeonTracker
+                  state={state}
+                  playerId={dungeonPlayer.id}
+                  sideways={dungeonSideways}
+                  dispatch={(action) => send({ type: 'action', action })}
+                  onClose={() => setDungeonPlayerId(null)}
+                />
+              </div>
             </div>,
             document.body,
           )
@@ -3266,8 +3311,6 @@ function MatchMenu({
   archenemyBoard,
   boardLayout,
   onBoardLayout,
-  facePlayers,
-  onToggleSeatFacing,
   finishLabel,
   dispatch,
   onUndo,
@@ -3284,6 +3327,7 @@ function MatchMenu({
   onPlayerLost,
   onClose,
   sideways = false,
+  horizontal,
 }: {
   deviceControls: ReactNode;
   state: TrackerState;
@@ -3293,8 +3337,6 @@ function MatchMenu({
   archenemyBoard: boolean;
   boardLayout: DuelBoardLayout;
   onBoardLayout: (layout: DuelBoardLayout) => void;
-  facePlayers: boolean;
-  onToggleSeatFacing: () => void;
   finishLabel: string;
   dispatch: (action: TrackerAction) => void;
   onUndo: () => void;
@@ -3312,6 +3354,8 @@ function MatchMenu({
   onClose: () => void;
   /** Wide board on a tall phone: the menu itself is turned, so use the square. */
   sideways?: boolean;
+  /** Selected board orientation, independent of the physical viewport. */
+  horizontal?: boolean;
 }) {
   const { t } = useTranslation();
   const { openFeedback } = useFeedback();
@@ -3365,13 +3409,14 @@ function MatchMenu({
             // Wide turns the menu, and a row of choices lands as a column on
             // the phone. Portrait keeps the menu upright, so stack the choices
             // here too. Wide stays the top tap either way.
-            sideways ? 'grid-cols-2' : 'grid-cols-1 grid-rows-2',
+            sideways || horizontal ? 'grid-cols-2' : 'grid-cols-1 grid-rows-2',
           )}
         >
           {layoutChoices.map((layout) => (
             <LayoutChoice
               key={layout}
               layout={layout}
+              playerCount={state.players.length}
               sideways={sideways}
               selected={layout === boardLayout}
               onSelect={() => onBoardLayout(layout)}
@@ -3440,7 +3485,7 @@ function MatchMenu({
           disabledIds={
             arrangeSeats ? undefined : disabledIds
           }
-          showNames={arrangeSeats}
+          showNames
           onSelect={(seatId) => {
             if (arrangeSeats) {
               if (!selectedSeatId) {
@@ -3531,13 +3576,28 @@ function MatchMenu({
   }
 
   return (
-    <section className="flex h-full w-full flex-col overflow-y-auto overscroll-contain">
-      <header className="mb-2 flex shrink-0 items-center justify-between gap-3">
+    <section className="match-menu flex h-full w-full flex-col overflow-y-auto overscroll-contain">
+      <div className="match-menu__layout flex min-h-0 flex-1 flex-col">
+      <header className="match-menu__header mb-2 flex shrink-0 items-center justify-between gap-3">
         <h4 className="font-display truncate text-sm leading-tight font-bold">
           {t('tracker.match')}
         </h4>
         <div className="flex items-center gap-2">
           <LanguageSwitcher align="end" />
+          <button
+            type="button"
+            className="border-muted/25 bg-hull/80 text-muted hover:text-neon hover:border-neon/40 inline-flex size-11 shrink-0 items-center justify-center rounded-full border shadow-sm backdrop-blur-md transition-transform active:scale-[0.97]"
+            aria-label={t('feedback.open')}
+            title={t('feedback.open')}
+            onClick={() =>
+              openFeedback({
+                participantStatus: 'playing',
+                gameMode: state.gameMode,
+              })
+            }
+          >
+            <MessageSquare size={17} aria-hidden />
+          </button>
           <ThemeToggle />
           <button
             type="button"
@@ -3549,14 +3609,14 @@ function MatchMenu({
           </button>
         </div>
       </header>
-      {deviceControls}
+      <div className="match-menu__device shrink-0">{deviceControls}</div>
       <div
         className={cx(
-          'grid min-h-[32rem] shrink-0 flex-1 gap-2',
+          'match-menu__panes grid min-h-[32rem] shrink-0 flex-1 gap-2',
           // A wide screen keeps the four panes in a square. A tall screen
           // gives each pane the full width, so a pair of options sits on one
           // row the way it did when the menu was horizontal.
-          sideways || landscape
+          (horizontal ?? (sideways || landscape))
             ? 'grid-cols-2 grid-rows-2'
             : 'grid-cols-1 overflow-y-auto [grid-auto-rows:minmax(min-content,1fr)]',
         )}
@@ -3617,7 +3677,7 @@ function MatchMenu({
           header={
             <p
               className={cx(
-                'font-display text-[clamp(1.5rem,7vh,2.75rem)] leading-none font-bold tabular-nums tablet:text-[clamp(2.75rem,6vh,4.25rem)]',
+                'match-menu__clock font-display text-[clamp(1.5rem,7vh,2.75rem)] leading-none font-bold tabular-nums tablet:text-[clamp(2.75rem,6vh,4.25rem)]',
                 paused ? 'text-warning' : 'text-neon',
               )}
             >
@@ -3714,14 +3774,7 @@ function MatchMenu({
                 <LayoutGrid size={14} className="shrink-0" aria-hidden />
                 {t('tracker.changeLayout')}
               </Button>
-            ) : (
-              <Button size="sm" variant="glass" aria-pressed={facePlayers}
-                className="h-auto min-h-9 justify-start !whitespace-normal px-2 text-left"
-                onClick={onToggleSeatFacing}>
-                <LayoutGrid size={14} className="shrink-0" aria-hidden />
-                {t('tracker.facePlayers')}
-              </Button>
-            )}
+            ) : null}
           </div>
         </MatchMenuPane>
 
@@ -3815,20 +3868,6 @@ function MatchMenu({
               <BookOpen size={14} aria-hidden />
               {t('tracker.readRules')}
             </Button>
-            <Button
-              size="sm"
-              variant="glass"
-              className={menuControlClass('h-9 w-full justify-start px-2.5')}
-              onClick={() =>
-                openFeedback({
-                  participantStatus: 'playing',
-                  gameMode: state.gameMode,
-                })
-              }
-            >
-              <MessageSquare size={14} aria-hidden />
-              {t('feedback.open')}
-            </Button>
             {onChallenges ? (
               <Button
                 size="sm"
@@ -3892,6 +3931,7 @@ function MatchMenu({
           </div>
         </MatchMenuPane>
       </div>
+      </div>
     </section>
   );
 }
@@ -3919,7 +3959,7 @@ function MatchMenuPane({
   return (
     <section
       className={cx(
-        'border-muted/20 bg-hull/40 flex min-h-0 flex-col overflow-hidden rounded-2xl border backdrop-blur-sm',
+        'match-menu__pane border-muted/20 bg-hull/40 flex min-h-0 flex-col overflow-hidden rounded-2xl border backdrop-blur-sm',
         dense ? 'gap-1.5 p-2.5 tablet:gap-3 tablet:p-4' : 'gap-2 p-3 tablet:gap-3 tablet:p-5',
       )}
     >
@@ -3931,7 +3971,7 @@ function MatchMenuPane({
       </div>
       <div
         className={cx(
-          'flex min-h-0 flex-1 flex-col overflow-hidden',
+          'match-menu__pane-body flex min-h-0 flex-1 flex-col overflow-hidden',
           dense ? 'gap-1.5 tablet:gap-3' : 'gap-2 tablet:gap-3',
           footer ? 'justify-between' : matchMenuBodyClass(align, false),
         )}
@@ -3961,6 +4001,14 @@ function commanderSelectionFromTracker(
 }
 
 /** Colour bubble + name on setup pickers so the table can claim a seat early. */
+function PlayerNameBadge({ name }: { name: string }) {
+  return (
+    <span className="inline-block max-w-full rounded-xl bg-void/65 px-3 py-1 text-[clamp(0.75rem,4cqh,1.125rem)] leading-tight font-semibold text-ink backdrop-blur-sm">
+      <span className="line-clamp-2 break-words">{name}</span>
+    </span>
+  );
+}
+
 function SeatLabel({
   index,
   name,
@@ -4006,7 +4054,7 @@ function SeatPickBoard({
   /** The match menu is already turned for a wide board, so the seats are
    * drawn stacked and the menu turn stands them up side by side. */
   turnedMenu?: boolean;
-  /** Names stand in for commander art on a non-commander rearrange. */
+  /** Show names when choosing seats for setup, rearrangement, or an outcome. */
   showNames?: boolean;
   selectedIds?: ReadonlySet<string>;
   disabledIds?: ReadonlySet<string>;
@@ -4016,7 +4064,7 @@ function SeatPickBoard({
   // Inside the turned wide menu, portrait geometry plus that turn is the wide
   // board. Applying wide again would stack the seats.
   const facingLayout: DuelBoardLayout =
-    turnedMenu && boardLayout === 'wide' ? 'portrait' : boardLayout;
+    players.length === 2 && turnedMenu && boardLayout === 'wide' ? 'portrait' : boardLayout;
   const sideways =
     !turnedMenu &&
     facingLayout === 'wide' &&
@@ -4029,7 +4077,7 @@ function SeatPickBoard({
         'relative grid min-h-0 flex-1 auto-rows-fr gap-2',
         duelBoardFrameClass(facingLayout),
         archenemyBoard
-          ? 'grid-cols-1 landscape:grid-cols-3'
+          ? boardLayout === 'wide' ? 'grid-cols-3' : 'grid-cols-1'
           : seatGridClass(players.length, facingLayout),
       )}
     >
@@ -4055,8 +4103,8 @@ function SeatPickBoard({
               seat.eliminated ? 'opacity-50' : 'bg-ink/[0.03]',
               archenemyBoard &&
                 seat.id === archenemyId &&
-                'landscape:col-span-3',
-              seatPlacementClass(players.length, index, seatLayout),
+                boardLayout === 'wide' && 'col-span-3',
+              seatPlacementClass(players.length, index, seatLayout, players.length === 2 ? undefined : boardLayout === 'wide'),
               selected
                 ? 'border-warning ring-warning/50 ring-2'
                 : 'border-muted/20 hover:border-muted/50',
@@ -4065,7 +4113,11 @@ function SeatPickBoard({
             <span
               className={cx(
                 '[container-type:size]',
-                duelSeatFaceClass(facingLayout, index, sideways),
+                players.length === 2 ? duelSeatFaceClass(facingLayout, index, sideways) : 'absolute inset-0',
+                players.length > 2 && boardLayout === 'wide' && seatFacesAway(
+                  players.length, index, seatLayout,
+                  { archenemy: archenemyBoard, archenemyId, playerId: seat.id },
+                ) && 'rotate-180',
               )}
             >
               <CommanderArt
@@ -4095,11 +4147,13 @@ function SeatPickBoard({
 
 function LayoutChoice({
   layout,
+  playerCount,
   sideways,
   selected,
   onSelect,
 }: {
   layout: DuelBoardLayout;
+  playerCount: number;
   /** The menu is turned with a wide board, so the thumbnail has to be drawn
    *  in that turned space to land side by side on the phone. */
   sideways: boolean;
@@ -4141,27 +4195,29 @@ function LayoutChoice({
         <span
           className={cx(
             'grid h-full w-full gap-1',
-            layout === 'wide'
-              ? 'grid-rows-2'
-              : sideways
-                ? 'grid-cols-2'
-                : 'grid-rows-2',
+            playerCount !== 2
+              ? seatGridClass(playerCount, layout)
+              : layout === 'wide'
+                ? 'grid-rows-2'
+                : sideways
+                  ? 'grid-cols-2'
+                  : 'grid-rows-2',
           )}
         >
-          <span
-            className={cx(
-              'rounded-sm',
-              layout === 'wide' && !sideways && 'row-start-2',
-            )}
-            style={{ backgroundColor: seatColor(0) }}
-          />
-          <span
-            className={cx(
-              'rounded-sm',
-              layout === 'wide' && !sideways && 'row-start-1',
-            )}
-            style={{ backgroundColor: seatColor(1) }}
-          />
+          {playerCount === 2 ? (
+            <>
+              <span
+                className={cx('rounded-sm', layout === 'wide' && !sideways && 'row-start-2')}
+                style={{ backgroundColor: seatColor(0) }}
+              />
+              <span
+                className={cx('rounded-sm', layout === 'wide' && !sideways && 'row-start-1')}
+                style={{ backgroundColor: seatColor(1) }}
+              />
+            </>
+          ) : Array.from({ length: playerCount }, (_, index) => (
+              <span key={index} className="rounded-sm" style={{ backgroundColor: seatColor(index) }} />
+            ))}
         </span>
       </span>
       <span className="font-display text-sm font-bold">{title}</span>
@@ -4553,15 +4609,22 @@ function Chip({
 /* Recasting a commander costs two more mana each time, so the tax moves in twos. */
 const COMMANDER_TAX_STEP = 2;
 
-/*
-  Both directions are reachable in a tap. Counters used to only climb, and with
-  no undo button on the match screen a stray poison counter could not be taken
-  back. The figure sits between the two arms so the group still reads as one
-  control on a card that has little room to spare.
-*/
+type CounterArtwork = {
+  src: string;
+  fit?: 'cover' | 'contain';
+  position?: string;
+  background?: string;
+  zoom?: number;
+  origin?: string;
+};
+
+/** Each half of the card is a touch target; the label and value pass taps through. */
 function Counter({
   label,
+  displayLabel,
   value,
+  tone,
+  artwork,
   step = 1,
   maximum,
   disabled,
@@ -4569,7 +4632,10 @@ function Counter({
   children,
 }: {
   label: string;
+  displayLabel: string;
   value: number;
+  tone?: string;
+  artwork?: CounterArtwork;
   step?: number;
   maximum?: number;
   disabled: boolean;
@@ -4582,34 +4648,64 @@ function Counter({
       role="group"
       aria-label={`${label}: ${String(value)}`}
       className={cx(
-        plate,
-        'border-muted/25 divide-muted/20 flex shrink-0 items-center divide-x rounded-lg border font-mono text-xs',
+        'relative grid min-h-24 min-w-0 touch-manipulation grid-cols-2 overflow-hidden rounded-xl border bg-hull/75 select-none',
+        value > 0 ? 'border-neon/35' : 'border-muted/20',
       )}
+      style={artwork?.background ? { backgroundColor: artwork.background } : undefined}
     >
+      {artwork ? (
+        <>
+          <img
+            src={assetUrl(artwork.src)}
+            alt=""
+            aria-hidden
+            className="pointer-events-none absolute inset-0 size-full"
+            style={{
+              objectFit: artwork.fit ?? 'cover',
+              objectPosition: artwork.position ?? '50% 46%',
+              transform: artwork.zoom ? `scale(${artwork.zoom})` : undefined,
+              transformOrigin: artwork.origin ?? '50% 50%',
+            }}
+          />
+          <span aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/40 via-black/10 to-black/65" />
+        </>
+      ) : null}
       <button
         type="button"
         title={t('tracker.lower', { label })}
         aria-label={t('tracker.lower', { label })}
         disabled={disabled || value <= 0}
         onClick={() => onChange(-step)}
-        className="hover:text-neon flex items-center px-1.5 py-1 transition disabled:opacity-30"
+        className={cx(
+          'flex min-h-24 min-w-0 items-end justify-start px-2.5 pb-4 transition-transform hover:bg-ink/5 focus-visible:z-20 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-neon active:bg-neon/15 disabled:opacity-30',
+          artwork ? 'text-white hover:text-white' : 'text-muted hover:text-ink',
+        )}
       >
-        <Minus size={12} aria-hidden />
+        <Minus size={18} aria-hidden />
       </button>
-      <span className="flex min-w-9 items-center justify-center gap-1 px-1 py-1 tabular-nums">
-        {children}
-        {value}
-      </span>
       <button
         type="button"
         title={t('tracker.raise', { label })}
         aria-label={t('tracker.raise', { label })}
         disabled={disabled || (maximum !== undefined && value >= maximum)}
         onClick={() => onChange(step)}
-        className="hover:text-neon flex items-center px-1.5 py-1 transition disabled:opacity-30"
+        className={cx(
+          'flex min-h-24 min-w-0 items-end justify-end px-2.5 pb-4 transition-transform hover:bg-neon/10 focus-visible:z-20 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-neon active:bg-neon/20 disabled:opacity-30',
+          artwork ? 'text-white hover:text-white' : 'text-muted hover:text-neon',
+        )}
       >
-        <Plus size={12} aria-hidden />
+        <Plus size={18} aria-hidden />
       </button>
+      <span aria-hidden className={cx('pointer-events-none absolute inset-x-2 top-2.5 z-10 text-center text-xs leading-tight font-semibold', artwork ? 'text-white' : 'text-muted')}>
+        <span className={artwork ? 'rounded-md bg-black/65 px-2 py-1 shadow-sm' : undefined}>{displayLabel}</span>
+      </span>
+      <span className={cx(
+        'pointer-events-none absolute inset-x-7 bottom-3 z-10 flex min-w-0 items-center justify-center gap-1.5',
+        tone || (artwork ? 'text-white' : value > 0 ? 'text-neon' : 'text-ink'),
+      )}>
+        {!artwork ? <span className={cx('inline-flex shrink-0', tone || 'text-neon')}>{children}</span> : null}
+        <output aria-live="polite" className={cx('font-display text-2xl leading-none font-bold tabular-nums', artwork && 'rounded-md bg-black/70 px-3 py-1 shadow-sm')}>{value}</output>
+      </span>
     </div>
   );
 }
@@ -4625,6 +4721,21 @@ type CounterDefinition = {
 };
 
 type CounterSpec = Omit<CounterDefinition, 'label'>;
+
+/** Counter-sheet artwork; compact board badges retain their legible vector icons. */
+const COUNTER_ARTWORK: Record<CounterDefinition['id'], CounterArtwork> = {
+  acorn: { src: '/counter-art/acorn.jpg', zoom: 1.12 },
+  poison: { src: '/counter-art/poison.jpg', zoom: 1.12 },
+  hit: { src: '/counter-art/hit.svg', fit: 'contain', background: '#ffffff' },
+  energy: { src: '/counter-art/energy.jpg', zoom: 1.12 },
+  experience: { src: '/counter-art/experience.jpg', zoom: 1.12 },
+  gate: { src: '/counter-art/gate.jpg' },
+  rad: { src: '/counter-art/rad.jpg', position: '50% 15%' },
+  ring: { src: '/counter-art/ring.jpg', position: '50% 0%', zoom: 1.25, origin: '50% 0%' },
+  speed: { src: '/counter-art/speed.png', zoom: 1.12 },
+  ticket: { src: '/counter-art/ticket.jpg' },
+  tax: { src: '/counter-art/tax.jpg' },
+};
 
 /*
   Poison and the commander tax have fields of their own, but on screen they are
@@ -4936,33 +5047,36 @@ function CounterSheet({
   );
   return (
     <section className="flex h-full w-full flex-col">
-      <header className="mb-2 flex shrink-0 items-center justify-between gap-3">
-        <h4 className="font-display truncate text-sm leading-tight font-bold">
+      <header className="mb-3 flex min-h-12 shrink-0 items-center justify-between gap-3 border-b border-muted/20 pb-3">
+        <h4 className="font-display min-w-0 text-xl leading-tight font-bold break-words">
           {t('tracker.countersTitle', { name: player.name })}
         </h4>
         <button
           type="button"
           aria-label={t('tracker.closeCounters')}
           onClick={onClose}
-          className="border-muted/25 text-muted hover:text-ink hover:border-muted/50 flex size-8 shrink-0 items-center justify-center rounded-full border transition tablet:size-12"
+          className="border-muted/30 bg-hull/75 text-ink hover:border-neon/50 flex size-12 shrink-0 touch-manipulation items-center justify-center rounded-full border transition-transform"
         >
-          <X size={18} aria-hidden />
+          <X size={24} aria-hidden />
         </button>
       </header>
       <div
         className={cx(
           'grid min-h-0 flex-1 content-center gap-2 overflow-y-auto',
-          turned ? 'grid-cols-4' : 'grid-cols-2 landscape:grid-cols-4',
+          turned ? 'grid-cols-4' : 'grid-cols-2',
         )}
       >
         {counters.map((counter) => (
-          <CounterCard key={counter.id} label={counter.label}>
             <Counter
+              key={counter.id}
+              displayLabel={counter.label}
+              artwork={COUNTER_ARTWORK[counter.id]}
               label={t('tracker.counterFor', {
                 label: counter.label,
                 name: player.name,
               })}
               value={counterValue(player, counter.id)}
+              tone={counterTone(counter, counterValue(player, counter.id))}
               step={counter.step}
               maximum={counter.maximum}
               disabled={disabled}
@@ -4970,27 +5084,11 @@ function CounterSheet({
                 dispatch(counterAction(player.id, counter.id, delta))
               }
             >
-              {counter.icon(18)}
+              {counter.icon(24)}
             </Counter>
-          </CounterCard>
         ))}
       </div>
     </section>
-  );
-}
-
-function CounterCard({
-  label,
-  children,
-}: {
-  label: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="border-muted/20 bg-hull/75 flex min-h-20 flex-col items-center justify-center gap-2 rounded-xl border p-2">
-      <span className="text-muted text-center text-xs font-semibold">{label}</span>
-      {children}
-    </div>
   );
 }
 
@@ -5036,7 +5134,10 @@ function CommanderDamageChip({
       disabled={disabled}
       interactive={interactive}
       onClick={onOpen}
-      className={hidden ? 'opacity-0' : undefined}
+      className={cx(
+        hidden && 'opacity-0',
+        revealed && 'min-h-16 min-w-16 justify-center text-xl [&_svg]:size-8',
+      )}
     >
       <Shield size={14} aria-hidden />
       <span
@@ -5071,12 +5172,11 @@ function IconButton({
   onClick: () => void;
   children: React.ReactNode;
 }) {
-  // Active designations stay as a bare gold icon so the table can still see
-  // who holds them without waking every seat control. Peek is readout only —
-  // the dial must reveal the seat before anything here is tappable.
+  // Active designations remain visible and tappable without revealing the
+  // inactive controls through the clock.
   const peek = active && !revealed;
   const hidden = !revealed && !active;
-  const interactive = revealed && !hidden;
+  const interactive = !hidden;
   return (
     <button
       type="button"
@@ -5099,7 +5199,8 @@ function IconButton({
         onClick();
       }}
       className={cx(
-        'flex size-9 items-center justify-center rounded-lg text-sm transition disabled:opacity-40',
+        'flex shrink-0 touch-manipulation items-center justify-center rounded-lg text-sm transition-[width,height,opacity,transform] duration-200 motion-reduce:transition-none disabled:opacity-40',
+        revealed ? 'size-16 [&>svg]:size-8' : 'size-9',
         tabletSeatIconClass(),
         interactive ? 'pointer-events-auto' : 'pointer-events-none',
         hidden && 'opacity-0',
@@ -5200,12 +5301,11 @@ function DungeonButton({
         filled,
         total: DUNGEON_COUNT,
       });
-  // Progress dots stay on the board whenever any dungeon is done; the active
-  // initiative marker peeks the same way as other designations. Peek is
-  // readout only until the dial reveals the seat.
+  // Initiative and completed-dungeon markers stay directly tappable whenever
+  // visible, including while the other seat controls are hidden.
   const peek = !revealed && (active || filled > 0);
   const hidden = !revealed && !active && filled === 0;
-  const interactive = revealed && !hidden;
+  const interactive = !hidden;
   return (
     <button
       type="button"
@@ -5228,7 +5328,8 @@ function DungeonButton({
         onClick();
       }}
       className={cx(
-        'flex min-h-9 w-9 flex-col items-center justify-center gap-0.5 rounded-lg py-0.5 transition disabled:opacity-40',
+        'flex shrink-0 touch-manipulation flex-col items-center justify-center gap-0.5 rounded-lg py-0.5 transition-[width,min-height,opacity,transform] duration-200 motion-reduce:transition-none disabled:opacity-40',
+        revealed ? 'min-h-16 w-16 [&>svg]:size-8' : 'min-h-9 w-9',
         tabletDungeonButtonClass(),
         interactive ? 'pointer-events-auto' : 'pointer-events-none',
         hidden && 'opacity-0',

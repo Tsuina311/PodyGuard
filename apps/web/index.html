@@ -42,13 +42,15 @@
           /* ignore */
         }
         const theme =
-          saved === 'light' || saved === 'dark'
+          // Theme IDs are extensible. Unknown IDs use the default CSS palette
+          // until the registered theme is resolved by the app.
+          saved && /^[a-z][a-z0-9-]*$/.test(saved)
             ? saved
             : prefersLight
               ? 'light'
               : 'dark';
         document.documentElement.dataset.theme = theme;
-        document.documentElement.style.colorScheme = theme;
+        document.documentElement.style.colorScheme = theme === 'light' ? 'light' : 'dark';
       })();
     </script>
     <title>PodyGuard</title>

@@ -1,4 +1,9 @@
 {
+  "breadcrumbs": {
+    "label": "Fil d’Ariane",
+    "preparation": "Préparation de la partie",
+    "limitedGame": "Partie en Limité"
+  },
   "limitedTimeline": {
     "label": "Progression de l’événement",
     "join": "Rejoindre",
@@ -778,12 +783,13 @@
     }
   },
   "home": {
+    "rulesFormat": "Format de règles",
+    "gameMode": "Mode de jeu",
     "taglineBefore": "Votre prochain",
     "taglineHighlight": "pod",
     "taglineAfter": ", organisé.",
-    "startPlaying": "Jouer",
+    "startPlaying": "Partie rapide",
     "ongoingGame": "partie en cours",
-    "noEventNeeded": "pas d'événement requis",
     "startPlayingHint": "Ouvrez un écran de combat sur cet appareil. Partez et revenez sans perdre une partie inachevée.",
     "alwaysPlayers": "Toujours {{count}} joueurs dans ce mode.",
     "resumeGame": "Reprendre la partie",
@@ -966,7 +972,8 @@
   },
   "theme": {
     "switchToLight": "Passer en mode clair",
-    "switchToDark": "Passer en mode sombre"
+    "switchToDark": "Passer en mode sombre",
+    "switchToSunset": "Passer en mode coucher de soleil"
   },
   "hostMetrics": {
     "title": "Bilan de l'événement",

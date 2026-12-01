@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
@@ -20,7 +20,7 @@ import {
   type TournamentFormat,
   type TreacheryPodSize,
 } from '@podyguard/shared';
-import { Play, QrCode, Radio } from 'lucide-react';
+import { Check, Play, QrCode, Radio } from 'lucide-react';
 import {
   ApiError,
   createEvent,
@@ -84,13 +84,23 @@ type HomeTab = 'play' | 'host' | 'scan';
 type FormatTab = 'constructed' | 'limited';
 
 export function HomePage() {
+  useLayoutEffect(() => { window.scrollTo(0, 0); }, []);
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const staleJoin =
-    (useLocation().state as { staleJoin?: boolean } | null)?.staleJoin === true;
+  const homeState = useLocation().state as {
+    staleJoin?: boolean;
+    homeTab?: HomeTab;
+    formatTab?: FormatTab;
+    resumeSetup?: boolean;
+  } | null;
+  const staleJoin = homeState?.staleJoin === true;
   const [ongoingMatch, setOngoingMatch] = useState(activeMatchPath);
-  const [tab, setTab] = useState<HomeTab>('play');
-  const [formatTab, setFormatTab] = useState<FormatTab>('constructed');
+  const [tab, setTab] = useState<HomeTab>(() =>
+    homeState?.homeTab === 'host' || homeState?.homeTab === 'scan' ? homeState.homeTab : 'play',
+  );
+  const [formatTab, setFormatTab] = useState<FormatTab>(() =>
+    homeState?.formatTab === 'limited' ? 'limited' : 'constructed',
+  );
   const [scannerOpen, setScannerOpen] = useState(false);
   const [name, setName] = useState('');
   const [allowThreePods, setAllowThreePods] = useState(true);
@@ -325,8 +335,13 @@ export function HomePage() {
       chosenGuests.length >= 2
         ? seatCountForMode(playResolved.gameMode, chosenGuests.length)
         : trackerSeats;
-    const names = defaultSeatNames(Math.max(seatCount, 8));
-    const commanders = emptySeatCommanders(Math.max(seatCount, 8));
+    const returningToSetup = homeState?.resumeSetup === true;
+    const names = defaultSeatNames(Math.max(seatCount, 8)).map(
+      (name, index) => returningToSetup ? config.names[index] ?? name : name,
+    );
+    const commanders = emptySeatCommanders(Math.max(seatCount, 8)).map(
+      (seat, index) => returningToSetup ? config.commanders[index] ?? seat : seat,
+    );
     const seatIdentities: Array<{
       guestProfileId?: string;
       savedDeckProfileId?: string;
@@ -376,8 +391,8 @@ export function HomePage() {
       names,
       commanders,
       playgroupId:
-        chosenGuests.length > 0 ? (selectedPlaygroupId ?? undefined) : undefined,
-      seatIdentities: chosenGuests.length > 0 ? seatIdentities : undefined,
+        chosenGuests.length > 0 ? (selectedPlaygroupId ?? undefined) : returningToSetup ? config.playgroupId : undefined,
+      seatIdentities: chosenGuests.length > 0 ? seatIdentities : returningToSetup ? config.seatIdentities : undefined,
     });
     void navigate('/match-config');
   }
@@ -699,7 +714,6 @@ export function HomePage() {
               {t('home.constructed')}
             </span>
           }
-          aside={t('home.noEventNeeded')}
         >
           <p className="text-muted mb-3 text-sm">
             {t('home.startPlayingHint')}
@@ -798,7 +812,6 @@ export function HomePage() {
               {t('home.limited')}
             </span>
           }
-          aside={t('home.noEventNeeded')}
         >
           <p className="text-muted mb-3 text-sm">{t('home.limitedPlayHint')}</p>
           {ongoingLimited ? (
@@ -1492,38 +1505,30 @@ function CommanderRulesSwitch({
   const { t } = useTranslation();
 
   return (
-    <div
-      role="group"
-      aria-label={t('home.rulesFormat')}
-      className="border-muted/20 mb-3 grid grid-cols-2 gap-1 rounded-xl border p-1"
-    >
-      <button
-        type="button"
-        aria-pressed={!value}
-        onClick={() => onChange(false)}
-        className={cx(
-          'rounded-lg px-3 py-2 text-sm font-semibold transition',
-          !value
-            ? 'bg-neon/15 text-neon'
-            : 'text-muted hover:text-ink',
-        )}
-      >
-        {t('home.classicRules')}
-      </button>
-      <button
-        type="button"
-        aria-pressed={value}
-        onClick={() => onChange(true)}
-        className={cx(
-          'rounded-lg px-3 py-2 text-sm font-semibold transition',
-          value
-            ? 'bg-neon/15 text-neon'
-            : 'text-muted hover:text-ink',
-        )}
-      >
-        {t('home.commanderRules')}
-      </button>
-    </div>
+    <fieldset className="border-muted/20 mb-4 min-w-0 border-b pb-4">
+      <legend className="text-muted mb-2 text-xs font-medium tracking-[0.14em] uppercase">
+        {t('home.rulesFormat')}
+      </legend>
+      <div className="border-muted/25 bg-ink/5 grid grid-cols-2 gap-1 rounded-full border p-1">
+        {[false, true].map((commander) => (
+          <button
+            key={String(commander)}
+            type="button"
+            aria-pressed={value === commander}
+            onClick={() => onChange(commander)}
+            className={cx(
+              'flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-full border border-transparent px-2 py-2 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon',
+              value === commander
+                ? 'border-neon/60 bg-neon/15 text-neon shadow-[0_0_18px_-6px_var(--color-neon)]'
+                : 'text-muted hover:text-ink',
+            )}
+          >
+            <Check size={14} aria-hidden className={value === commander ? 'shrink-0' : 'invisible shrink-0'} />
+            {t(commander ? 'home.commanderRules' : 'home.classicRules')}
+          </button>
+        ))}
+      </div>
+    </fieldset>
   );
 }
 
@@ -1541,40 +1546,47 @@ function ConstructedModeGrid({
   const { t } = useTranslation();
 
   return (
-    <div className="mb-2 grid grid-cols-2 gap-2">
-      {CONSTRUCTED_BASE_MODES.map((mode) => {
-        const disabled = baseModeRequiresCommander(mode) && !commander;
-        return (
-          <label
-            key={mode}
-            title={
-              disabled ? t('home.brawlRequiresCommander') : undefined
-            }
-            className={cx(
-              'rounded-xl border p-2.5 text-center text-sm font-semibold transition',
-              disabled
-                ? 'border-muted/15 text-muted/40 cursor-not-allowed'
-                : 'cursor-pointer',
-              !disabled && value === mode
-                ? 'border-neon bg-neon/10 text-neon'
-                : !disabled
-                  ? 'border-muted/20 text-muted hover:border-muted/40'
-                  : null,
-            )}
-          >
-            <input
-              type="radio"
-              name={name}
-              value={mode}
-              checked={value === mode}
-              disabled={disabled}
-              onChange={() => onChange(mode)}
-              className="sr-only"
-            />
-            {t(`modes.${mode}.label`)}
-          </label>
-        );
-      })}
-    </div>
+    <fieldset className="mb-2 min-w-0">
+      <legend className="text-muted mb-2 text-xs font-medium tracking-[0.14em] uppercase">
+        {t('home.gameMode')}
+      </legend>
+      <div className="grid grid-cols-2 gap-2">
+        {CONSTRUCTED_BASE_MODES.map((mode) => {
+          const disabled = baseModeRequiresCommander(mode) && !commander;
+          return (
+            <label
+              key={mode}
+              data-glass-button
+              aria-disabled={disabled || undefined}
+              title={
+                disabled ? t('home.brawlRequiresCommander') : undefined
+              }
+              className={cx(
+                'min-h-11 rounded-xl border p-2.5 text-center text-sm font-semibold transition has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-neon has-[:focus-visible]:ring-offset-2 has-[:focus-visible]:ring-offset-void',
+                disabled
+                  ? 'border-muted/15 text-muted/40 cursor-not-allowed'
+                  : 'cursor-pointer',
+                !disabled && value === mode
+                  ? 'border-neon bg-neon/10 text-neon'
+                  : !disabled
+                    ? 'border-muted/20 text-muted hover:border-muted/40'
+                    : null,
+              )}
+            >
+              <input
+                type="radio"
+                name={name}
+                value={mode}
+                checked={value === mode}
+                disabled={disabled}
+                onChange={() => onChange(mode)}
+                className="sr-only"
+              />
+              {t(`modes.${mode}.label`)}
+            </label>
+          );
+        })}
+      </div>
+    </fieldset>
   );
 }

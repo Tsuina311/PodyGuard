@@ -154,7 +154,7 @@ test('rules and card tools are available from home without starting a game', asy
     .getByRole('button', { name: 'Close Magic Rules', exact: true })
     .click();
   await expect(
-    page.getByRole('tab', { name: 'Start playing', exact: true }),
+    page.getByRole('tab', { name: 'Quick game', exact: true }),
   ).toBeVisible();
 });
 

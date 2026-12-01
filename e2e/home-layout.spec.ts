@@ -5,7 +5,7 @@ for (const width of [320, 390, 768, 1280]) {
   test(`home controls stay reachable at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
     await openHome(page);
-    await expect(page.getByRole('tab', { name: 'Start playing' })).toBeInViewport();
+    await expect(page.getByRole('tab', { name: 'Quick game' })).toBeInViewport();
     await expect(page.getByRole('tab', { name: 'Host event' })).toBeInViewport();
     const account = page.getByRole('link', { name: 'My playgroups', exact: true });
     await expect(account).toHaveCount(0);
@@ -146,7 +146,7 @@ test('saved event shortcuts show dates and can be removed from this device’s l
   });
   const openMenu = () => page.getByRole('button', { name: 'Navigation menu' }).click();
   await page.reload();
-  await expect(page.getByRole('tab', { name: 'Start playing' })).toBeInViewport();
+  await expect(page.getByRole('tab', { name: 'Quick game' })).toBeInViewport();
   await expect(page.getByRole('tab', { name: 'Host event' })).toBeInViewport();
   const list = page.getByRole('navigation', { name: 'Recent events and invitations' });
   await expect(list).toHaveCount(0);

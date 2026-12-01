@@ -76,7 +76,7 @@ test('saved-player recovery stays reachable with no saved players', async ({ pag
   await expect(page.getByRole('heading', { name: 'Players on this device', exact: true })).toBeVisible();
   await expect(page.getByText('No saved players on this browser yet. Join an event to save your player here.', { exact: true })).toBeVisible();
   await page.getByRole('link', { name: 'Main menu', exact: true }).click();
-  await expect(page.getByRole('tab', { name: 'Start playing', exact: true })).toBeVisible();
+  await expect(page.getByRole('tab', { name: 'Quick game', exact: true })).toBeVisible();
 });
 
 test('discards a revoked saved seat and opens the join form', async ({ page, context }) => {

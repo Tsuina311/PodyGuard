@@ -204,18 +204,18 @@ describe('duel positions on a tall phone', () => {
     expect(result).toHaveTextContent('Bea');
   });
 
-  it('lets a landscape pod keep all seat faces upright', async () => {
+  it('changes pod facing through the selected layout', async () => {
     setOrientation(true);
     renderTracker({ players: POD, storageKey: 'pod-facing', gameMode: 'commander', rulesFormat: 'commander' });
     await revealAndStart();
     expect(board().querySelector('article .rotate-180')).not.toBeNull();
     fireEvent.click(clock());
     fireEvent.click(clock());
-    const control = screen.getByRole('button', { name: 'Face seats toward players' });
-    expect(control).toHaveAttribute('aria-pressed', 'true');
-    fireEvent.click(control);
-    expect(control).toHaveAttribute('aria-pressed', 'false');
-    expect(board().querySelector('article .rotate-180')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Change layout' }));
+    fireEvent.click(screen.getByRole('button', { name: /Portrait/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    expect(has(face('ada'), 'rotate-180')).toBe(false);
+    expect(has(face('bea'), 'rotate-180')).toBe(false);
   });
 
   it('stacks portrait and turns only the upper seat around', async () => {
@@ -461,10 +461,8 @@ describe('four-player positions stay off the duel path', () => {
     });
     await revealAndStart();
 
-    expect(has(board(), 'grid-cols-1')).toBe(true);
-    expect(has(board(), 'landscape:grid-cols-2')).toBe(true);
-    expect(has(board(), 'landscape:grid-rows-2')).toBe(true);
-    expect(has(board(), 'grid-cols-2')).toBe(false);
+    expect(has(board(), 'grid-cols-2')).toBe(true);
+    expect(has(board(), 'grid-rows-2')).toBe(true);
     expect(has(board(), 'grid-rows-1')).toBe(false);
     expect(seam()).toBeUndefined();
 
@@ -484,7 +482,7 @@ describe('four-player positions stay off the duel path', () => {
     const menu = screen.getByRole('dialog', { name: 'Match menu' });
     expect(has(menu, 'rotate-90')).toBe(false);
     expect(has(menu, 'h-[100dvw]')).toBe(false);
-    expect(screen.queryByRole('button', { name: 'Change layout' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Change layout' })).toBeTruthy();
   });
 });
 

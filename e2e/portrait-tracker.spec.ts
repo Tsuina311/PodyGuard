@@ -22,6 +22,8 @@ async function startPortraitDuel(page: Page) {
 }
 
 test('portrait tracker centers the dungeon cards and keeps the full cards visible', async ({ page }) => {
+  // Measure the settled geometry, without pointer hover/press lift animations.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await startPortraitDuel(page);
   await page.getByTitle('Show seat controls', { exact: true }).click();
   await page.getByRole('button', { name: /^Dungeon and initiative for Ada/ }).click();
@@ -36,12 +38,12 @@ test('portrait tracker centers the dungeon cards and keeps the full cards visibl
     await page.setViewportSize(viewport);
     const [first, second, third, fourth] = await cards.evaluateAll(images =>
       images.map(image => {
-        const { x, y, width, height } = image.getBoundingClientRect();
+        const { x, y, width, height } = image.closest('button')!.getBoundingClientRect();
         return { x, y, width, height };
       }),
     );
     for (const card of [first!, second!, third!, fourth!]) {
-      expect(Math.abs(card.width / card.height - 488 / 680)).toBeLessThan(0.02);
+      expect(Math.abs(card.width / card.height - 488 / 636)).toBeLessThan(0.02);
       expect(card.y).toBeGreaterThanOrEqual(0);
       expect(card.y + card.height).toBeLessThanOrEqual(viewport.height);
     }
