@@ -6,6 +6,8 @@ import { EventMonitor } from '../display/EventMonitor';
 import { eventHasLimitedQueues } from '../event-mode';
 import { countByStatus } from '../match-view';
 import { getEvent, listParticipants, listTables } from '../api';
+import { readStored, writeStored } from '../device-storage';
+import { Button } from '../ui/Button';
 import { Brand } from '../ui/Brand';
 import { Badge, statusTone } from '../ui/Badge';
 import { Panel } from '../ui/Panel';
@@ -13,13 +15,16 @@ import { ThemeToggleCorner } from '../ui/ThemeToggle';
 import { useEventLive } from '../useEventLive';
 import { LimitedTimerDisplay } from './LimitedTimerDisplay';
 import { LimitedSwissRounds } from './LimitedSwissRounds';
-import { LIMITED_MODE_LABELS } from './limited-view';
+import { LIMITED_MODE_LABELS, limitedPhaseProgress, limitedSessionInProgress } from './limited-view';
+
+const PROJECTOR_SIZE_KEY = 'podyguard.limited-display.projector';
 
 export function LimitedDisplayPage() {
   const { t } = useTranslation();
   const { joinCode = '' } = useParams();
   const code = joinCode.toUpperCase();
   const [snapshot, setSnapshot] = useState<EventSnapshot | null>(null);
+  const [projector, setProjector] = useState(() => readStored(PROJECTOR_SIZE_KEY) === 'true');
   const [error, setError] = useState<string | null>(null);
   const onSnapshot = useCallback((next: EventSnapshot) => setSnapshot(next), []);
 
@@ -28,7 +33,7 @@ export function LimitedDisplayPage() {
     void Promise.all([getEvent(code), listParticipants(code), listTables(code)])
       .then(([event, participants, tables]) => {
         if (!cancelled) {
-          setSnapshot({ event, participants: participants.participants, tables: tables.tables });
+          setSnapshot((current) => current?.event.joinCode === event.joinCode ? current : { event, participants: participants.participants, tables: tables.tables });
         }
       })
       .catch(() => {
@@ -40,6 +45,8 @@ export function LimitedDisplayPage() {
   }, [code]);
 
   useEventLive(code, true, onSnapshot);
+  const hasActiveSession = snapshot?.limitedSessions?.some(limitedSessionInProgress) ?? false;
+  const limited = snapshot && eventHasLimitedQueues(snapshot.event);
 
   return (
     <>
@@ -50,12 +57,20 @@ export function LimitedDisplayPage() {
           <h1 className="font-display text-3xl font-bold">{snapshot?.event.name ?? 'Event display'}</h1>
           <p className="text-muted font-mono tracking-[0.25em]">{code}</p>
         </div>
-        <p className="text-muted text-sm">Live public tournament information</p>
+        {limited && (
+          <Button size="sm" variant="glass" aria-pressed={projector} onClick={() => {
+            const next = !projector;
+            writeStored(PROJECTOR_SIZE_KEY, String(next));
+            setProjector(next);
+          }}>
+            Projector size
+          </Button>
+        )}
       </header>
 
       {error ? <p className="text-danger">{error}</p> : null}
-      {snapshot && <EventMonitor key={code} code={code} />}
-      {snapshot ? <EventDisplayContent snapshot={snapshot} /> : (
+      {snapshot && <EventMonitor key={code} code={code} hideWhenEmpty={hasActiveSession} />}
+      {snapshot ? <EventDisplayContent snapshot={snapshot} projector={projector} /> : (
         <p className="text-muted">Loading live display…</p>
       )}
 
@@ -67,7 +82,7 @@ export function LimitedDisplayPage() {
   );
 }
 
-export function EventDisplayContent({ snapshot }: { snapshot: EventSnapshot }) {
+export function EventDisplayContent({ snapshot, projector = false }: { snapshot: EventSnapshot; projector?: boolean }) {
   const { t } = useTranslation();
   const counts = countByStatus(snapshot.participants);
   if (!eventHasLimitedQueues(snapshot.event)) {
@@ -97,24 +112,34 @@ export function EventDisplayContent({ snapshot }: { snapshot: EventSnapshot }) {
     );
   }
 
+  const sessions = (snapshot.limitedSessions ?? []).filter((session) => session.status !== 'CANCELLED');
+  const hasActiveSession = sessions.some(limitedSessionInProgress);
+  const queues = (snapshot.event.limitedModeConfigs ?? []).filter((config) => config.enabled)
+    .map((config) => ({
+      config,
+      waiting: snapshot.limitedQueues?.find((row) => row.mode === config.mode)?.waitingCount ?? 0,
+    }))
+    .filter(({ waiting }) => !hasActiveSession || waiting > 0);
+
   return (
     <>
-      <Panel title="Queues" aside="Live">
-        <div className="grid gap-3 sm:grid-cols-3">
-          {(snapshot.event.limitedModeConfigs ?? []).filter((config) => config.enabled).map((config) => {
-            const queue = snapshot.limitedQueues?.find((row) => row.mode === config.mode);
-            return (
-              <div key={config.mode} className="rounded-xl border border-white/10 p-4">
+      {queues.length > 0 && (
+        <Panel title="Queues">
+          <div className="grid gap-3 sm:grid-cols-3">
+            {queues.map(({ config, waiting }) => (
+              <div key={config.mode} className="rounded-xl border border-ink/10 p-4">
                 <p className="font-display font-semibold">{LIMITED_MODE_LABELS[config.mode]}</p>
-                <p className="text-neon mt-1 text-3xl font-bold">{queue?.waitingCount ?? 0}</p>
+                <p className="text-neon mt-1 text-3xl font-bold">{waiting}</p>
                 <p className="text-muted text-xs">waiting · target {config.preferredCohortSize ?? config.minCohortSize}</p>
               </div>
-            );
-          })}
-        </div>
-      </Panel>
+            ))}
+          </div>
+        </Panel>
+      )}
 
-      {(snapshot.limitedSessions ?? []).filter((session) => session.status !== 'CANCELLED').map((session) => {
+      {sessions.map((session) => {
+        const progress = limitedPhaseProgress(session);
+        const hasResults = session.rounds.some((row) => row.matches.some((match) => match.outcome && match.outcome !== 'BYE'));
         return (
           <Panel
             key={session.id}
@@ -122,19 +147,22 @@ export function EventDisplayContent({ snapshot }: { snapshot: EventSnapshot }) {
             aside={<Badge tone={session.status === 'ROUND_ACTIVE' ? 'live' : 'idle'}>{session.status.replaceAll('_', ' ')}</Badge>}
           >
             <div className="mb-5 grid items-center gap-4 sm:grid-cols-[1fr_auto]">
-              <p className="text-muted">
-                {LIMITED_MODE_LABELS[session.mode]} · round {session.currentRound ?? 0}/{session.totalRounds} · {session.participants.filter((row) => row.status !== 'DROPPED').length} players
-              </p>
-              <LimitedTimerDisplay timer={session.timer} />
+              <div className={projector ? 'text-2xl' : undefined}>
+                <p className="text-muted">
+                  {LIMITED_MODE_LABELS[session.mode]} · {session.participants.filter((row) => row.status !== 'DROPPED').length} players
+                </p>
+                {progress && <p role="status" className="mt-1">{progress}</p>}
+              </div>
+              <LimitedTimerDisplay timer={session.timer} roundNumber={session.currentRound} large={projector} />
             </div>
-            <LimitedSwissRounds session={session} />
-            {session.standings.length > 0 ? (
+            <LimitedSwissRounds session={session} large={projector} />
+            {hasResults && session.standings.length > 0 ? (
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[34rem] text-left text-sm">
-                  <thead className="text-muted text-xs uppercase">
+                <table className={projector ? 'w-full min-w-[38rem] text-left text-2xl' : 'w-full min-w-[34rem] text-left text-sm'}>
+                  <thead className={projector ? 'text-muted text-lg uppercase' : 'text-muted text-xs uppercase'}>
                     <tr><th className="p-2">Rank</th><th>Name</th><th>Record</th><th>Points</th><th title="Match wins held by defeated opponents when you played">Win strength</th><th>MW%</th><th>OMW%</th></tr>
                   </thead>
-                  <tbody className="divide-y divide-white/5">
+                  <tbody className="divide-y divide-ink/5">
                     {session.standings.map((standing) => (
                       <tr key={standing.participantId}>
                         <td className="p-2 font-mono">{standing.rank}</td>

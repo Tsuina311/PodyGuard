@@ -5,7 +5,7 @@ import { LimitedMatchProgress } from './LimitedMatchProgress';
 import { LimitedMatchStatus } from './LimitedMatchStatus';
 import { participantName } from './limited-view';
 
-export function LimitedSwissRounds({ session }: { session: PublicLimitedSession }) {
+export function LimitedSwissRounds({ session, large = false }: { session: PublicLimitedSession; large?: boolean }) {
   const [followedPlayer, setFollowedPlayer] = useState<string | null>(null);
   if (session.rounds.length === 0) return null;
 
@@ -14,9 +14,9 @@ export function LimitedSwissRounds({ session }: { session: PublicLimitedSession 
   const title = isSwiss ? 'Swiss stage' : 'Match rounds';
   return (
     <section aria-label={title} className="mb-5">
-      <h3 className="mb-1 font-display text-lg font-semibold">{title}</h3>
+      <h3 className={cx('mb-1 font-display font-semibold', large ? 'text-3xl' : 'text-lg')}>{title}</h3>
       <p className="mb-3 text-xs text-muted">Win–loss–draw records shown before each round. Select a player to follow their matches.</p>
-      <ol className="grid auto-cols-[minmax(14rem,1fr)] grid-flow-col gap-3 overflow-x-auto pb-2">
+      <ol className={cx('grid grid-flow-col gap-3 overflow-x-auto pb-2', large ? 'auto-cols-[minmax(21rem,1fr)]' : 'auto-cols-[minmax(14rem,1fr)]')}>
         {Array.from({ length: session.totalRounds }, (_, index) => {
           const number = index + 1;
           const round = rounds.find((row) => row.number === number);
@@ -27,13 +27,13 @@ export function LimitedSwissRounds({ session }: { session: PublicLimitedSession 
           ).map((standing) => [standing.participantId, standing]));
           return (
             <li key={number} className="min-w-0 space-y-2">
-              <h4 aria-current={current ? 'step' : undefined} className="flex items-center justify-between gap-1 text-sm font-semibold">
+              <h4 aria-current={current ? 'step' : undefined} className={cx('flex items-center justify-between gap-1 font-semibold', large ? 'text-2xl' : 'text-sm')}>
                 Round {number}
                 {current && <span className="text-xs text-neon">Current</span>}
               </h4>
               {round ? round.matches.map((match) => (
                 <article key={match.id} className={cx(
-                  'rounded-lg border p-3 text-sm',
+                  'rounded-lg border p-3', large ? 'text-2xl' : 'text-sm',
                   followedPlayer && [match.playerAId, match.playerBId].includes(followedPlayer)
                     ? 'border-neon/60 bg-neon/10' : 'border-ink/15 bg-ink/5',
                 )}>
@@ -53,7 +53,7 @@ export function LimitedSwissRounds({ session }: { session: PublicLimitedSession 
                         >
                           {participantName(session, id)}
                         </button>
-                        <span className="shrink-0 font-mono text-xs text-muted">
+                        <span className={cx('shrink-0 font-mono text-muted', large ? 'text-lg' : 'text-xs')}>
                           {record?.matchWins ?? 0}–{record?.matchLosses ?? 0}–{record?.draws ?? 0}
                         </span>
                       </div>

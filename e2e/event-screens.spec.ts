@@ -114,10 +114,10 @@ test.describe('event screens — constructed vs Limited', () => {
     const player = await browser.newPage();
     await joinAsPlayer(player, code, 'Bea');
 
-    await expect(
-      player.getByText('Limited', { exact: true }).first(),
-    ).toBeVisible();
-    await expect(player.getByText('Booster Draft').first()).toBeVisible();
+    await expect(player.getByRole('heading', { name: 'Booster Draft', exact: true })).toBeVisible();
+    const joinLobby = player.getByRole('button', { name: 'Join the lobby', exact: true });
+    if (await joinLobby.isVisible()) await joinLobby.click();
+    await expect(player.getByRole('button', { name: "I'm ready", exact: true })).toBeVisible();
     await expect(
       player.getByText('Limited events only need your name'),
     ).toHaveCount(0);
