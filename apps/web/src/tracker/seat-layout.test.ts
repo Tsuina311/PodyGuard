@@ -9,6 +9,7 @@ import {
   duelSeatPlaceClass,
   seatFacesAway,
   seatGridClass,
+  matchDialCellClass,
 } from './seat-layout';
 
 describe('duel seat layout', () => {
@@ -59,6 +60,26 @@ describe('duel seat layout', () => {
     expect(duelPlayerSheetTurnClass('portrait', 0, true)).toBe('rotate-180');
     expect(duelPlayerSheetTurnClass('portrait', 1, false)).toBe('');
     expect(duelPlayerSheetTurnClass('portrait', 1, true)).toBe('');
+  });
+});
+
+describe('match dial placement', () => {
+  it('uses the screen center for two and four players', () => {
+    for (const layout of ['wide', 'portrait'] as const) {
+      expect(matchDialCellClass(2, layout)).toBe('');
+      expect(matchDialCellClass(4, layout)).toBe('');
+    }
+  });
+
+  it('reserves an explicit empty cell for three and five players', () => {
+    expect(seatGridClass(3, 'wide')).toBe('grid-cols-2 grid-rows-2');
+    expect(seatGridClass(3, 'portrait')).toBe('grid-cols-2 grid-rows-2');
+    expect(seatGridClass(5, 'wide')).toBe('grid-cols-3 grid-rows-2');
+    expect(seatGridClass(5, 'portrait')).toBe('grid-cols-2 grid-rows-3');
+    expect(matchDialCellClass(3, 'wide')).toBe('col-start-2 col-end-3 row-start-2 row-end-3');
+    expect(matchDialCellClass(3, 'portrait')).toBe(matchDialCellClass(3, 'wide'));
+    expect(matchDialCellClass(5, 'wide')).toBe(matchDialCellClass(3, 'wide'));
+    expect(matchDialCellClass(5, 'portrait')).toBe('col-start-2 col-end-3 row-start-3 row-end-4');
   });
 });
 

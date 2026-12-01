@@ -111,6 +111,10 @@ export function seatGridClass(
   if (count <= 1) {
     return 'grid-cols-1';
   }
+  if (duelLayout && count === 3) return 'grid-cols-2 grid-rows-2';
+  if (duelLayout && count === 5) {
+    return duelLayout === 'wide' ? 'grid-cols-3 grid-rows-2' : 'grid-cols-2 grid-rows-3';
+  }
   if (duelLayout === 'portrait') {
     return count <= 4 ? 'grid-cols-1' : 'grid-cols-2';
   }
@@ -128,6 +132,15 @@ export function seatGridClass(
     return 'grid-cols-2 landscape:grid-cols-3 landscape:grid-rows-2';
   }
   return 'grid-cols-2 landscape:grid-cols-3';
+}
+
+/** Both edges are explicit so an absolute dial is centered within the cell. */
+export function matchDialCellClass(count: number, layout: DuelBoardLayout): string {
+  if (count === 3 || (count === 5 && layout === 'wide')) {
+    return 'col-start-2 col-end-3 row-start-2 row-end-3';
+  }
+  if (count === 5) return 'col-start-2 col-end-3 row-start-3 row-end-4';
+  return '';
 }
 
 /**

@@ -140,6 +140,20 @@ for (const playerCount of [2, 3, 4, 5]) {
     const makeMonarch = grid.getByRole('button', { name: /^Make .* the monarch$/ });
     await expect(seats).toHaveCount(playerCount);
     await expect(show).toBeVisible();
+    await expect.poll(() => show.evaluate((dial, count) => {
+      const box = dial.getBoundingClientRect();
+      if (count % 2 === 0) {
+        return Math.abs(box.x + box.width / 2 - innerWidth / 2) < 2
+          && Math.abs(box.y + box.height / 2 - innerHeight / 2) < 2;
+      }
+      return [...document.querySelectorAll('article[data-seat-id]')].every(seat => {
+        const card = seat.getBoundingClientRect();
+        // An odd-player dial should clear each card entirely, even on a turned board.
+        return box.right <= card.left || box.left >= card.right
+          || box.bottom <= card.top || box.top >= card.bottom;
+      });
+    }, playerCount)).toBe(true);
+
     await expect(unusedCounter).toHaveCount(0);
     await expect(makeMonarch).toHaveCount(0);
 

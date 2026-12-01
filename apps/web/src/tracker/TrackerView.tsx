@@ -146,6 +146,7 @@ import {
   type PlayerFacing,
   duelSeatPlaceClass,
   seatGridClass,
+  matchDialCellClass,
   seatFacesAway,
   type DuelBoardLayout,
 } from './seat-layout';
@@ -399,26 +400,7 @@ const spotlightWash =
 const ELIMINATED_ART =
   'https://cards.scryfall.io/art_crop/front/e/7/e7e778ce-3f1e-4626-8f55-bba03970d91a.jpg?1783937590';
 
-/**
- * Bottom seats slide toward the empty centre cell. The nudge is a share of the
- * seat's own width so a dial-sized gap (~5.5rem) stays open on every phone —
- * a fixed rem that looked right on a Pixel closed the gap on an SE.
- */
-const bottomSeatNudge =
-  'landscape:translate-x-[clamp(0rem,calc((100%-5.5rem)/2),7rem)]';
-const bottomSeatNudgeLeft =
-  'landscape:-translate-x-[clamp(0rem,calc((100%-5.5rem)/2),7rem)]';
-
-/**
- * Where a seat lands on the board. Star keeps the circular table order so each
- * seat sits beside its two allies (empty bottom-centre holds the match dial):
- *
- *   4  0  1
- *   3  .  2
- *
- * Other five-player modes keep a simple fill with the fifth seat on the bottom
- * right, and nudge the bottom pair in toward the dial.
- */
+/** Keep Star's circular order with the bottom-center cell open for the dial. */
 function seatPlacementClass(
   count: number,
   index: number,
@@ -436,40 +418,19 @@ function seatPlacementClass(
       case 1:
         return 'landscape:col-start-3 landscape:row-start-1';
       case 2:
-        return cx(
-          'landscape:col-start-3 landscape:row-start-2',
-          bottomSeatNudgeLeft,
-        );
+        return 'landscape:col-start-3 landscape:row-start-2';
       case 3:
-        return cx(
-          'landscape:col-start-1 landscape:row-start-2',
-          bottomSeatNudge,
-        );
+        return 'landscape:col-start-1 landscape:row-start-2';
       case 4:
         return 'landscape:col-start-1 landscape:row-start-1';
       default:
         return '';
     }
   }
-  if (count === 5 && index === 3) {
-    return bottomSeatNudge;
-  }
   if (count === 5 && index === 4) {
-    return cx('landscape:col-start-3', bottomSeatNudgeLeft);
+    return 'landscape:col-start-3 landscape:row-start-2';
   }
   return '';
-}
-
-/**
- * Where the dial sits. Even pods: true screen centre. Odd pods (5+) leave an
- * empty cell on the board — park the dial there instead of on a life total.
- */
-function clockPositionClass(count: number, horizontal?: boolean): string {
-  if (count % 2 === 1 && count >= 5) {
-    if (horizontal !== undefined) return horizontal ? 'top-[62%] left-1/2' : 'top-1/2 left-1/2';
-    return 'top-1/2 left-1/2 landscape:top-[62%]';
-  }
-  return 'top-1/2 left-1/2';
 }
 
 const starPositionClasses = [
@@ -1820,6 +1781,97 @@ export function TrackerView({
     );
   }
 
+  const dialCell = archenemyBoard ? '' : matchDialCellClass(state.players.length, activeBoardLayout);
+  const matchDialPosition = cx(
+    matchDialStackClass(),
+    'top-1/2 left-1/2',
+    dialCell,
+    duelClockFaceClass(duelBoard && activeBoardLayout === 'wide' && !landscape),
+  );
+  const matchDial = spotlight.kickoffReady ? (
+    <button
+      type="button"
+      aria-label={t('tracker.start')}
+      onClick={() =>
+        send({ type: 'action', action: { type: 'begin' } })
+      }
+      className={cx(
+        'bg-action text-void hover:brightness-95 z-30 flex min-h-16 min-w-28 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full px-6 font-display text-lg font-bold shadow-[0_10px_30px_-8px_var(--color-void)] transition tablet:min-h-20 tablet:min-w-36 tablet:text-2xl',
+        matchDialPosition,
+      )}
+    >
+      {t('tracker.start')}
+    </button>
+  ) : (
+    <button
+      type="button"
+      title={
+        controlsVisible ? t('tracker.matchMenu') : t('tracker.showControls')
+      }
+      aria-label={
+        controlsVisible
+          ? `${t('tracker.matchMenuElapsed', { clock: formatClock(elapsed) })}${state.pausedAt ? t('tracker.matchMenuPaused') : ''}${state.dayNight ? t('tracker.matchMenuDayNight', { phase: t(state.dayNight === 'day' ? 'tracker.day' : 'tracker.night') }) : ''}`
+          : t('tracker.showControlsElapsed', { clock: formatClock(elapsed) })
+      }
+      aria-expanded={controlsVisible}
+      onClick={() => {
+        if (controlsVisible) {
+          clearControlsHideTimer();
+          setControlsVisible(false);
+          setMenuOpen(true);
+          return;
+        }
+        revealSeatControls();
+      }}
+      className={cx(
+        plate,
+        'hover:border-neon/50 z-30 flex size-16 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center gap-0.5 overflow-hidden rounded-full border font-mono shadow-[0_10px_30px_-8px_var(--color-void)] transition',
+        tabletDialClass(),
+        matchDialPosition,
+        state.pausedAt ? 'text-warning border-warning/50' : 'text-ink',
+        state.pausedAt ? '' : dayNightRing(state.dayNight),
+      )}
+    >
+      {/*
+        Day and night are table-wide but had nowhere to show, since the menu
+        that sets them is shut most of the game. The dial carries it instead:
+        a sun or a moon washed in behind the digits, dim enough to read the
+        time straight through. A negative layer keeps it above the plate and
+        below the numbers.
+      */}
+      {state.dayNight ? (
+        <span
+          aria-hidden
+          className="absolute inset-0 -z-10 flex items-center justify-center"
+        >
+          {state.dayNight === 'day' ? (
+            <Sun
+              size={46}
+              className="text-warning/45 fill-warning/25"
+              strokeWidth={1.5}
+            />
+          ) : (
+            <Moon
+              size={42}
+              className="text-beam/50 fill-beam/30"
+              strokeWidth={1.5}
+            />
+          )}
+        </span>
+      ) : null}
+      <span className="absolute inset-0 flex items-center justify-center text-sm leading-none font-bold tabular-nums tablet:text-2xl">
+        {formatClock(elapsed)}
+      </span>
+      <span aria-hidden className="absolute bottom-1.5 left-1/2 -translate-x-1/2 tablet:bottom-3">
+        {state.pausedAt ? (
+          <Pause size={11} />
+        ) : (
+          <MoreHorizontal size={12} className="text-muted" />
+        )}
+      </span>
+    </button>
+  );
+
   return (
     /*
       A running game owns the viewport: the screen is exactly one phone tall and
@@ -2225,99 +2277,9 @@ export function TrackerView({
               );
             })
           : null}
+        {dialCell && matchDial}
       </div>
-      {/*
-        The dial sits at the screen centre so every seat can reach it. Odd pods
-        (5+) leave an empty board cell — the dial parks there instead. Before
-        kickoff it is a Start control: the draw has landed, the clock has not.
-      */}
-      {spotlight.kickoffReady ? (
-        <button
-          type="button"
-          aria-label={t('tracker.start')}
-          onClick={() =>
-            send({ type: 'action', action: { type: 'begin' } })
-          }
-          className={cx(
-            'bg-action text-void hover:brightness-95 z-30 flex min-h-16 min-w-28 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full px-6 font-display text-lg font-bold shadow-[0_10px_30px_-8px_var(--color-void)] transition tablet:min-h-20 tablet:min-w-36 tablet:text-2xl',
-            matchDialStackClass(),
-            clockPositionClass(state.players.length, duelBoard ? undefined : podLandscape),
-            duelClockFaceClass(duelBoard && activeBoardLayout === 'wide' && !landscape),
-          )}
-        >
-          {t('tracker.start')}
-        </button>
-      ) : (
-      <button
-        type="button"
-        title={
-          controlsVisible ? t('tracker.matchMenu') : t('tracker.showControls')
-        }
-        aria-label={
-          controlsVisible
-            ? `${t('tracker.matchMenuElapsed', { clock: formatClock(elapsed) })}${state.pausedAt ? t('tracker.matchMenuPaused') : ''}${state.dayNight ? t('tracker.matchMenuDayNight', { phase: t(state.dayNight === 'day' ? 'tracker.day' : 'tracker.night') }) : ''}`
-            : t('tracker.showControlsElapsed', { clock: formatClock(elapsed) })
-        }
-        aria-expanded={controlsVisible}
-        onClick={() => {
-          if (controlsVisible) {
-            clearControlsHideTimer();
-            setControlsVisible(false);
-            setMenuOpen(true);
-            return;
-          }
-          revealSeatControls();
-        }}
-        className={cx(
-          plate,
-          'hover:border-neon/50 z-30 flex size-16 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center gap-0.5 overflow-hidden rounded-full border font-mono shadow-[0_10px_30px_-8px_var(--color-void)] transition',
-          tabletDialClass(),
-          matchDialStackClass(),
-          clockPositionClass(state.players.length, duelBoard ? undefined : podLandscape),
-          duelClockFaceClass(duelBoard && activeBoardLayout === 'wide' && !landscape),
-          state.pausedAt ? 'text-warning border-warning/50' : 'text-ink',
-          state.pausedAt ? '' : dayNightRing(state.dayNight),
-        )}
-      >
-        {/*
-          Day and night are table-wide but had nowhere to show, since the menu
-          that sets them is shut most of the game. The dial carries it instead:
-          a sun or a moon washed in behind the digits, dim enough to read the
-          time straight through. A negative layer keeps it above the plate and
-          below the numbers.
-        */}
-        {state.dayNight ? (
-          <span
-            aria-hidden
-            className="absolute inset-0 -z-10 flex items-center justify-center"
-          >
-            {state.dayNight === 'day' ? (
-              <Sun
-                size={46}
-                className="text-warning/45 fill-warning/25"
-                strokeWidth={1.5}
-              />
-            ) : (
-              <Moon
-                size={42}
-                className="text-beam/50 fill-beam/30"
-                strokeWidth={1.5}
-              />
-            )}
-          </span>
-        ) : null}
-        <span className="absolute inset-0 flex items-center justify-center text-sm leading-none font-bold tabular-nums tablet:text-2xl">
-          {formatClock(elapsed)}
-        </span>
-        <span aria-hidden className="absolute bottom-1.5 left-1/2 -translate-x-1/2 tablet:bottom-3">
-          {state.pausedAt ? (
-            <Pause size={11} />
-          ) : (
-            <MoreHorizontal size={12} className="text-muted" />
-          )}
-        </span>
-      </button>
-      )}
+      {!dialCell && matchDial}
       {schemeOpen && currentScheme ? (
         <div
           role="dialog"
