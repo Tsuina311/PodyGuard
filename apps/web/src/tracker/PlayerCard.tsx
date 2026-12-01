@@ -7,8 +7,6 @@ type Props = {
   facing: PlayerFacing;
   className?: string;
   controlsVisible: boolean;
-  swapRails: boolean;
-  centerActions: boolean;
   artwork: ReactNode;
   life: ReactNode;
   badges: ReactNode;
@@ -25,8 +23,6 @@ export function PlayerCard({
   facing,
   className,
   controlsVisible,
-  swapRails,
-  centerActions,
   artwork,
   life,
   badges,
@@ -37,11 +33,6 @@ export function PlayerCard({
   nameplate,
   children,
 }: Props) {
-  const railClass = cx(
-    'player-card__rail pointer-events-none absolute inset-y-0 z-20 flex flex-col items-center overflow-y-auto overscroll-contain',
-    controlsVisible && 'player-card__rail--open',
-  );
-
   return (
     <article
       data-seat-id={playerId}
@@ -65,10 +56,8 @@ export function PlayerCard({
             {badges}
           </div>
         </div>
-        <div className={cx(railClass, swapRails ? 'right-0' : 'left-0', centerActions && '[justify-content:safe_center]')}>
+        <div className="player-card__controls">
           {counters}
-        </div>
-        <div className={cx(railClass, swapRails ? 'left-0' : 'right-0')}>
           {actions}
         </div>
         {overlay}

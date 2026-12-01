@@ -91,11 +91,13 @@ describe('tablet controls', () => {
 });
 
 describe('player card controls', () => {
-  it('sizes controls against the card face and allows compact rails to scroll', () => {
+  it('uses the card face for sizing and keeps both icon states in one grid', () => {
     const styles = readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
     const card = readFileSync(new URL('./PlayerCard.tsx', import.meta.url), 'utf8');
     expect(styles).toContain('container: player-card / size');
-    expect(styles).toContain('clamp(2.25rem, min(calc((100cqh - 2.5rem) / 4), 22cqw), 4rem)');
-    expect(card).toContain('overflow-y-auto');
+    expect(styles).toContain('clamp(2.75rem, min(calc((100cqh - 1.5rem) / 3), 34cqw), 4.5rem)');
+    expect(styles).toContain('grid-template-columns: repeat(2, var(--seat-control-size))');
+    expect(styles).toContain('prefers-reduced-motion: reduce');
+    expect(card.match(/className="player-card__controls"/g)).toHaveLength(1);
   });
 });

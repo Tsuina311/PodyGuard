@@ -114,3 +114,57 @@ test('counter artwork loads before the counter menu opens', async ({ page }) => 
       image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0),
   )).toBe(true);
 });
+
+for (const playerCount of [2, 3, 4, 5]) {
+  test(`${playerCount}-player cards reveal larger controls in a centered grid`, async ({ page }) => {
+    if (playerCount === 2) {
+      await startPortraitDuel(page);
+    } else {
+      await page.setViewportSize({ width: 390, height: 660 });
+      await openQuickPlaySetup(page, { baseModeLabel: 'Multiplayer', commanderRules: false });
+      await page.getByText('Change mode or seats', { exact: true }).click();
+      await page.getByRole('button', { name: String(playerCount), exact: true }).click();
+      for (let index = 1; index <= playerCount; index += 1) {
+        await page.getByPlaceholder(`Player ${index}`).fill(`Seat ${index}`);
+      }
+      await page.getByRole('button', { name: 'Start game', exact: true }).click();
+      await page.getByRole('button', { name: 'Reveal starting player' }).click();
+      await page.getByRole('button', { name: 'Start', exact: true }).click();
+    }
+
+    const seats = page.locator('article[data-seat-id]');
+    const show = page.getByTitle('Show seat controls', { exact: true });
+    const first = seats.first();
+    const grid = first.locator('.player-card__controls');
+    const unusedCounter = grid.getByRole('button', { name: /^Open counters for/ });
+    const makeMonarch = grid.getByRole('button', { name: /^Make .* the monarch$/ });
+    await expect(seats).toHaveCount(playerCount);
+    await expect(show).toBeVisible();
+    await expect(unusedCounter).toHaveCount(0);
+    await expect(makeMonarch).toHaveCount(0);
+
+    await show.click();
+    await expect.poll(() => seats.evaluateAll(cards => cards.every(card => {
+      const face = card.querySelector('.player-card__face')!.getBoundingClientRect();
+      const controls = card.querySelector('.player-card__controls')!;
+      const box = controls.getBoundingClientRect();
+      const buttons = Array.from(controls.querySelectorAll('button'));
+      return Math.abs(box.x + box.width / 2 - face.x - face.width / 2) < 2
+        && Math.abs(box.y + box.height / 2 - face.y - face.height / 2) < 2
+        && buttons.every(button => Math.min(button.offsetWidth, button.offsetHeight) >= 44);
+    }))).toBe(true);
+    await expect(unusedCounter).toBeVisible();
+    await makeMonarch.click();
+
+    await expect(show).toBeVisible();
+    const monarch = grid.getByRole('button', { name: /^.* is the monarch$/ });
+    await expect(monarch).toBeVisible();
+    await expect.poll(() => monarch.evaluate(button => button.offsetWidth)).toBeLessThan(44);
+    await expect(unusedCounter).toHaveCount(0);
+
+    await show.click();
+    await expect.poll(() => monarch.evaluate(button => button.offsetWidth)).toBeGreaterThanOrEqual(44);
+    await unusedCounter.click();
+    await expect(page.getByRole('dialog', { name: /^Counters for/ })).toBeVisible();
+  });
+}

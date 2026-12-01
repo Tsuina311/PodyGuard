@@ -1844,15 +1844,12 @@ export function TrackerView({
         )}
       >
         {state.players.map((player, index) => {
-          const fourSeatBoard = state.players.length === 4;
           return (
             <PlayerCard
               key={player.id}
               playerId={player.id}
               facing={playerFacing.get(player.id) ?? 0}
               controlsVisible={controlsVisible}
-              swapRails={fourSeatBoard && (index === 1 || index === 2)}
-              centerActions={fourSeatBoard}
               className={cx(
                 duelBoard ? duelSeatPlaceClass(activeBoardLayout, index) : '',
                 duelBoard
@@ -4466,6 +4463,7 @@ function Chip({
       type="button"
       title={title}
       aria-label={title}
+      aria-hidden={!interactive || undefined}
       tabIndex={interactive ? undefined : -1}
       disabled={disabled}
       onPointerDown={(event) => {
