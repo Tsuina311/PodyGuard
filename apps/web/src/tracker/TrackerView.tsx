@@ -405,30 +405,27 @@ function seatPlacementClass(
   count: number,
   index: number,
   layout: 'default' | 'star' = 'default',
-  horizontal?: boolean,
+  horizontal = false,
 ): string {
-  if (horizontal === false) return '';
-  if (horizontal === true) {
-    return seatPlacementClass(count, index, layout).replaceAll('landscape:', '');
-  }
+  if (!horizontal) return '';
   if (layout === 'star' && count === 5) {
     switch (index) {
       case 0:
-        return 'landscape:col-start-2 landscape:row-start-1';
+        return 'col-start-2 row-start-1';
       case 1:
-        return 'landscape:col-start-3 landscape:row-start-1';
+        return 'col-start-3 row-start-1';
       case 2:
-        return 'landscape:col-start-3 landscape:row-start-2';
+        return 'col-start-3 row-start-2';
       case 3:
-        return 'landscape:col-start-1 landscape:row-start-2';
+        return 'col-start-1 row-start-2';
       case 4:
-        return 'landscape:col-start-1 landscape:row-start-1';
+        return 'col-start-1 row-start-1';
       default:
         return '';
     }
   }
   if (count === 5 && index === 4) {
-    return 'landscape:col-start-3 landscape:row-start-2';
+    return 'col-start-3 row-start-2';
   }
   return '';
 }
