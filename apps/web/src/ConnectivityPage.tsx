@@ -1,3 +1,4 @@
+import { ReleaseTime } from './ui/ReleaseTime';
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -202,7 +203,10 @@ export function ConnectivityPage() {
         <dl className="text-muted mb-5 space-y-1 font-mono text-xs">
           <div className="flex justify-between gap-3">
             <dt>{t('connectivity.appVersion')}</dt>
-            <dd>v{__APP_VERSION__}</dd>
+            <dd className="flex flex-wrap justify-end gap-x-2">
+              <span>v{__APP_VERSION__}</span>
+              <ReleaseTime />
+            </dd>
           </div>
           <div className="flex justify-between gap-3">
             <dt>{t('connectivity.build')}</dt>

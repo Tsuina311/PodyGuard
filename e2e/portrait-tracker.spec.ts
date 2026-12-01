@@ -24,6 +24,7 @@ async function startPortraitDuel(page: Page) {
 test('portrait tracker centers the dungeon cards and keeps the full cards visible', async ({ page }) => {
   // Measure the settled geometry, without pointer hover/press lift animations.
   await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.addInitScript(() => localStorage.setItem('podyguard-theme', 'sunset'));
   await startPortraitDuel(page);
   await page.getByTitle('Show seat controls', { exact: true }).click();
   await page.getByRole('button', { name: /^Dungeon and initiative for Ada/ }).click();
@@ -58,8 +59,15 @@ test('portrait tracker centers the dungeon cards and keeps the full cards visibl
   await expect(dungeon.getByRole('button', { name: /Cave Entrance/ })).toBeVisible();
   await dungeon.getByRole('button', { name: /Cave Entrance/ }).click();
   await expect(dungeon.locator('[aria-current="step"]')).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'sunset');
+  await expect(dungeon.locator('rect[role="button"]').first()).toHaveCSS('stroke', 'rgb(165, 232, 160)');
   await dungeon.getByRole('button', { name: 'Close dungeon', exact: true }).click();
   await expect(dungeon).toHaveCount(0);
+  await expect(page.getByTitle('Show seat controls', { exact: true })).toBeVisible();
+  const dungeonButton = page.getByRole('button', { name: /^Dungeon and initiative for Ada/ });
+  await expect(dungeonButton).toBeVisible();
+  await dungeonButton.click();
+  await expect(dungeon.locator('[aria-current="step"]')).toBeVisible();
 });
 
 test('the portrait life keypad faces the selected player', async ({ page }) => {

@@ -33,12 +33,16 @@ export function labelsAtMerge(events) {
 
 export function parseReleaseTags(lines) {
   const versions = new Map();
-  for (const line of lines.trim().split('\n')) {
-    const [commit, ref] = line.split('\t');
+  const refs = new Map(lines.trim().split('\n').map(line => {
+    const [sha, ref] = line.split('\t');
+    return [ref, sha];
+  }));
+  for (const [ref, sha] of refs) {
     if (!ref?.startsWith(`refs/tags/${releaseTagPrefix}`)) continue;
     const version = ref.slice(`refs/tags/${releaseTagPrefix}`.length);
     // Also ignore peeled annotated tag lines and tags outside the version format.
     if (!/^\d+\.\d+\.\d+$/.test(version)) continue;
+    const commit = refs.get(`${ref}^{}`) ?? sha;
     if (versions.has(commit) && versions.get(commit) !== version) {
       throw new Error(`Multiple release versions are tagged for ${commit}.`);
     }

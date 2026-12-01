@@ -107,6 +107,7 @@ export default defineConfig(async () => {
     define: {
       __LAN_HOST__: JSON.stringify(lan),
       __APP_VERSION__: JSON.stringify(releaseVersion()),
+      __APP_RELEASED_AT__: JSON.stringify(process.env.VITE_APP_RELEASED_AT?.trim() || ''),
       __APP_BUILD__: JSON.stringify(buildRevision()),
     },
     server: {

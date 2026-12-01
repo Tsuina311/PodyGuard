@@ -1,3 +1,4 @@
+import { ReleaseTime } from './ReleaseTime';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useDeveloperMode } from '../developer-mode';
@@ -102,7 +103,10 @@ export function Brand({ className }: { className?: string }) {
                 'font-semibold tracking-normal shadow-lg backdrop-blur-md',
               )}
             >
-              <span className="tabular-nums">v{__APP_VERSION__}</span>
+              <span className="flex flex-wrap items-baseline gap-x-2 tabular-nums">
+                <span>v{__APP_VERSION__}</span>
+                <ReleaseTime />
+              </span>
               <button
                 type="button"
                 data-testid="developer-mode-toggle"

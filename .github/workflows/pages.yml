@@ -61,7 +61,9 @@ jobs:
           fi
           echo "VITE_PUBLIC_ORIGIN=${VITE_PUBLIC_ORIGIN}"
           echo "VITE_API_URL=${VITE_API_URL}"
-          RELEASE_VERSION="$(node scripts/read-release-version.mjs "${GITHUB_SHA}")"
+          RELEASE="$(node scripts/read-release-version.mjs "${GITHUB_SHA}" --with-date)"
+          RELEASE_VERSION="${RELEASE%% *}"
+          export VITE_APP_RELEASED_AT="${RELEASE#* }"
           export VITE_APP_VERSION="$RELEASE_VERSION"
           echo "RELEASE_VERSION=${RELEASE_VERSION}"
           yarn workspace @podyguard/shared build

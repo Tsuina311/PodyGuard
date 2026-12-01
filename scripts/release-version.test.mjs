@@ -39,7 +39,7 @@ test('matches release tags to exact commits and rejects ambiguity', () => {
   const refs = [
     'old\trefs/tags/matchmaking-baseline-v1',
     'first\trefs/tags/podyguard-v1.3.0',
-    'second\trefs/tags/podyguard-v1.4.0',
+    'tag-object\trefs/tags/podyguard-v1.4.0',
     'second\trefs/tags/podyguard-v1.4.0^{}',
   ].join('\n');
   assert.deepEqual([...parseReleaseTags(refs)], [['first', '1.3.0'], ['second', '1.4.0']]);
@@ -58,7 +58,7 @@ test('looks up the Render release from a source directory without a Git remote',
   git('--git-dir', remote, 'tag', 'podyguard-v1.4.0', commit);
 
   const script = fileURLToPath(new URL('./read-release-version.mjs', import.meta.url));
-  const version = execFileSync(process.execPath, [script, commit], {
+  const readRelease = (...args) => execFileSync(process.execPath, [script, commit, ...args], {
     cwd: source,
     encoding: 'utf8',
     timeout: 5000,
@@ -70,5 +70,14 @@ test('looks up the Render release from a source directory without a Git remote',
       GIT_CONFIG_VALUE_0: 'https://github.com/Tsuina311/PodyGuard.git',
     },
   });
-  assert.equal(version.trim(), '1.4.0');
+  assert.equal(readRelease().trim(), '1.4.0');
+  assert.equal(readRelease('--with-date').trimEnd(), '1.4.0');
+
+  git('--git-dir', remote, 'tag', '-d', 'podyguard-v1.4.0');
+  execFileSync('git', ['--git-dir', remote, '-c', 'user.name=Release Test', '-c',
+    'user.email=release@example.invalid', 'tag', '-a', 'podyguard-v1.4.0', commit, '-m', 'Release fixture'], {
+    env: { ...process.env, GIT_COMMITTER_DATE: '2026-12-01T20:18:10Z' },
+  });
+  assert.equal(readRelease().trim(), '1.4.0');
+  assert.equal(readRelease('--with-date').trim(), '1.4.0 2026-12-01T20:18:10.000Z');
 });

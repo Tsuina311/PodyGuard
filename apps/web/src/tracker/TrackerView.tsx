@@ -2059,6 +2059,7 @@ export function TrackerView({
                   completed={uniqueCompletedDungeonCount(
                     state.completedDungeons?.[player.id],
                   )}
+                  started={Boolean(state.dungeons[player.id]?.visitedRoomIds.length)}
                   active={player.id === state.initiativeId}
                   revealed={controlsVisible}
                   disabled={Boolean(state.winnerId)}
@@ -5276,6 +5277,7 @@ function CommanderArt({
 function DungeonButton({
   name,
   completed,
+  started,
   active,
   revealed = true,
   disabled,
@@ -5283,6 +5285,7 @@ function DungeonButton({
 }: {
   name: string;
   completed: number;
+  started: boolean;
   active: boolean;
   revealed?: boolean;
   disabled: boolean;
@@ -5301,10 +5304,10 @@ function DungeonButton({
         filled,
         total: DUNGEON_COUNT,
       });
-  // Initiative and completed-dungeon markers stay directly tappable whenever
-  // visible, including while the other seat controls are hidden.
-  const peek = !revealed && (active || filled > 0);
-  const hidden = !revealed && !active && filled === 0;
+  // Keep the dungeon available while the rest of the seat controls are hidden.
+  const hasDungeonMarker = started || active || filled > 0;
+  const peek = !revealed && hasDungeonMarker;
+  const hidden = !revealed && !hasDungeonMarker;
   const interactive = !hidden;
   return (
     <button

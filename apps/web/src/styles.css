@@ -82,7 +82,7 @@
     --color-danger: #ff9aab;
     --color-warning: #ffdc83;
     --color-gain: #a5e8a0;
-    --dungeon-choice-color: #ff70a6;
+    --dungeon-choice-color: var(--color-gain);
   }
 
   body {
