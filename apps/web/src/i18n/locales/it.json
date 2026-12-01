@@ -756,6 +756,8 @@
     }
   },
   "home": {
+    "rulesFormat": "Regole di gioco",
+    "gameMode": "Modalità di gioco",
     "taglineBefore": "Il tuo prossimo",
     "taglineHighlight": "pod",
     "taglineAfter": ", organizzato.",

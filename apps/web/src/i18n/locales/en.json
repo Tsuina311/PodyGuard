@@ -874,6 +874,7 @@
     "constructed": "Constructed",
     "limited": "Limited",
     "rulesFormat": "Rules format",
+    "gameMode": "Game mode",
     "classicRules": "Classic",
     "commanderRules": "Commander",
     "brawlRequiresCommander": "Brawl is only available with Commander rules.",

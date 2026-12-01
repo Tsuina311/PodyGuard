@@ -20,7 +20,7 @@ import {
   type TournamentFormat,
   type TreacheryPodSize,
 } from '@podyguard/shared';
-import { Play, QrCode, Radio } from 'lucide-react';
+import { Check, Play, QrCode, Radio } from 'lucide-react';
 import {
   ApiError,
   createEvent,
@@ -1492,38 +1492,30 @@ function CommanderRulesSwitch({
   const { t } = useTranslation();
 
   return (
-    <div
-      role="group"
-      aria-label={t('home.rulesFormat')}
-      className="border-muted/20 mb-3 grid grid-cols-2 gap-1 rounded-xl border p-1"
-    >
-      <button
-        type="button"
-        aria-pressed={!value}
-        onClick={() => onChange(false)}
-        className={cx(
-          'rounded-lg px-3 py-2 text-sm font-semibold transition',
-          !value
-            ? 'bg-neon/15 text-neon'
-            : 'text-muted hover:text-ink',
-        )}
-      >
-        {t('home.classicRules')}
-      </button>
-      <button
-        type="button"
-        aria-pressed={value}
-        onClick={() => onChange(true)}
-        className={cx(
-          'rounded-lg px-3 py-2 text-sm font-semibold transition',
-          value
-            ? 'bg-neon/15 text-neon'
-            : 'text-muted hover:text-ink',
-        )}
-      >
-        {t('home.commanderRules')}
-      </button>
-    </div>
+    <fieldset className="border-muted/20 mb-4 min-w-0 border-b pb-4">
+      <legend className="text-muted mb-2 text-xs font-medium tracking-[0.14em] uppercase">
+        {t('home.rulesFormat')}
+      </legend>
+      <div className="border-muted/25 bg-ink/5 grid grid-cols-2 gap-1 rounded-full border p-1">
+        {[false, true].map((commander) => (
+          <button
+            key={String(commander)}
+            type="button"
+            aria-pressed={value === commander}
+            onClick={() => onChange(commander)}
+            className={cx(
+              'flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-full px-2 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon',
+              value === commander
+                ? 'bg-ink text-void shadow-sm'
+                : 'text-muted hover:text-ink',
+            )}
+          >
+            <Check size={14} aria-hidden className={value === commander ? 'shrink-0' : 'invisible shrink-0'} />
+            {t(commander ? 'home.commanderRules' : 'home.classicRules')}
+          </button>
+        ))}
+      </div>
+    </fieldset>
   );
 }
 
@@ -1541,40 +1533,45 @@ function ConstructedModeGrid({
   const { t } = useTranslation();
 
   return (
-    <div className="mb-2 grid grid-cols-2 gap-2">
-      {CONSTRUCTED_BASE_MODES.map((mode) => {
-        const disabled = baseModeRequiresCommander(mode) && !commander;
-        return (
-          <label
-            key={mode}
-            title={
-              disabled ? t('home.brawlRequiresCommander') : undefined
-            }
-            className={cx(
-              'rounded-xl border p-2.5 text-center text-sm font-semibold transition',
-              disabled
-                ? 'border-muted/15 text-muted/40 cursor-not-allowed'
-                : 'cursor-pointer',
-              !disabled && value === mode
-                ? 'border-neon bg-neon/10 text-neon'
-                : !disabled
-                  ? 'border-muted/20 text-muted hover:border-muted/40'
-                  : null,
-            )}
-          >
-            <input
-              type="radio"
-              name={name}
-              value={mode}
-              checked={value === mode}
-              disabled={disabled}
-              onChange={() => onChange(mode)}
-              className="sr-only"
-            />
-            {t(`modes.${mode}.label`)}
-          </label>
-        );
-      })}
-    </div>
+    <fieldset className="mb-2 min-w-0">
+      <legend className="text-muted mb-2 text-xs font-medium tracking-[0.14em] uppercase">
+        {t('home.gameMode')}
+      </legend>
+      <div className="grid grid-cols-2 gap-2">
+        {CONSTRUCTED_BASE_MODES.map((mode) => {
+          const disabled = baseModeRequiresCommander(mode) && !commander;
+          return (
+            <label
+              key={mode}
+              title={
+                disabled ? t('home.brawlRequiresCommander') : undefined
+              }
+              className={cx(
+                'min-h-11 rounded-xl border p-2.5 text-center text-sm font-semibold transition has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-neon has-[:focus-visible]:ring-offset-2 has-[:focus-visible]:ring-offset-void',
+                disabled
+                  ? 'border-muted/15 text-muted/40 cursor-not-allowed'
+                  : 'cursor-pointer',
+                !disabled && value === mode
+                  ? 'border-neon bg-neon/10 text-neon'
+                  : !disabled
+                    ? 'border-muted/20 text-muted hover:border-muted/40'
+                    : null,
+              )}
+            >
+              <input
+                type="radio"
+                name={name}
+                value={mode}
+                checked={value === mode}
+                disabled={disabled}
+                onChange={() => onChange(mode)}
+                className="sr-only"
+              />
+              {t(`modes.${mode}.label`)}
+            </label>
+          );
+        })}
+      </div>
+    </fieldset>
   );
 }

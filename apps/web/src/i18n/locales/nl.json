@@ -644,6 +644,8 @@
     }
   },
   "home": {
+    "rulesFormat": "Spelregels",
+    "gameMode": "Spelmodus",
     "taglineBefore": "Je volgende",
     "taglineHighlight": "pod",
     "taglineAfter": ", geregeld.",
