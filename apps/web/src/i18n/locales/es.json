@@ -643,7 +643,6 @@
     "taglineAfter": ", resuelto.",
     "startPlaying": "Empezar a jugar",
     "ongoingGame": "partida en curso",
-    "noEventNeeded": "sin evento",
     "startPlayingHint": "Abre una pantalla de batalla en este dispositivo. Sal y vuelve sin perder una partida a medias.",
     "alwaysPlayers": "Siempre {{count}} jugadores en este modo.",
     "resumeGame": "Reanudar partida",

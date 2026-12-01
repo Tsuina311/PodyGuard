@@ -639,7 +639,6 @@
     "taglineAfter": " eile, réitithe.",
     "startPlaying": "Tosaigh ag imirt",
     "ongoingGame": "cluiche ar siúl",
-    "noEventNeeded": "níl imeacht ag teastáil",
     "startPlayingHint": "Oscail scáileán cluiche ar an ngléas seo. Is féidir leat imeacht agus filleadh gan cluiche neamhchríochnaithe a chailleadh.",
     "alwaysPlayers": "Bíonn {{count}} imreoir i gcónaí sa mhód seo.",
     "resumeGame": "Lean leis an gcluiche",

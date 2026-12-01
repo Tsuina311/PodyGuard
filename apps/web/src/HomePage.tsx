@@ -699,7 +699,6 @@ export function HomePage() {
               {t('home.constructed')}
             </span>
           }
-          aside={t('home.noEventNeeded')}
         >
           <p className="text-muted mb-3 text-sm">
             {t('home.startPlayingHint')}
@@ -798,7 +797,6 @@ export function HomePage() {
               {t('home.limited')}
             </span>
           }
-          aside={t('home.noEventNeeded')}
         >
           <p className="text-muted mb-3 text-sm">{t('home.limitedPlayHint')}</p>
           {ongoingLimited ? (
@@ -1504,9 +1502,9 @@ function CommanderRulesSwitch({
             aria-pressed={value === commander}
             onClick={() => onChange(commander)}
             className={cx(
-              'flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-full px-2 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon',
+              'flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-full border border-transparent px-2 py-2 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon',
               value === commander
-                ? 'bg-ink text-void shadow-sm'
+                ? 'border-neon/60 bg-neon/15 text-neon shadow-[0_0_18px_-6px_var(--color-neon)]'
                 : 'text-muted hover:text-ink',
             )}
           >

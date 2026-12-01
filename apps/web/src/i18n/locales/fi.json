@@ -706,7 +706,6 @@
     "taglineAfter": ", lajiteltu.",
     "startPlaying": "Aloita pelaaminen",
     "ongoingGame": "käynnissä oleva peli",
-    "noEventNeeded": "tapahtumaa ei tarvita",
     "startPlayingHint": "Avaa taistelunäyttö tällä laitteella. Lähde ja tule takaisin menettämättä keskeneräistä peliä.",
     "alwaysPlayers": "Aina {{count}} pelaajaa tässä tilassa.",
     "resumeGame": "Jatka peliä",

@@ -639,7 +639,6 @@
     "taglineAfter": ", urejen.",
     "startPlaying": "Začni igrati",
     "ongoingGame": "igra v teku",
-    "noEventNeeded": "dogodek ni potreben",
     "startPlayingHint": "Na tej napravi odprite igralni zaslon. Lahko ga zapustite in se vrnete brez izgube nedokončane igre.",
     "alwaysPlayers": "Ta način ima vedno {{count}} igralcev.",
     "resumeGame": "Nadaljuj igro",

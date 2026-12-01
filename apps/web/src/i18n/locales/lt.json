@@ -639,7 +639,6 @@
     "taglineAfter": " — sutvarkyta.",
     "startPlaying": "Pradėti žaisti",
     "ongoingGame": "vykstantis žaidimas",
-    "noEventNeeded": "renginys nereikalingas",
     "startPlayingHint": "Atidarykite žaidimo ekraną šiame įrenginyje. Galite išeiti ir grįžti neprarasdami nebaigto žaidimo.",
     "alwaysPlayers": "Šiame režime visada yra {{count}} žaidėjų.",
     "resumeGame": "Tęsti žaidimą",
