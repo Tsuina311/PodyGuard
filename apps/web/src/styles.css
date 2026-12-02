@@ -37,6 +37,7 @@
   --color-danger: #fda4af;
   --color-warning: #fcd34d;
   --color-gain: #4ade80;
+  --color-dungeon-progress: var(--color-neon);
 }
 
 @layer base {
@@ -82,6 +83,7 @@
     --color-danger: #ff9aab;
     --color-warning: #ffdc83;
     --color-gain: #a5e8a0;
+    --color-dungeon-progress: var(--color-gain);
     --dungeon-choice-color: var(--color-gain);
   }
 

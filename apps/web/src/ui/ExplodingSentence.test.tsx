@@ -4,6 +4,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import i18n from '../i18n';
 import { ServerWakeScreen } from './ServerWakeScreen';
+import { ThemeToggle } from './ThemeToggle';
 import {
   ExplodingSentence,
   LETTER_BURST_MS,
@@ -15,6 +16,25 @@ import {
 afterEach(async () => {
   cleanup();
   await i18n.changeLanguage('en');
+});
+
+it('applies and keeps the theme selected on the server wake screen', () => {
+  localStorage.setItem('podyguard-theme', 'light');
+  try {
+    const { rerender } = render(<ServerWakeScreen />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Switch to sunset mode' }));
+
+    expect(document.documentElement).toHaveAttribute('data-theme', 'sunset');
+    expect(localStorage.getItem('podyguard-theme')).toBe('sunset');
+    rerender(<ThemeToggle />);
+    expect(screen.getByRole('button', { name: 'Switch to dark mode' })).toBeVisible();
+    expect(document.documentElement).toHaveAttribute('data-theme', 'sunset');
+  } finally {
+    localStorage.removeItem('podyguard-theme');
+    document.documentElement.removeAttribute('data-theme');
+    document.documentElement.style.removeProperty('color-scheme');
+  }
 });
 
 describe('wake sentence letters', () => {

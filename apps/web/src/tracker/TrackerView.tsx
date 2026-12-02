@@ -5180,7 +5180,7 @@ function DungeonButton({
         peek &&
           (active
             ? 'border-0 bg-transparent text-warning shadow-none [&>svg]:fill-warning'
-            : 'border-0 bg-transparent text-neon shadow-none [&>svg]:fill-neon/80'),
+            : 'border-0 bg-transparent text-dungeon-progress shadow-none [&>svg]:fill-dungeon-progress/80'),
         revealed &&
           (active
             ? cx(
@@ -5203,7 +5203,7 @@ function DungeonButton({
               index < filled
                 ? active
                   ? 'bg-warning'
-                  : 'bg-neon'
+                  : 'bg-dungeon-progress'
                 : peek || revealed
                   ? 'bg-muted/35'
                   : 'bg-transparent',
