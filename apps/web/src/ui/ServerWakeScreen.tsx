@@ -7,6 +7,7 @@ import {
   randomLetterMotion,
   type LetterMotion,
 } from './ExplodingSentence';
+import { ThemeToggle } from './ThemeToggle';
 import { cx } from './cx';
 
 export function ServerWakeScreen({ switchable = false }: { switchable?: boolean }) {
@@ -17,6 +18,9 @@ export function ServerWakeScreen({ switchable = false }: { switchable?: boolean 
 
   return (
     <section className="bg-deep-space fixed inset-0 z-[80] flex flex-col items-center justify-center px-6 text-center">
+      <div className="absolute top-[max(0.75rem,env(safe-area-inset-top))] right-[max(0.75rem,env(safe-area-inset-right))]">
+        <ThemeToggle />
+      </div>
       {switchable ? (
         <div className="absolute top-1/2 right-3 z-30 flex -translate-y-1/2 flex-col gap-2">
           {LETTER_MOTIONS.map((option) => (

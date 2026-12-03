@@ -68,6 +68,19 @@ test('portrait tracker centers the dungeon cards and keeps the full cards visibl
   await expect(dungeonButton).toBeVisible();
   await dungeonButton.click();
   await expect(dungeon.locator('[aria-current="step"]')).toBeVisible();
+  await dungeon.getByRole('button', { name: 'Close dungeon', exact: true }).click();
+
+  await page.getByTitle('Show seat controls', { exact: true }).click();
+  const beaMarker = page.getByRole('button', { name: /^Dungeon and initiative for Bea/ });
+  await beaMarker.click();
+  const beaDungeon = page.getByRole('dialog', { name: 'Dungeon for Bea', exact: true });
+  await beaDungeon.getByRole('button', { name: 'Undercity', exact: true }).click();
+  await beaDungeon.getByRole('button', { name: 'Take initiative & enter Undercity', exact: true }).click();
+  await beaDungeon.getByRole('button', { name: 'Close dungeon', exact: true }).click();
+
+  await expect(beaMarker).toHaveAttribute('aria-pressed', 'true');
+  await expect(dungeonButton).toHaveCSS('color', 'rgb(165, 232, 160)');
+  await expect(beaMarker).toHaveCSS('color', 'rgb(255, 220, 131)');
 });
 
 test('the portrait life keypad faces the selected player', async ({ page }) => {
