@@ -8,7 +8,6 @@ import { countByStatus } from '../match-view';
 import { getEvent, listParticipants, listTables } from '../api';
 import { readStored, writeStored } from '../device-storage';
 import { Button } from '../ui/Button';
-import { Brand } from '../ui/Brand';
 import { Badge, statusTone } from '../ui/Badge';
 import { Panel } from '../ui/Panel';
 import { ThemeToggleCorner } from '../ui/ThemeToggle';
@@ -53,7 +52,6 @@ export function LimitedDisplayPage() {
       <ThemeToggleCorner />
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <Brand className="mb-4" />
           <h1 className="font-display text-3xl font-bold">{snapshot?.event.name ?? 'Event display'}</h1>
           <p className="text-muted font-mono tracking-[0.25em]">{code}</p>
         </div>

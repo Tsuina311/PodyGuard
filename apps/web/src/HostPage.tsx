@@ -63,7 +63,6 @@ import {
   resolvePlayerLinkParts,
 } from './join-url';
 import { Badge, statusTone } from './ui/Badge';
-import { Brand } from './ui/Brand';
 import { Button } from './ui/Button';
 import { Field } from './ui/Field';
 import { JoinQr } from './ui/JoinQr';
@@ -696,7 +695,6 @@ export function HostPage() {
       <>
         <ThemeToggleCorner />
         <header>
-          <Brand className="mb-6" />
           <h1 className="font-display mb-2 text-3xl font-bold tracking-tight">
             {t('host.desk')}
           </h1>

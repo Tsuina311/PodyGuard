@@ -6,7 +6,6 @@ import {
   limitedModeConfig,
   type LimitedMatchOutcome,
 } from '@podyguard/shared';
-import { Brand } from '../ui/Brand';
 import { Button } from '../ui/Button';
 import { Field } from '../ui/Field';
 import { Panel } from '../ui/Panel';
@@ -89,7 +88,6 @@ export function LocalLimitedPage() {
     <>
       <ThemeToggleCorner />
       <header>
-        <Brand className="mb-6" />
         <GameSetupBreadcrumbs
           screen="limited"
           className="mb-3"

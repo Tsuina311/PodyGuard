@@ -32,7 +32,6 @@ import {
 } from './match-config';
 import { removeStored } from './device-storage';
 import { Badge } from './ui/Badge';
-import { Brand } from './ui/Brand';
 import { Button } from './ui/Button';
 import { JoinQr } from './ui/JoinQr';
 import { Panel } from './ui/Panel';
@@ -145,7 +144,6 @@ export function MatchConfigPage() {
     <>
       <ThemeToggleCorner />
       <header>
-        <Brand className="mb-6" />
         <GameSetupBreadcrumbs
           screen="setup"
           className="mb-3"

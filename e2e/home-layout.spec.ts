@@ -8,7 +8,7 @@ for (const width of [320, 390, 768, 1280]) {
     await expect(page.getByRole('tab', { name: 'Quick game' })).toBeInViewport();
     await expect(page.getByRole('tab', { name: 'Host event' })).toBeInViewport();
     const account = page.getByRole('link', { name: 'My playgroups', exact: true });
-    await expect(account).toHaveCount(0);
+    await expect(account).not.toBeVisible();
     await page.getByRole('button', { name: 'Navigation menu' }).click();
     await expect(account).toBeVisible();
     await account.click({ trial: true });
@@ -19,7 +19,7 @@ for (const width of [320, 390, 768, 1280]) {
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     ).toBe(true);
-    await page.screenshot({ path: `/tmp/podyguard-home-${width}.png` });
+    await page.screenshot({ path: test.info().outputPath(`home-${width}.png`) });
   });
 }
 
@@ -57,6 +57,8 @@ test('home summarizes the actual saved game and confirms cancellation', async ({
     .toEqual({ path: '/match', players: ['Ada', 'Bea'], hasProgress: true });
   await page.goto('/');
   const card = page.getByRole('region', { name: 'ongoing game' });
+  await expect(card).toHaveCount(0);
+  await page.getByRole('button', { name: 'Navigation menu' }).click();
   await expect(card).toContainText('Ada, Bea');
   await expect(card).toContainText('duel');
   await card.getByRole('button', { name: 'Resume game' }).click();
@@ -83,6 +85,7 @@ test('home summarizes the actual saved game and confirms cancellation', async ({
     )
     .toEqual({ path: '/match', players: ['Ada', 'Bea'], hasProgress: true });
   await page.goto('/');
+  await page.getByRole('button', { name: 'Navigation menu' }).click();
   await card.getByRole('button', { name: 'Cancel game', exact: true }).click();
   await card.getByRole('button', { name: 'Keep game' }).click();
   await expect(card.getByRole('button', { name: 'Resume game' })).toBeVisible();

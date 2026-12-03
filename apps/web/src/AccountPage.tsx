@@ -50,7 +50,6 @@ import {
 import { CommanderPairPicker } from './CommanderPairPicker';
 import { commanderNames, type CommanderSelection } from './scryfall';
 import { Badge } from './ui/Badge';
-import { Brand } from './ui/Brand';
 import { Button } from './ui/Button';
 import { Field } from './ui/Field';
 import { Panel } from './ui/Panel';
@@ -302,7 +301,6 @@ export function AccountPage() {
       <>
         <ThemeToggleCorner />
         <header>
-          <Brand className="mb-6" />
           <h1 className="font-display mb-2 text-3xl font-bold tracking-tight">
             Host Account & Playgroups
           </h1>
@@ -339,7 +337,6 @@ export function AccountPage() {
     <>
       <ThemeToggleCorner />
       <header>
-        <Brand className="mb-6" />
         <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h1 className="font-display text-3xl font-bold tracking-tight">

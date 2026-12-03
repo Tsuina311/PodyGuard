@@ -7,7 +7,6 @@ import { checkHealth } from './api';
 import { apiRoot } from './api-base';
 import { probeDurableStorage } from './device-storage';
 import { getSessionDiagnosticId } from './join-diagnostics';
-import { Brand } from './ui/Brand';
 import { Button } from './ui/Button';
 import { Panel } from './ui/Panel';
 import { ThemeToggleCorner } from './ui/ThemeToggle';
@@ -181,7 +180,6 @@ export function ConnectivityPage() {
   return (
     <>
       <ThemeToggleCorner />
-      <Brand className="mb-6" />
       <Panel title={t('connectivity.title')} aside={t('connectivity.aside')}>
         <p className="text-muted mb-4 text-sm">{t('connectivity.hint')}</p>
         <ul className="mb-5 space-y-2">

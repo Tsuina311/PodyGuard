@@ -5,7 +5,9 @@ import { openHome, prepareApp } from './helpers';
 test('phone: a quick draft uses one eight-seat table then 4 + 2 + 2 playing seats', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await openHome(page);
+  await page.getByRole('tab', { name: 'Quick game', exact: true }).click();
   await page.getByRole('tab', { name: 'Limited', exact: true }).click();
+  await page.locator('label').filter({ hasText: /^Booster Draft$/ }).click();
   const draft = page.getByRole('group', { name: 'Drafting tables', exact: true });
   const play = page.getByRole('group', { name: 'Playing tables', exact: true });
   await expect(draft.getByRole('combobox', { name: 'Table 1 seats' })).toHaveValue('8');
@@ -49,6 +51,10 @@ test('host: select all twenty physical tables, then customize a seven-seat Comma
   await page.setViewportSize({ width: 390, height: 844 });
   await openHome(page);
   await page.getByRole('tab', { name: 'Host event', exact: true }).click();
+  await page.getByRole('tab', { name: 'Constructed' }).click();
+  await page.getByRole('button', { name: 'Commander', exact: true }).click();
+  await page.locator('label').filter({ hasText: /^Multiplayer$/ }).click();
+  await page.locator('label').filter({ has: page.getByRole('radio', { name: /Rolling play/ }) }).click();
   const play = page.getByRole('group', { name: 'Playing tables', exact: true });
   await play.getByRole('spinbutton').fill('20');
   await play.getByText('Edit several tables', { exact: true }).click();

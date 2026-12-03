@@ -50,7 +50,6 @@ import {
 } from './api';
 import { DeckEditor, defaultDeckRows, type DeckFormRow } from './DeckEditor';
 import { Badge, statusTone } from './ui/Badge';
-import { Brand } from './ui/Brand';
 import { Button } from './ui/Button';
 import { Field } from './ui/Field';
 import { Panel } from './ui/Panel';
@@ -996,7 +995,6 @@ function PlayerJoinPage({
   return (
     <>
       {!embeddedHost ? (
-        <div className="relative z-40 flex justify-end pt-[env(safe-area-inset-top)]">
           <ThemeToggleCorner
             placement="inline"
             feedbackContext={{
@@ -1004,10 +1002,8 @@ function PlayerJoinPage({
               ...(event ? { gameMode: event.gameMode } : {}),
             }}
           />
-        </div>
       ) : null}
       {!embeddedHost && <header>
-        {!limitedQueues && <Brand className="mb-6" />}
         <h1 className={cx('font-display font-bold tracking-tight', limitedQueues ? 'text-xl' : 'mb-2 text-3xl')}>
           {event?.name ?? t('join.joinEvent')}
         </h1>
