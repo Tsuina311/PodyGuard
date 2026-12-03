@@ -1,12 +1,9 @@
-import { Link, useLocation } from 'react-router-dom';
-import { BookOpen } from 'lucide-react';
+import { Brand } from './Brand';
 import { useEffect, useState, type CSSProperties } from 'react';
-import { createLucideIcon, MessageSquare, Moon, Sun } from 'lucide-react';
+import { createLucideIcon, Moon, Sun } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { readStored, writeStored } from '../device-storage';
-import { useFeedback } from '../feedback/FeedbackContext';
 import type { FeedbackContextDetails } from '../feedback/types';
-import { LanguageSwitcher } from './LanguageSwitcher';
 import { AppMenu } from './AppMenu';
 
 const SunsetHorizon = createLucideIcon('SunsetHorizon', [
@@ -60,42 +57,29 @@ export function setAppTheme(theme: Theme): void {
   document.dispatchEvent(new CustomEvent(THEME_EVENT, { detail: theme }));
 }
 
-/**
- * Pages opt into the corner toggle individually. The tracker exposes the same
- * control from the match menu instead, so a running game still owns the screen.
- */
-export function ThemeToggleCorner({
-  feedbackContext,
-  placement = 'fixed',
-}: {
+/** Shared page bar; active trackers keep their own match controls. */
+export function ThemeToggleCorner({ feedbackContext, onActiveMatchChange }: {
   feedbackContext?: FeedbackContextDetails;
+  onActiveMatchChange?: () => void;
   placement?: 'fixed' | 'inline';
 }) {
-  const { t } = useTranslation();
-  const { openFeedback } = useFeedback();
-  const location = useLocation();
   return (
-    <div
-      className={
-        placement === 'inline'
-          ? 'flex shrink-0 items-center gap-2'
-          : 'fixed top-[max(0.75rem,env(safe-area-inset-top))] right-[max(0.75rem,env(safe-area-inset-right))] z-50 flex items-center gap-2'
-      }
-    >
-      <Link to="/tools" state={{ returnTo: location.pathname + location.search }} aria-label="Magic Rules and card translation" title="Magic Rules and card translation" className="inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-muted/25 bg-hull/80 text-muted hover:text-neon"><BookOpen size={17} aria-hidden /></Link>
-      <AppMenu />
-      <LanguageSwitcher align="end" />
-      <button
-        type="button"
-        className="border-muted/25 bg-hull/80 text-muted hover:text-neon hover:border-neon/40 inline-flex size-11 shrink-0 items-center justify-center rounded-full border shadow-sm backdrop-blur-md transition-transform active:scale-[0.97]"
-        aria-label={t('feedback.open')}
-        title={t('feedback.open')}
-        onClick={() => openFeedback(feedbackContext)}
-      >
-        <MessageSquare size={17} aria-hidden />
-      </button>
-      <ThemeToggle />
-    </div>
+    <header className="app-topbar sticky top-0 z-50 order-first -mx-5 shrink-0 pt-[env(safe-area-inset-top)]">
+      <div className="relative flex h-[4.25rem] items-start justify-between gap-2 px-4 sm:px-5">
+        <div aria-hidden className="app-topbar__surface pointer-events-none absolute inset-0">
+          <div className="app-topbar__wordmark-surface" />
+          <svg className="app-topbar__curve" viewBox="0 0 128 76" fill="none">
+            <path d="M0 0H94.5A33.5 33.5 0 0 1 128 33.5V34A33.5 33.5 0 0 1 94.5 67.5H33.5A33.5 33.5 0 0 1 4.917 51.5H0Z" className="app-topbar__fill" />
+            <path d="M0 51.5H4.917A33.5 33.5 0 0 0 33.5 67.5H94.5A33.5 33.5 0 0 0 128 34" className="app-topbar__edge" />
+          </svg>
+        </div>
+        <Brand className="relative mt-4 min-w-0" />
+        <div className="relative flex h-16 shrink-0 items-center gap-1">
+          <AppMenu feedbackContext={feedbackContext} onActiveMatchChange={onActiveMatchChange} />
+          <ThemeToggle />
+        </div>
+      </div>
+    </header>
   );
 }
 

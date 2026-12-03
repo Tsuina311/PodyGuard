@@ -99,7 +99,7 @@ test('discards a revoked saved seat and opens the join form', async ({ page, con
   try {
     await restored.goto(seatUrl);
     await expect(restored.getByRole('button', { name: 'Join event', exact: true })).toBeVisible();
-    expect(await restored.evaluate(key => localStorage.getItem(key), `podyguard.player.${code}`)).toBeNull();
+    await expect.poll(() => restored.evaluate(key => localStorage.getItem(key), `podyguard.player.${code}`)).toBeNull();
   } finally {
     await restored.close();
   }

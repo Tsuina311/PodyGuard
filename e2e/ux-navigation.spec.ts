@@ -26,10 +26,9 @@ test('an invitation has a main menu exit and retains the saved response', async 
   await page.getByRole('button', { name: 'Navigation menu', exact: true }).click();
   const menu = page.getByRole('navigation', { name: 'Navigation menu', exact: true });
   await expect(menu.getByRole('link', { name: 'My playgroups', exact: true })).toBeVisible();
-  await menu.getByRole('link', { name: 'Main menu', exact: true }).click();
-  await expect(menu).not.toBeVisible();
-  await page.getByRole('button', { name: 'Navigation menu', exact: true }).click();
-  await menu.getByRole('link', { name: 'Main menu', exact: true }).click();
+  await expect(menu.getByRole('link', { name: 'Main menu', exact: true })).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await page.getByRole('navigation', { name: 'Breadcrumbs' }).getByRole('link', { name: 'Main menu' }).click();
   await expect(menu).not.toBeVisible();
   await page.getByRole('button', { name: 'Navigation menu', exact: true }).click();
   await page.keyboard.press('Escape');

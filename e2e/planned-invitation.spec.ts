@@ -22,8 +22,10 @@ test('event setup saves an invitation, calendar details and nickname RSVP, then 
   page.on('request', request => { if (request.url().endsWith('/api/events') && request.method() === 'POST') liveEventsCreated++; });
   await page.goto('/');
   await page.getByRole('tab', { name: 'Host event', exact: true }).click();
+  await page.getByRole('tab', { name: 'Constructed' }).click();
   await page.getByRole('button', { name: 'Classic', exact: true }).click();
   await page.locator('label').filter({ has: page.locator('input[name="hostBaseMode"]') }).filter({ hasText: /^Duel$/ }).click();
+  await page.locator('label').filter({ has: page.getByRole('radio', { name: /Rolling play/ }) }).click();
   await expect(page.getByRole('button', { name: groupName, exact: true })).toHaveAttribute('aria-pressed', 'true');
   await page.getByLabel('Event name', { exact: true }).fill('Classic plans');
   await page.getByRole('checkbox', { name: 'Create an invitation for later', exact: true }).check();

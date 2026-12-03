@@ -34,6 +34,7 @@ import { LocalLimitedPage } from './limited/LocalLimitedPage';
 import { cx } from './ui/cx';
 import { ServerWakeScreen } from './ui/ServerWakeScreen';
 import { ButtonEffects } from './ui/ButtonEffects';
+import { PageBreadcrumbs } from './ui/PageBreadcrumbs';
 
 function LegacyLimitedDisplayRedirect() {
   const { joinCode = '' } = useParams();
@@ -84,11 +85,12 @@ export function App() {
             'relative mx-auto flex w-full flex-col',
             player ? 'gap-3' : 'gap-5',
             tools ? 'h-full min-h-0' : 'min-h-screen px-5',
-            home ? 'justify-start py-8' : player ? 'py-3' : !tools && 'py-14',
+            home ? 'justify-start pb-8' : player ? 'pb-3' : !tools && 'pb-14',
             wide ? 'max-w-7xl justify-start' : 'max-w-2xl',
-            !wide && !home && !player && 'justify-center',
+            !wide && !home && !player && 'justify-start',
           )}
         >
+          <PageBreadcrumbs />
           <Routes>
             <Route path="/" element={<HomePage />} />
             <Route path="/players" element={<SavedPlayersPage />} />

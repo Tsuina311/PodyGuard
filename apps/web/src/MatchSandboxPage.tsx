@@ -22,7 +22,6 @@ import {
 import { assignedDeckLine } from './match-view';
 import { TrackerView } from './tracker/TrackerView';
 import { Badge, statusTone } from './ui/Badge';
-import { Brand } from './ui/Brand';
 import { Button } from './ui/Button';
 import { Panel } from './ui/Panel';
 import { ThemeToggleCorner } from './ui/ThemeToggle';
@@ -187,7 +186,6 @@ export function MatchSandboxPage() {
         }}
       />
       <header>
-        <Brand className="mb-6" />
         <h1 className="font-display mb-2 text-3xl font-bold tracking-tight">
           {config.eventName}
         </h1>

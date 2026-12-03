@@ -10,6 +10,7 @@ test.describe('touch form controls', () => {
     await page.goto('/');
     await page.getByRole('tab', { name: 'Host event' }).click();
     await page.getByRole('tab', { name: 'Limited' }).click();
+    await page.locator('label').filter({ hasText: /^Booster Draft$/ }).click();
 
     const match = page.getByRole('combobox', { name: 'Match', exact: true });
     const minutes = page.getByRole('spinbutton', { name: 'Round minutes', exact: true });
@@ -139,9 +140,10 @@ test('rules and card tools are available from home without starting a game', asy
 }) => {
   await prepareApp(page);
   await page.goto('/');
+  await page.getByRole('button', { name: 'Navigation menu' }).click();
   await page
     .getByRole('link', {
-      name: 'Magic Rules and card translation',
+      name: 'Magic Rules',
       exact: true,
     })
     .click();

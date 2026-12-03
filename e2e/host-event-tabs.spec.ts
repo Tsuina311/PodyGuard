@@ -4,11 +4,16 @@ import { createConstructedEvent, openHome } from './helpers';
 test('event name examples follow the mode and Limited help follows BO1 and BO3', async ({ page }) => {
   await openHome(page);
   await page.getByRole('tab', { name: 'Host event' }).click();
+  await page.getByRole('tab', { name: 'Constructed' }).click();
+  await page.getByRole('button', { name: 'Commander', exact: true }).click();
+  await page.locator('label').filter({ hasText: /^Multiplayer$/ }).click();
+  await page.locator('label').filter({ has: page.getByRole('radio', { name: /Rolling play/ }) }).click();
   const name = page.getByLabel('Event name');
   await expect(name).toHaveAttribute('placeholder', 'Friday Commander');
   await name.fill('My Friday event');
   await page.getByRole('button', { name: 'Classic', exact: true }).click();
   await page.locator('label').filter({ hasText: /^Duel$/ }).click();
+  await page.locator('label').filter({ has: page.getByRole('radio', { name: /Rolling play/ }) }).click();
   await expect(name).toHaveAttribute('placeholder', 'Friday Duel Night');
   await expect(name).toHaveValue('My Friday event');
 
@@ -25,10 +30,14 @@ test('event name examples follow the mode and Limited help follows BO1 and BO3',
   await expect(name).toHaveAttribute('placeholder', 'Friday Sealed');
   await expect(page.getByText(/Swiss 1v1 · best of 3/)).toBeVisible();
   await page.getByRole('tab', { name: 'Constructed' }).click();
+  await page.getByRole('button', { name: 'Classic', exact: true }).click();
+  await page.locator('label').filter({ hasText: /^Duel$/ }).click();
+  await page.locator('label').filter({ has: page.getByRole('radio', { name: /Rolling play/ }) }).click();
   await expect(name).toHaveValue('My Friday event');
 
   await page.getByRole('tab', { name: 'Quick game' }).click();
   await page.getByRole('tab', { name: 'Limited' }).click();
+  await page.locator('label').filter({ hasText: /^Booster Draft$/ }).click();
   await match.selectOption('BO1');
   await expect(page.getByText(/best of 1$/)).toBeVisible();
 });

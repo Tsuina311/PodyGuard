@@ -14,7 +14,7 @@ export function GameSetupBreadcrumbs({
   const { t } = useTranslation();
   const state = { homeTab: 'play', formatTab: screen === 'limited' ? 'limited' : 'constructed', resumeSetup: true };
   const items: BreadcrumbItem[] = [
-    { label: t('common.home'), to: '/', state },
+    { label: t('navigation.home'), to: '/', state },
   ];
   if (screen === 'preparation') {
     items.push({ label: t('matchConfig.title'), to: '/match-config', onClick: onEditSetup });

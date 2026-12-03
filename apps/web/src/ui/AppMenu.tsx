@@ -1,13 +1,24 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { BookOpen, Home, Menu, Monitor, Users } from 'lucide-react';
+import { BookOpen, Menu, MessageSquare, Monitor, Users } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { useDeveloperMode } from '../developer-mode';
+import { useFeedback } from '../feedback/FeedbackContext';
+import type { FeedbackContextDetails } from '../feedback/types';
+import { LanguageSwitcher } from './LanguageSwitcher';
+import { ReleaseTime } from './ReleaseTime';
 import { RecentEvents } from '../RecentEvents';
+import { OngoingGame } from '../OngoingGame';
 import { SendToScreenButton } from '../link-transfer/SendToScreen';
 import { currentScreenDestination } from '../link-transfer/links';
 
 /** Available on ordinary pages; tracker chrome remains inside its match menu. */
-export function AppMenu() {
+export function AppMenu({ feedbackContext, onActiveMatchChange }: {
+  feedbackContext?: FeedbackContextDetails;
+  onActiveMatchChange?: () => void;
+}) {
+  const [developerMode, setDeveloperMode] = useDeveloperMode();
+  const { openFeedback } = useFeedback();
   const { t } = useTranslation();
   const location = useLocation();
   const ref = useRef<HTMLDetailsElement>(null);
@@ -15,7 +26,7 @@ export function AppMenu() {
   useEffect(() => { if (ref.current) ref.current.open = false; }, [location.pathname, location.search]);
   useEffect(() => {
     const close = (event: PointerEvent) => {
-      if (ref.current && !ref.current.contains(event.target as Node)) ref.current.open = false;
+      if (ref.current && !ref.current.contains(event.target as Node) && !(event.target as Element).closest('[role="listbox"]')) ref.current.open = false;
     };
     document.addEventListener('pointerdown', close);
     return () => document.removeEventListener('pointerdown', close);
@@ -33,8 +44,7 @@ export function AppMenu() {
     </summary>
     <nav aria-label={t('navigation.menu')} onClick={event => {
       if ((event.target as Element).closest('a') && ref.current) ref.current.open = false;
-    }} className="fixed right-3 top-16 z-50 max-h-[calc(100dvh-5rem)] w-80 max-w-[calc(100vw-1.5rem)] overflow-y-auto overscroll-contain rounded-2xl border border-muted/30 bg-void p-2 shadow-xl">
-      <Link to="/" className={linkClass}><Home size={18} aria-hidden />{t('navigation.home')}</Link>
+    }} className="absolute -right-14 top-full mt-2 z-50 max-h-[calc(100dvh-5rem-env(safe-area-inset-top))] w-80 max-w-[calc(100vw-1.5rem)] overflow-y-auto overscroll-contain rounded-2xl border border-muted/30 bg-void p-2 shadow-xl">
       <Link to="/account" className={linkClass}><Users size={18} aria-hidden />{t('navigation.playgroups')}</Link>
       <Link to="/players" className={linkClass}><Users size={18} aria-hidden />{t('devicePlayers.title')}</Link>
       <Link to="/display" className={linkClass}><Monitor size={18} aria-hidden />{t('eventMonitor.title')}</Link>
@@ -42,7 +52,26 @@ export function AppMenu() {
       <Link to="/tools" state={{ returnTo: location.pathname + location.search }} className={linkClass}>
         <BookOpen size={18} aria-hidden />{t('tracker.magicRules.title')}
       </Link>
-      {open && <RecentEvents />}
+      <button type="button" className={linkClass + ' w-full text-left'} onClick={() => {
+        if (ref.current) ref.current.open = false;
+        openFeedback(feedbackContext);
+      }}><MessageSquare size={18} aria-hidden />{t('feedback.open')}</button>
+      <div className="flex items-center justify-between px-3 py-2 text-sm text-muted">
+        <span>{t('common.language')}</span><LanguageSwitcher align="end" />
+      </div>
+      {open && <>
+        <OngoingGame onChange={onActiveMatchChange} />
+        <RecentEvents />
+      </>}
+      <div className="mt-2 border-t border-muted/20 pt-2">
+        <button type="button" data-testid="developer-mode-toggle" className={linkClass + ' w-full text-left'} onClick={() => setDeveloperMode(!developerMode)}>
+          {developerMode ? 'Developer mode on' : 'Developer mode off'}
+        </button>
+        <Link to="/wake" data-testid="wake-demo-link" className={linkClass}>Wake demo</Link>
+        <div className="flex flex-wrap gap-x-2 px-3 py-2 font-mono text-xs text-muted">
+          <span>{import.meta.env.DEV ? 'Local development' : 'v' + __APP_VERSION__}</span><ReleaseTime />
+        </div>
+      </div>
     </nav>
   </details>;
 }

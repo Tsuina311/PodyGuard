@@ -10,7 +10,7 @@ import { loadMatchConfig, matchPlayers } from './match-config';
 import { Button } from './ui/Button';
 import { Panel } from './ui/Panel';
 
-export function OngoingGame({ onChange }: { onChange: () => void }) {
+export function OngoingGame({ onChange }: { onChange?: () => void }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [path, setPath] = useState(activeMatchPath);
@@ -19,7 +19,7 @@ export function OngoingGame({ onChange }: { onChange: () => void }) {
     const refresh = () => {
       setPath(activeMatchPath());
       setConfirm(false);
-      onChange();
+      onChange?.();
     };
     window.addEventListener('storage', refresh);
     return () => window.removeEventListener('storage', refresh);
@@ -76,13 +76,13 @@ export function OngoingGame({ onChange }: { onChange: () => void }) {
                   if (activeMatchPath() !== path) {
                     setPath(activeMatchPath());
                     setConfirm(false);
-                    onChange();
+                    onChange?.();
                     return;
                   }
                   cancelLocalMatch();
                   setPath(activeMatchPath());
                   setConfirm(false);
-                  onChange();
+                  onChange?.();
                 }}
               >
                 {t('home.confirmCancelGame')}

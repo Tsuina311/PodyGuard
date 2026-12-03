@@ -1,5 +1,5 @@
-import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { Link, useLocation, useNavigate, useNavigationType } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
   ASSASSIN_POD_SIZES,
@@ -33,7 +33,6 @@ import {
 } from './api';
 import { emptySeatCommanders } from './CommanderSeatPickers';
 import { activeMatchPath } from './active-match';
-import { OngoingGame } from './OngoingGame';
 import { LimitedTablePlanner, TablePlanner } from './limited/TablePlanner';
 import { SavedPlayersShortcut } from './SavedPlayersPage';
 import { InvitationPlanningFields } from './game-nights/InvitationPlanningFields';
@@ -56,7 +55,6 @@ import {
   seatCountsForMode,
   type ConstructedBaseMode,
 } from './match-config';
-import { Brand } from './ui/Brand';
 import { Button } from './ui/Button';
 import { Field } from './ui/Field';
 import { Panel } from './ui/Panel';
@@ -95,12 +93,16 @@ export function HomePage() {
   } | null;
   const staleJoin = homeState?.staleJoin === true;
   const [ongoingMatch, setOngoingMatch] = useState(activeMatchPath);
-  const [tab, setTab] = useState<HomeTab>(() =>
-    homeState?.homeTab === 'host' || homeState?.homeTab === 'scan' ? homeState.homeTab : 'play',
-  );
-  const [formatTab, setFormatTab] = useState<FormatTab>(() =>
-    homeState?.formatTab === 'limited' ? 'limited' : 'constructed',
-  );
+  const navigationType = useNavigationType();
+  const [resumeSetup] = useState(() => homeState?.resumeSetup === true && navigationType !== 'POP');
+  const [tab, setTab] = useState<HomeTab | null>(() => resumeSetup ? homeState?.homeTab ?? 'play' : null);
+  const [formatTab, setFormatTab] = useState<FormatTab | null>(() => resumeSetup ? homeState?.formatTab ?? 'constructed' : null);
+  const [steps, setSteps] = useState(() => ({
+    rules: resumeSetup, mode: resumeSetup, seats: resumeSetup, limited: resumeSetup, style: resumeSetup,
+  }));
+  function resetSteps() {
+    setSteps({ rules: false, mode: false, seats: false, limited: false, style: false });
+  }
   const [scannerOpen, setScannerOpen] = useState(false);
   const [name, setName] = useState('');
   const [allowThreePods, setAllowThreePods] = useState(true);
@@ -287,6 +289,10 @@ export function HomePage() {
   const limitedEnabled = limitedConfigs.some((config) => config.enabled);
 
   function selectTab(next: HomeTab) {
+    if (next !== tab) {
+      setFormatTab(null);
+      resetSteps();
+    }
     setTab(next);
     setError(null);
   }
@@ -296,6 +302,7 @@ export function HomePage() {
       return;
     }
     setPlayBaseMode(base);
+    setSteps(current => ({ ...current, mode: true, seats: seatCountsForMode(resolveConstructedMode(base, playCommander).gameMode).length === 1 }));
     const next = resolveConstructedMode(base, playCommander);
     setTrackerSeats((seats) => seatCountForMode(next.gameMode, seats));
   }
@@ -305,6 +312,7 @@ export function HomePage() {
       return;
     }
     setHostBaseMode(base);
+    setSteps(current => ({ ...current, mode: true, style: false }));
   }
 
   function setPlayCommanderToggle(on: boolean) {
@@ -314,6 +322,7 @@ export function HomePage() {
       setPlayBaseMode(base);
     }
     setPlayCommander(on);
+    setSteps(current => ({ ...current, rules: true, mode: false, seats: false }));
     const next = resolveConstructedMode(base, on);
     setTrackerSeats((seats) => seatCountForMode(next.gameMode, seats));
   }
@@ -323,6 +332,7 @@ export function HomePage() {
       setHostBaseMode('duel');
     }
     setHostCommander(on);
+    setSteps(current => ({ ...current, rules: true, mode: false, style: false }));
   }
 
   function startTracker() {
@@ -335,7 +345,7 @@ export function HomePage() {
       chosenGuests.length >= 2
         ? seatCountForMode(playResolved.gameMode, chosenGuests.length)
         : trackerSeats;
-    const returningToSetup = homeState?.resumeSetup === true;
+    const returningToSetup = resumeSetup;
     const names = defaultSeatNames(Math.max(seatCount, 8)).map(
       (name, index) => returningToSetup ? config.names[index] ?? name : name,
     );
@@ -614,13 +624,8 @@ export function HomePage() {
 
   return (
     <>
+      <ThemeToggleCorner onActiveMatchChange={() => setOngoingMatch(activeMatchPath())} />
       <header className="mb-1">
-        <div className="mb-3 flex flex-wrap items-center gap-2">
-          <Brand />
-          <div className="ml-auto">
-            <ThemeToggleCorner placement="inline" />
-          </div>
-        </div>
         <h1 className="font-display text-3xl leading-[1.05] font-bold tracking-tight text-balance sm:text-4xl">
           {t('home.taglineBefore')}{' '}
           <span className="from-beam via-neon to-plasma bg-gradient-to-r bg-clip-text text-transparent">
@@ -670,7 +675,7 @@ export function HomePage() {
       </div>
 
       {tab === 'play' || tab === 'host' ? (
-        <div
+        <SlideReveal><div
           role="tablist"
           aria-label={t('home.formatMenu')}
           className="border-muted/20 mb-3 grid grid-cols-2 gap-1 rounded-2xl border bg-hull/40 p-1"
@@ -689,6 +694,7 @@ export function HomePage() {
                 role="tab"
                 aria-selected={selected}
                 onClick={() => {
+                  if (item.id !== formatTab) resetSteps();
                   setFormatTab(item.id);
                   setError(null);
                 }}
@@ -703,11 +709,11 @@ export function HomePage() {
               </button>
             );
           })}
-        </div>
+        </div></SlideReveal>
       ) : null}
 
       {tab === 'play' && formatTab === 'constructed' ? (
-        <Panel
+        <SlideReveal><Panel
           title={
             <span className="inline-flex items-center gap-2">
               <Play size={18} aria-hidden />
@@ -715,19 +721,17 @@ export function HomePage() {
             </span>
           }
         >
-          <p className="text-muted mb-3 text-sm">
-            {t('home.startPlayingHint')}
-          </p>
           <CommanderRulesSwitch
-            value={playCommander}
+            value={steps.rules ? playCommander : null}
             onChange={setPlayCommanderToggle}
           />
-          <ConstructedModeGrid
-            value={playBaseMode}
+          {steps.rules && <SlideReveal><ConstructedModeGrid
+            value={steps.mode ? playBaseMode : null}
             name="trackerBaseMode"
             commander={playCommander}
             onChange={pickPlayBaseMode}
-          />
+          /></SlideReveal>}
+          {steps.mode && <SlideReveal>
           <p className="text-muted mb-3 text-xs">
             {t(modeHintKey(playResolved.gameMode, playResolved.rulesFormat))}
           </p>
@@ -740,8 +744,11 @@ export function HomePage() {
                 <Button
                   key={count}
                   size="sm"
-                  variant={trackerSeats === count ? 'neon' : 'glass'}
-                  onClick={() => setTrackerSeats(count)}
+                  variant={steps.seats && trackerSeats === count ? 'neon' : 'glass'}
+                  onClick={() => {
+                    setTrackerSeats(count);
+                    setSteps(current => ({ ...current, seats: true }));
+                  }}
                 >
                   {count}
                 </Button>
@@ -754,6 +761,7 @@ export function HomePage() {
               })}
             </p>
           )}
+          {steps.seats && <SlideReveal>
           {playgroupOverview && playgroupOverview.guests.length > 0 ? (
             <div className="border-muted/20 bg-void/40 mb-4 rounded-xl border p-3">
               <p className="text-muted mb-2 text-xs font-medium tracking-wider uppercase">
@@ -801,11 +809,13 @@ export function HomePage() {
           >
             {ongoingMatch ? t('home.startNewGame') : t('home.startGame')}
           </Button>
-        </Panel>
+          </SlideReveal>}
+          </SlideReveal>}
+        </Panel></SlideReveal>
       ) : null}
 
       {tab === 'play' && formatTab === 'limited' ? (
-        <Panel
+        <SlideReveal><Panel
           title={
             <span className="inline-flex items-center gap-2">
               <Play size={18} aria-hidden />
@@ -833,10 +843,14 @@ export function HomePage() {
             <LimitedFormatTiles
               name="playLimitedMode"
               modes={LIMITED_MODES}
-              selected={playLimited.mode}
-              onSelect={(mode) => updatePlayLimited({ mode })}
+              selected={steps.limited ? playLimited.mode : null}
+              onSelect={(mode) => {
+                updatePlayLimited({ mode });
+                setSteps(current => ({ ...current, limited: true }));
+              }}
             />
           </fieldset>
+          {steps.limited && <SlideReveal>
           <LimitedTimingControls
             value={playLimited}
             playerCount={playLimited.playerCount}
@@ -855,11 +869,12 @@ export function HomePage() {
               ? t('home.startNewLimited')
               : t('home.startLimited')}
           </Button>
-        </Panel>
+          </SlideReveal>}
+        </Panel></SlideReveal>
       ) : null}
 
       {tab === 'host' && formatTab === 'constructed' ? (
-        <Panel
+        <SlideReveal><Panel
           title={
             <span className="inline-flex items-center gap-2">
               <Radio size={18} aria-hidden />
@@ -872,24 +887,18 @@ export function HomePage() {
           <fieldset className="mb-4">
             <legend className="text-muted mb-2 text-sm">{t('common.game')}</legend>
             <CommanderRulesSwitch
-              value={hostCommander}
+              value={steps.rules ? hostCommander : null}
               onChange={setHostCommanderToggle}
             />
-            <ConstructedModeGrid
-              value={hostBaseMode}
+            {steps.rules && <SlideReveal><ConstructedModeGrid
+              value={steps.mode ? hostBaseMode : null}
               name="hostBaseMode"
               commander={hostCommander}
               onChange={pickHostBaseMode}
-            />
-            <p className="text-muted mt-2 text-xs">
-              {t(
-                modeHostHintKey(
-                  hostResolved.gameMode,
-                  hostResolved.rulesFormat,
-                ),
-              )}
-            </p>
+            /></SlideReveal>}
+            {steps.mode && <p className="text-muted mt-2 text-xs">{t(modeHostHintKey(hostResolved.gameMode, hostResolved.rulesFormat))}</p>}
           </fieldset>
+          {steps.mode && <SlideReveal>
           {!tournamentEligible ? (
             <p className="text-muted mb-4 text-xs">
               {t('tournament.teamModeUnavailable')}
@@ -903,7 +912,7 @@ export function HomePage() {
               <label
                 className={cx(
                   'cursor-pointer rounded-xl border p-3 transition',
-                  operationMode === 'ROLLING'
+                  steps.style && operationMode === 'ROLLING'
                     ? 'border-neon bg-neon/10'
                     : 'border-muted/20 hover:border-muted/40',
                 )}
@@ -912,8 +921,11 @@ export function HomePage() {
                   className="sr-only"
                   type="radio"
                   name="operationMode"
-                  checked={operationMode === 'ROLLING'}
-                  onChange={() => setOperationMode('ROLLING')}
+                  checked={steps.style && operationMode === 'ROLLING'}
+                  onChange={() => {
+                    setOperationMode('ROLLING');
+                    setSteps(current => ({ ...current, style: true }));
+                  }}
                 />
                 <span className="block text-sm font-semibold">
                   {t('home.rollingPlay')}
@@ -925,7 +937,7 @@ export function HomePage() {
               <label
                 className={cx(
                   'cursor-pointer rounded-xl border p-3 transition',
-                  operationMode === 'ROUNDS'
+                  steps.style && operationMode === 'ROUNDS'
                     ? 'border-neon bg-neon/10'
                     : 'border-muted/20 hover:border-muted/40',
                 )}
@@ -934,9 +946,10 @@ export function HomePage() {
                   className="sr-only"
                   type="radio"
                   name="operationMode"
-                  checked={operationMode === 'ROUNDS'}
+                  checked={steps.style && operationMode === 'ROUNDS'}
                   onChange={() => {
                     setOperationMode('ROUNDS');
+                    setSteps(current => ({ ...current, style: true }));
                     setTournamentFormat(null);
                   }}
                 />
@@ -949,6 +962,7 @@ export function HomePage() {
               </label>
             </div>
           </fieldset>
+          {steps.style && <SlideReveal>
           <Field
             label={t('home.eventName')}
             value={name}
@@ -1327,11 +1341,13 @@ export function HomePage() {
           <Button type="submit" size="lg" block disabled={busy || playgroupStatus === 'loading'}>
             {busy ? t('common.creating') : t(planInvitation ? 'invitationPlan.create' : 'home.createEvent')}
           </Button>
-        </Panel>
+          </SlideReveal>}
+          </SlideReveal>}
+        </Panel></SlideReveal>
       ) : null}
 
       {tab === 'host' && formatTab === 'limited' ? (
-        <Panel
+        <SlideReveal><Panel
           title={
             <span className="inline-flex items-center gap-2">
               <Radio size={18} aria-hidden />
@@ -1342,6 +1358,23 @@ export function HomePage() {
           onSubmit={onCreate}
         >
           <p className="text-muted mb-4 text-sm">{t('home.limitedHostHint')}</p>
+          <fieldset className="mb-4">
+            <legend className="text-muted mb-2 text-sm">
+              {t('home.limitedFormat')}
+            </legend>
+            <LimitedFormatTiles
+              name="hostLimitedMode"
+              modes={LIMITED_MODES}
+              selected={steps.limited ? hostLimited?.mode ?? 'BOOSTER_DRAFT' : null}
+              onSelect={(mode) => {
+                setSteps(current => ({ ...current, limited: true }));
+                setLimitedConfigs((current) =>
+                  selectExclusiveHostLimitedMode(current, mode),
+                );
+              }}
+            />
+          </fieldset>
+          {steps.limited && <SlideReveal>
           <Field
             label={t('home.eventName')}
             value={name}
@@ -1351,21 +1384,7 @@ export function HomePage() {
           />
           {hostPlaygroupPicker}
           {invitationFields}
-          <fieldset className="mb-4">
-            <legend className="text-muted mb-2 text-sm">
-              {t('home.limitedFormat')}
-            </legend>
-            <LimitedFormatTiles
-              name="hostLimitedMode"
-              modes={LIMITED_MODES}
-              selected={hostLimited?.mode ?? 'BOOSTER_DRAFT'}
-              onSelect={(mode) =>
-                setLimitedConfigs((current) =>
-                  selectExclusiveHostLimitedMode(current, mode),
-                )
-              }
-            />
-          </fieldset>
+
           {hostLimited ? (
             <>
             <LimitedTimingControls
@@ -1411,11 +1430,12 @@ export function HomePage() {
           >
             {busy ? t('common.creating') : t(planInvitation ? 'invitationPlan.create' : 'home.createEvent')}
           </Button>
-        </Panel>
+          </SlideReveal>}
+        </Panel></SlideReveal>
       ) : null}
 
       {tab === 'scan' ? (
-        <Panel
+        <SlideReveal><Panel
           title={
             <span className="inline-flex items-center gap-2">
               <QrCode size={18} aria-hidden />
@@ -1455,7 +1475,7 @@ export function HomePage() {
               {t('home.join')}
             </Button>
           </form>
-        </Panel>
+        </Panel></SlideReveal>
       ) : null}
 
       {staleJoin ? (
@@ -1463,7 +1483,6 @@ export function HomePage() {
       ) : null}
       {error ? <p className="text-danger text-sm">{error}</p> : null}
 
-      <OngoingGame onChange={() => setOngoingMatch(activeMatchPath())} />
 
       {scannerOpen ? (
         <QrScannerDialog
@@ -1499,7 +1518,7 @@ function CommanderRulesSwitch({
   value,
   onChange,
 }: {
-  value: boolean;
+  value: boolean | null;
   onChange: (commander: boolean) => void;
 }) {
   const { t } = useTranslation();
@@ -1538,7 +1557,7 @@ function ConstructedModeGrid({
   commander,
   onChange,
 }: {
-  value: ConstructedBaseMode;
+  value: ConstructedBaseMode | null;
   name: string;
   commander: boolean;
   onChange: (mode: ConstructedBaseMode) => void;
@@ -1589,4 +1608,8 @@ function ConstructedModeGrid({
       </div>
     </fieldset>
   );
+}
+
+function SlideReveal({ children }: { children: ReactNode }) {
+  return <div className="home-slide"><div className="home-slide__content">{children}</div></div>;
 }

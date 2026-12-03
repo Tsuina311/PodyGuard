@@ -1,7 +1,5 @@
 import { ReleaseTime } from './ReleaseTime';
 import { useEffect, useId, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { useDeveloperMode } from '../developer-mode';
 import { cx } from './cx';
 
 function fineHoverDevice(): boolean {
@@ -17,7 +15,6 @@ export function Brand({ className }: { className?: string }) {
   const tipId = useId();
   const rootRef = useRef<HTMLSpanElement>(null);
   const [showVersion, setShowVersion] = useState(false);
-  const [developerMode, setDeveloperMode] = useDeveloperMode();
   // A tap focuses the dot before click. Focus opens the tip; without this, the
   // click that follows would toggle it straight back shut.
   const suppressToggle = useRef(false);
@@ -104,30 +101,15 @@ export function Brand({ className }: { className?: string }) {
               )}
             >
               <span className="flex flex-wrap items-baseline gap-x-2 tabular-nums">
-                <span>v{__APP_VERSION__}</span>
+                <span>{import.meta.env.DEV ? 'Local development' : 'v' + __APP_VERSION__}</span>
                 <ReleaseTime />
               </span>
-              <button
-                type="button"
-                data-testid="developer-mode-toggle"
-                className="border-neon/40 hover:bg-neon/10 rounded-md border px-2 py-1.5 text-left leading-snug"
-                onClick={() => setDeveloperMode(!developerMode)}
-              >
-                {developerMode ? 'Developer mode on' : 'Developer mode off'}
-              </button>
-              <Link
-                to="/wake"
-                data-testid="wake-demo-link"
-                className="border-neon/40 hover:bg-neon/10 rounded-md border px-2 py-1.5 text-left leading-snug"
-              >
-                Wake demo
-              </Link>
             </span>
           </span>
         ) : null}
       </span>
-      <span className="font-display text-sm font-semibold tracking-[0.32em] text-muted uppercase">
-        Pody<span className="text-neon">Guard</span>
+      <span className="font-display text-sm font-semibold tracking-[0.16em] sm:tracking-[0.32em] text-muted uppercase">
+        Pody<span className="brand-accent text-neon">Guard</span>
       </span>
     </div>
   );

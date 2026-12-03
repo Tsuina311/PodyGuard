@@ -19,7 +19,7 @@ export function LimitedFormatTiles({
   name,
 }: {
   modes: readonly LimitedMode[];
-  selected: LimitedMode;
+  selected: LimitedMode | null;
   onSelect: (mode: LimitedMode) => void;
   name: string;
 }) {

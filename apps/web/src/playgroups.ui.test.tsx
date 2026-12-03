@@ -75,6 +75,10 @@ describe('returning guest join UI and playgroup overview UI', () => {
     globalThis.fetch = vi.fn(async () => Response.json({})) as typeof fetch;
     render(<MemoryRouter><FeedbackProvider><HomePage /></FeedbackProvider></MemoryRouter>);
     fireEvent.click(screen.getByRole('tab', { name: 'Host event' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Constructed' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Commander' }));
+    fireEvent.click(screen.getByRole('radio', { name: 'Multiplayer' }));
+    fireEvent.click(screen.getByRole('radio', { name: /Rolling play/ }));
     const name = screen.getByLabelText('Event name');
     expect(name).toHaveAttribute('placeholder', 'Friday Commander');
     fireEvent.change(name, { target: { value: 'Our night' } });

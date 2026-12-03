@@ -28,7 +28,6 @@ export function SavedPlayersPage() {
   return <>
     <ThemeToggleCorner />
     <header>
-      <Link to="/" className="mb-3 inline-flex min-h-11 items-center rounded-xl border border-muted/25 px-3 py-2 text-ink">{t('navigation.home')}</Link>
       <h1 className="font-display text-2xl font-bold text-ink">{t('devicePlayers.title')}</h1>
       <p className="mt-2 text-sm text-muted">{t('devicePlayers.recoveryHelp')}</p>
     </header>

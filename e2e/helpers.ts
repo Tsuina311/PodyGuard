@@ -58,6 +58,9 @@ export async function openQuickPlaySetup(
   await page.getByRole('tab', { name: 'Quick game' }).click();
   await page.getByRole('tab', { name: 'Constructed' }).click();
   await pickConstructedMode(page, options);
+  if (['Multiplayer', 'Assassin', 'Treachery', 'Two-Headed Giant'].includes(options.baseModeLabel)) {
+    await page.getByRole('button', { name: options.baseModeLabel === 'Assassin' ? '5' : '4', exact: true }).click();
+  }
   await page.getByRole('button', { name: 'Start a game' }).click();
   await page.waitForURL(/#\/match-config/);
   await expect(page.getByRole('heading', { name: 'Game setup' })).toBeVisible();
@@ -81,6 +84,7 @@ export async function createConstructedEvent(
   await page.getByRole('tab', { name: 'Host event' }).click();
   await page.getByRole('tab', { name: 'Constructed' }).click();
   await pickConstructedMode(page, options);
+  await page.locator('label').filter({ has: page.getByRole('radio', { name: /Rolling play/ }) }).click();
   if (options.playgroupName) await page.getByRole('button', { name: options.playgroupName, exact: true }).click();
   await page.getByLabel('Event name').fill(options.name);
   await page.getByLabel('Host PIN').fill(pin);
@@ -116,17 +120,17 @@ export async function createLimitedEvent(
   await openHome(page);
   await page.getByRole('tab', { name: 'Host event' }).click();
   await page.getByRole('tab', { name: 'Limited' }).click();
+  await page
+    .locator('label')
+    .filter({ has: page.locator('input[name="hostLimitedMode"]') })
+    .filter({ hasText: new RegExp(`^${options.formatLabel}$`) })
+    .click();
   if (options.playgroup !== undefined) {
     const picker = page.getByRole('group', { name: 'Playgroup', exact: true });
     const choice = picker.getByRole('button', { name: options.playgroup ?? 'No playgroup', exact: true });
     await choice.click();
     await expect(choice).toHaveAttribute('aria-pressed', 'true');
   }
-  await page
-    .locator('label')
-    .filter({ has: page.locator('input[name="hostLimitedMode"]') })
-    .filter({ hasText: new RegExp(`^${options.formatLabel}$`) })
-    .click();
   await page.getByLabel('Event name').fill(options.name);
   if (options.matchStructure) {
     await page.getByLabel('Match', { exact: true }).selectOption(options.matchStructure);

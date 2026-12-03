@@ -355,6 +355,40 @@ export function LimitedPlayerPanel({
         </div>
       ) : null}
 
+      {/* Keep the current phase action above the seat map on compact screens. */}
+      {cue.actionLabel &&
+      (cue.action === 'seated' ||
+        cue.action === 'ack-draft' ||
+        cue.action === 'ack-deck') &&
+      session ? (
+        <Button
+          variant="neon"
+          size="lg"
+          block
+          className="mb-4"
+          disabled={busy}
+          onClick={() =>
+            void act(async () => {
+              const result =
+                cue.action === 'seated'
+                  ? await confirmLimitedSeated(
+                      snapshot.event.joinCode,
+                      token,
+                      session.id,
+                    )
+                  : await acknowledgeLimitedPhase(
+                      snapshot.event.joinCode,
+                      token,
+                      session.id,
+                    );
+              remember(result.session);
+            })
+          }
+        >
+          {cue.actionLabel}
+        </Button>
+      ) : null}
+
       {seatingSession ? (
         <div className="mb-4">
           <LimitedSeatMap
@@ -400,38 +434,6 @@ export function LimitedPlayerPanel({
             }}
           />
         </div>
-      ) : null}
-
-      {cue.actionLabel &&
-      (cue.action === 'seated' ||
-        cue.action === 'ack-draft' ||
-        cue.action === 'ack-deck') &&
-      session ? (
-        <Button
-          variant="neon"
-          size="lg"
-          block
-          disabled={busy}
-          onClick={() =>
-            void act(async () => {
-              const result =
-                cue.action === 'seated'
-                  ? await confirmLimitedSeated(
-                      snapshot.event.joinCode,
-                      token,
-                      session.id,
-                    )
-                  : await acknowledgeLimitedPhase(
-                      snapshot.event.joinCode,
-                      token,
-                      session.id,
-                    );
-              remember(result.session);
-            })
-          }
-        >
-          {cue.actionLabel}
-        </Button>
       ) : null}
 
       {match && session ? (
