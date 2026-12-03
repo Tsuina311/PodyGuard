@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { BookOpen, Menu, MessageSquare, Monitor, Users } from 'lucide-react';
+import { BookOpen, Menu, MessageSquare, Monitor, Play, Users } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useDeveloperMode } from '../developer-mode';
 import { useFeedback } from '../feedback/FeedbackContext';
@@ -9,6 +9,7 @@ import { LanguageSwitcher } from './LanguageSwitcher';
 import { ReleaseTime } from './ReleaseTime';
 import { RecentEvents } from '../RecentEvents';
 import { OngoingGame } from '../OngoingGame';
+import { loadLocalLimitedSession, localLimitedSessionActive } from '../limited/local-limited';
 import { SendToScreenButton } from '../link-transfer/SendToScreen';
 import { currentScreenDestination } from '../link-transfer/links';
 
@@ -61,6 +62,11 @@ export function AppMenu({ feedbackContext, onActiveMatchChange }: {
       </div>
       {open && <>
         <OngoingGame onChange={onActiveMatchChange} />
+        {localLimitedSessionActive(loadLocalLimitedSession()) && (
+          <Link to="/limited" className={linkClass}>
+            <Play size={18} aria-hidden />{t('home.resumeLimited')}
+          </Link>
+        )}
         <RecentEvents />
       </>}
       <div className="mt-2 border-t border-muted/20 pt-2">
