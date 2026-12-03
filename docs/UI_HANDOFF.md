@@ -12,6 +12,7 @@ Continue this UI iteration after the owner merges the top-bar/menu PR. Read AGEN
 - Local builds show Local development. Deployed builds retain the release-tag version. Do not edit the baseline VERSION file.
 - A fresh home load starts with Quick game, Host event and Scan QR unselected. Choosing a path reveals format, then rules/mode or Limited format, then the remaining setup. Changing an earlier choice collapses later steps. Returning through a setup breadcrumb restores the intentional setup flow.
 - The accepted reveal is a fast 220ms fade with a subtle scale from 0.985 and a 12px downward slide. Keep full element height throughout; no height animation, unfolding or bounce. Respect reduced-motion preferences.
+- Limited phase confirmations stay above the seat map so the shared header and breadcrumbs do not push the primary action below the phone viewport.
 - The redundant helper paragraph beginning Open a battle screen on this device was removed.
 
 ## Implementation map
