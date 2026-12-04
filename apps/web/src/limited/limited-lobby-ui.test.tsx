@@ -350,11 +350,11 @@ it('selects match length with buttons and keeps rounds automatic', () => {
   };
   const onChange = vi.fn();
   const { rerender } = render(<LimitedTimingControls value={value} playerCount={4} onChange={onChange} />);
-  expect(screen.getByRole('button', { name: '1', exact: true })).toHaveAttribute('aria-pressed', 'true');
-  fireEvent.click(screen.getByRole('button', { name: '3', exact: true }));
+  expect(screen.getByRole('button', { name: '1' })).toHaveAttribute('aria-pressed', 'true');
+  fireEvent.click(screen.getByRole('button', { name: '3' }));
   expect(onChange).toHaveBeenCalledWith({ matchStructure: 'BO3', totalRounds: 'AUTO' });
   rerender(<LimitedTimingControls value={{ ...value, matchStructure: 'BO3' }} playerCount={4} onChange={onChange} />);
-  expect(screen.getByRole('button', { name: '3', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  expect(screen.getByRole('button', { name: '3' })).toHaveAttribute('aria-pressed', 'true');
   expect(screen.queryByRole('combobox')).toBeNull();
   expect(screen.getByRole('spinbutton', { name: 'Round minutes' })).toHaveValue(40);
 });
