@@ -7,6 +7,7 @@ type Props = {
   facing: PlayerFacing;
   className?: string;
   controlsVisible: boolean;
+  onControlsInteract?: () => void;
   artwork: ReactNode;
   life: ReactNode;
   badges: ReactNode;
@@ -23,6 +24,7 @@ export function PlayerCard({
   facing,
   className,
   controlsVisible,
+  onControlsInteract,
   artwork,
   life,
   badges,
@@ -56,7 +58,9 @@ export function PlayerCard({
             {badges}
           </div>
         </div>
-        <div className="player-card__controls">
+        <div className="player-card__controls"
+          onPointerDownCapture={() => { if (controlsVisible) onControlsInteract?.(); }}
+          onFocusCapture={() => { if (controlsVisible) onControlsInteract?.(); }}>
           {counters}
           {actions}
         </div>

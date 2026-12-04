@@ -2,6 +2,7 @@
 import '@testing-library/jest-dom/vitest';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { MemoryRouter } from 'react-router-dom';
 import i18n from '../i18n';
 import { ServerWakeScreen } from './ServerWakeScreen';
 import { ThemeToggle } from './ThemeToggle';
@@ -21,13 +22,13 @@ afterEach(async () => {
 it('applies and keeps the theme selected on the server wake screen', () => {
   localStorage.setItem('podyguard-theme', 'light');
   try {
-    const { rerender } = render(<ServerWakeScreen />);
+    const { rerender } = render(<MemoryRouter><ServerWakeScreen /></MemoryRouter>);
 
     fireEvent.click(screen.getByRole('button', { name: 'Switch to sunset mode' }));
 
     expect(document.documentElement).toHaveAttribute('data-theme', 'sunset');
     expect(localStorage.getItem('podyguard-theme')).toBe('sunset');
-    rerender(<ThemeToggle />);
+    rerender(<MemoryRouter><ThemeToggle /></MemoryRouter>);
     expect(screen.getByRole('button', { name: 'Switch to dark mode' })).toBeVisible();
     expect(document.documentElement).toHaveAttribute('data-theme', 'sunset');
   } finally {
@@ -69,7 +70,7 @@ describe('wake sentence letters', () => {
 
   it('drops the hovered letter off the screen', () => {
     vi.stubGlobal('matchMedia', () => ({ matches: true }));
-    render(<ServerWakeScreen switchable />);
+    render(<MemoryRouter><ServerWakeScreen switchable /></MemoryRouter>);
     fireEvent.click(screen.getByRole('button', { name: 'fall' }));
     expect(
       screen.getByRole('heading', { name: 'Waking the tables' }),
@@ -89,7 +90,7 @@ describe('wake sentence letters', () => {
 
   it('throws a hovered letter off on a random heading', () => {
     vi.stubGlobal('matchMedia', () => ({ matches: true }));
-    render(<ServerWakeScreen switchable />);
+    render(<MemoryRouter><ServerWakeScreen switchable /></MemoryRouter>);
     const [hovered, neighbor] = screen.getAllByRole('button', { name: 'o' });
     fireEvent.pointerEnter(hovered!);
     expect(hovered).toHaveClass('letter-fly');
@@ -105,7 +106,7 @@ describe('wake sentence letters', () => {
   });
 
   it('switches back to the burst motion', () => {
-    render(<ServerWakeScreen switchable />);
+    render(<MemoryRouter><ServerWakeScreen switchable /></MemoryRouter>);
     fireEvent.click(screen.getByRole('button', { name: 'burst' }));
     const titleLetter = screen.getByRole('button', { name: 'W' });
     fireEvent.click(titleLetter);
@@ -159,7 +160,7 @@ describe('wake sentence letters', () => {
 
   it('picks one motion for the waiting screen and hides the switch', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0);
-    render(<ServerWakeScreen />);
+    render(<MemoryRouter><ServerWakeScreen /></MemoryRouter>);
     expect(screen.queryByRole('button', { name: 'fall' })).toBeNull();
     const titleLetter = screen.getByRole('button', { name: 'W' });
     fireEvent.click(titleLetter);

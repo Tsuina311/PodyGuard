@@ -5,9 +5,10 @@ import { MemoryEventStore } from './memory-event-store.js';
 import { createIdentityBoundary } from '../identity/index.js';
 
 async function fixture(
-  mode: 'BOOSTER_DRAFT' | 'PICK_TWO_DRAFT' | 'SEALED' = 'BOOSTER_DRAFT',
+  mode: 'BOOSTER_DRAFT' | 'WINSTON_DRAFT' | 'PICK_TWO_DRAFT' | 'SEALED' = 'BOOSTER_DRAFT',
   options: {
     preferredCohortSize?: number;
+    podSize?: number;
     allowUndersizedLaunch?: boolean;
     totalRounds?: number;
     tableCount?: number;
@@ -20,7 +21,7 @@ async function fixture(
     now: () => new Date('2026-08-31T10:00:00.000Z'),
   });
   const app = await buildApp({ identity, events, logger: false });
-  const podSize = mode === 'BOOSTER_DRAFT' ? 8 : 4;
+  const podSize = options.podSize ?? (mode === 'BOOSTER_DRAFT' ? 8 : mode === 'WINSTON_DRAFT' ? 2 : 4);
   const created = await app.inject({
     method: 'POST',
     url: '/events',
@@ -110,6 +111,29 @@ async function claimAndSit(
 }
 
 describe('Limited server orchestration', () => {
+  it.each([['WINSTON_DRAFT', 2], ['PICK_TWO_DRAFT', 5], ['PICK_TWO_DRAFT', 6], ['PICK_TWO_DRAFT', 7], ['BOOSTER_DRAFT', 6], ['BOOSTER_DRAFT', 7]] as const)('creates and seats %s with %i players', async (mode, count) => {
+    const { app, joinCode, hostToken, players } = await fixture(mode, { podSize: count });
+    try {
+      for (const player of players) {
+        const queued = await app.inject({
+          method: 'PUT', url: '/events/' + joinCode + '/limited/queue',
+          headers: { authorization: 'Bearer ' + player.token }, payload: { mode },
+        });
+        expect(queued.statusCode).toBe(200);
+      }
+      await readyAll(app, joinCode, players);
+      const created = await app.inject({
+        method: 'POST', url: '/events/' + joinCode + '/limited/assign',
+        headers: { authorization: 'Bearer ' + hostToken },
+        payload: { mode },
+      });
+      expect(created.statusCode).toBe(200);
+      const session = created.json().session;
+      expect(session.participants).toHaveLength(count);
+      await claimAndSit(app, joinCode, session.id, players);
+    } finally { await app.close(); }
+  });
+
   it('forms deterministically, seats a draft, runs a round, and restricts corrections', async () => {
     const { app, joinCode, hostToken, players, modeConfigs } = await fixture();
     expect(modeConfigs).toMatchObject([

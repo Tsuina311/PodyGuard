@@ -1,0 +1,802 @@
+[
+  {
+    "id": "creature-type-01",
+    "category": "creature-type",
+    "affirmation": "Dragon",
+    "correct": "Shivan Dragon",
+    "incorrect": "Shivan Wurm",
+    "difficulty": 3
+  },
+  {
+    "id": "creature-type-02",
+    "category": "creature-type",
+    "affirmation": "Dragon",
+    "correct": "Dragonlord Atarka",
+    "incorrect": "Deathmist Raptor",
+    "difficulty": 3
+  },
+  {
+    "id": "creature-type-03",
+    "category": "creature-type",
+    "affirmation": "Demon",
+    "correct": "Archfiend of Ifnir",
+    "incorrect": "Phyrexian Obliterator",
+    "difficulty": 3
+  },
+  {
+    "id": "creature-type-04",
+    "category": "creature-type",
+    "affirmation": "Angel",
+    "correct": "Atraxa, Praetors' Voice",
+    "incorrect": "Archon of Sun's Grace",
+    "difficulty": 3
+  },
+  {
+    "id": "creature-type-05",
+    "category": "creature-type",
+    "affirmation": "Elf",
+    "correct": "Dwynen, Gilt-Leaf Daen",
+    "incorrect": "Eternal Witness",
+    "difficulty": 3
+  },
+  {
+    "id": "creature-type-06",
+    "category": "creature-type",
+    "affirmation": "Vampire",
+    "correct": "Kalitas, Traitor of Ghet",
+    "incorrect": "Mikaeus, the Unhallowed",
+    "difficulty": 3
+  },
+  {
+    "id": "creature-type-07",
+    "category": "creature-type",
+    "affirmation": "God",
+    "correct": "Xenagos, God of Revels",
+    "incorrect": "Xenagos, the Reveler",
+    "difficulty": 3
+  },
+  {
+    "id": "creature-type-08",
+    "category": "creature-type",
+    "affirmation": "Spirit",
+    "correct": "Kokusho, the Evening Star",
+    "incorrect": "Skithiryx, the Blight Dragon",
+    "difficulty": 3
+  },
+  {
+    "id": "creature-type-09",
+    "category": "creature-type",
+    "affirmation": "Human",
+    "correct": "Mother of Runes",
+    "incorrect": "Giver of Runes",
+    "difficulty": 3
+  },
+  {
+    "id": "creature-type-10",
+    "category": "creature-type",
+    "affirmation": "Zombie",
+    "correct": "God-Eternal Bontu",
+    "incorrect": "The Scarab God",
+    "difficulty": 3
+  },
+  {
+    "id": "creature-type-11",
+    "category": "creature-type",
+    "affirmation": "Eldrazi",
+    "correct": "It That Betrays",
+    "incorrect": "Phyrexian Obliterator",
+    "difficulty": 3
+  },
+  {
+    "id": "creature-type-12",
+    "category": "creature-type",
+    "affirmation": "Shapeshifter",
+    "correct": "Moritte of the Frost",
+    "incorrect": "Oko, Thief of Crowns",
+    "difficulty": 3
+  },
+  {
+    "id": "creature-type-13",
+    "category": "creature-type",
+    "affirmation": "Not human",
+    "correct": "Giver of Runes",
+    "incorrect": "Mother of Runes",
+    "difficulty": 3
+  },
+  {
+    "id": "creature-type-14",
+    "category": "creature-type",
+    "affirmation": "Not dragon",
+    "correct": "Shivan Wurm",
+    "incorrect": "Shivan Dragon",
+    "difficulty": 3
+  },
+  {
+    "id": "creature-type-15",
+    "category": "creature-type",
+    "affirmation": "Not god",
+    "correct": "Thassa's Oracle",
+    "incorrect": "Thassa, God of the Sea",
+    "difficulty": 3
+  },
+  {
+    "id": "plane-01",
+    "category": "plane",
+    "affirmation": "From Lorwyn",
+    "correct": "Boggart Harbinger",
+    "incorrect": "Goblin Guide",
+    "difficulty": 3
+  },
+  {
+    "id": "plane-02",
+    "category": "plane",
+    "affirmation": "From Mirrodin",
+    "correct": "Slobad, Goblin Tinkerer",
+    "incorrect": "Krenko, Mob Boss",
+    "difficulty": 3
+  },
+  {
+    "id": "plane-03",
+    "category": "plane",
+    "affirmation": "From Ravnica",
+    "correct": "Krenko, Mob Boss",
+    "incorrect": "Goblin Bushwhacker",
+    "difficulty": 3
+  },
+  {
+    "id": "plane-04",
+    "category": "plane",
+    "affirmation": "From Tarkir",
+    "correct": "Mardu Scout",
+    "incorrect": "Goblin Bushwhacker",
+    "difficulty": 3
+  },
+  {
+    "id": "plane-05",
+    "category": "plane",
+    "affirmation": "From Kamigawa",
+    "correct": "Kiki-Jiki, Mirror Breaker",
+    "incorrect": "Krenko, Mob Boss",
+    "difficulty": 3
+  },
+  {
+    "id": "plane-06",
+    "category": "plane",
+    "affirmation": "From Lorwyn",
+    "correct": "Imperious Perfect",
+    "incorrect": "Ezuri, Renegade Leader",
+    "difficulty": 3
+  },
+  {
+    "id": "plane-07",
+    "category": "plane",
+    "affirmation": "From Ravnica",
+    "correct": "Savra, Queen of the Golgari",
+    "incorrect": "Imperious Perfect",
+    "difficulty": 3
+  },
+  {
+    "id": "plane-08",
+    "category": "plane",
+    "affirmation": "From Kaldheim",
+    "correct": "Harald, King of Skemfar",
+    "incorrect": "Imperious Perfect",
+    "difficulty": 3
+  },
+  {
+    "id": "plane-09",
+    "category": "plane",
+    "affirmation": "From Innistrad",
+    "correct": "Olivia Voldaren",
+    "incorrect": "Drana, Kalastria Bloodchief",
+    "difficulty": 3
+  },
+  {
+    "id": "plane-10",
+    "category": "plane",
+    "affirmation": "From Ixalan",
+    "correct": "Vona, Butcher of Magan",
+    "incorrect": "Bloodline Keeper",
+    "difficulty": 3
+  },
+  {
+    "id": "plane-11",
+    "category": "plane",
+    "affirmation": "From Zendikar",
+    "correct": "Drana, Kalastria Bloodchief",
+    "incorrect": "Anje Falkenrath",
+    "difficulty": 3
+  },
+  {
+    "id": "plane-12",
+    "category": "plane",
+    "affirmation": "From Ixalan",
+    "correct": "Kumena, Tyrant of Orazca",
+    "incorrect": "Sygg, River Guide",
+    "difficulty": 3
+  },
+  {
+    "id": "plane-13",
+    "category": "plane",
+    "affirmation": "From Lorwyn",
+    "correct": "Sygg, River Guide",
+    "incorrect": "Kumena, Tyrant of Orazca",
+    "difficulty": 3
+  },
+  {
+    "id": "plane-14",
+    "category": "plane",
+    "affirmation": "From Innistrad",
+    "correct": "Sigarda, Host of Herons",
+    "incorrect": "Aurelia, the Warleader",
+    "difficulty": 3
+  },
+  {
+    "id": "plane-15",
+    "category": "plane",
+    "affirmation": "From Ravnica",
+    "correct": "Aurelia, the Warleader",
+    "incorrect": "Linvala, Keeper of Silence",
+    "difficulty": 3
+  },
+  {
+    "id": "plane-16",
+    "category": "plane",
+    "affirmation": "From Tarkir",
+    "correct": "Dragonlord Dromoka",
+    "incorrect": "Niv-Mizzet, the Firemind",
+    "difficulty": 3
+  },
+  {
+    "id": "plane-17",
+    "category": "plane",
+    "affirmation": "From Theros",
+    "correct": "Erebos, God of the Dead",
+    "incorrect": "Bontu the Glorified",
+    "difficulty": 3
+  },
+  {
+    "id": "plane-18",
+    "category": "plane",
+    "affirmation": "From Amonkhet",
+    "correct": "Hazoret the Fervent",
+    "incorrect": "Purphoros, God of the Forge",
+    "difficulty": 3
+  },
+  {
+    "id": "plane-19",
+    "category": "plane",
+    "affirmation": "From Kaldheim",
+    "correct": "Toralf, God of Fury",
+    "incorrect": "Ilharg, the Raze-Boar",
+    "difficulty": 3
+  },
+  {
+    "id": "plane-20",
+    "category": "plane",
+    "affirmation": "From Dominaria",
+    "correct": "Liliana Vess",
+    "incorrect": "Sorin Markov",
+    "difficulty": 3
+  },
+  {
+    "id": "plane-21",
+    "category": "plane",
+    "affirmation": "From Vryn",
+    "correct": "Jace Beleren",
+    "incorrect": "Ral Zarek",
+    "difficulty": 3
+  },
+  {
+    "id": "plane-22",
+    "category": "plane",
+    "affirmation": "From Theros",
+    "correct": "Gideon Jura",
+    "incorrect": "Elspeth Tirel",
+    "difficulty": 3
+  },
+  {
+    "id": "plane-23",
+    "category": "plane",
+    "affirmation": "From Zendikar",
+    "correct": "Nahiri, the Harbinger",
+    "incorrect": "Narset Transcendent",
+    "difficulty": 3
+  },
+  {
+    "id": "plane-24",
+    "category": "plane",
+    "affirmation": "From Tarkir",
+    "correct": "Sarkhan Vol",
+    "incorrect": "Koth of the Hammer",
+    "difficulty": 3
+  },
+  {
+    "id": "plane-25",
+    "category": "plane",
+    "affirmation": "From Kamigawa",
+    "correct": "Tamiyo, the Moon Sage",
+    "incorrect": "Narset, Parter of Veils",
+    "difficulty": 3
+  },
+  {
+    "id": "plane-26",
+    "category": "plane",
+    "affirmation": "From Ravnica",
+    "correct": "Vraska the Unseen",
+    "incorrect": "Kiora, the Crashing Wave",
+    "difficulty": 3
+  },
+  {
+    "id": "plane-27",
+    "category": "plane",
+    "affirmation": "From Alara",
+    "correct": "Ajani Goldmane",
+    "incorrect": "Nahiri, the Lithomancer",
+    "difficulty": 3
+  },
+  {
+    "id": "plane-28",
+    "category": "plane",
+    "affirmation": "From Innistrad",
+    "correct": "Arlinn Kord",
+    "incorrect": "Vivien Reid",
+    "difficulty": 3
+  },
+  {
+    "id": "plane-29",
+    "category": "plane",
+    "affirmation": "From Mirrodin",
+    "correct": "Koth of the Hammer",
+    "incorrect": "Daretti, Scrap Savant",
+    "difficulty": 3
+  },
+  {
+    "id": "plane-30",
+    "category": "plane",
+    "affirmation": "From Avishkar",
+    "correct": "Chandra Nalaar",
+    "incorrect": "Jaya Ballard",
+    "difficulty": 3
+  },
+  {
+    "id": "plane-31",
+    "category": "plane",
+    "affirmation": "From Amonkhet",
+    "correct": "Samut, the Tested",
+    "incorrect": "Huatli, Warrior Poet",
+    "difficulty": 3
+  },
+  {
+    "id": "plane-32",
+    "category": "plane",
+    "affirmation": "From Ixalan",
+    "correct": "Huatli, Radiant Champion",
+    "incorrect": "Saheeli Rai",
+    "difficulty": 3
+  },
+  {
+    "id": "plane-33",
+    "category": "plane",
+    "affirmation": "From Eldraine",
+    "correct": "Rowan Kenrith",
+    "incorrect": "Chandra, Torch of Defiance",
+    "difficulty": 3
+  },
+  {
+    "id": "plane-34",
+    "category": "plane",
+    "affirmation": "From Kaldheim",
+    "correct": "Tyvar Kell",
+    "incorrect": "Nissa Revane",
+    "difficulty": 3
+  },
+  {
+    "id": "lore-01",
+    "category": "lore",
+    "affirmation": "Imprisoned the Eldrazi",
+    "correct": "Ugin, the Spirit Dragon",
+    "incorrect": "Nicol Bolas, Planeswalker",
+    "difficulty": 4
+  },
+  {
+    "id": "lore-02",
+    "category": "lore",
+    "affirmation": "Created Avacyn",
+    "correct": "Sorin Markov",
+    "incorrect": "Edgar Markov",
+    "difficulty": 4
+  },
+  {
+    "id": "lore-03",
+    "category": "lore",
+    "affirmation": "Summoned Emrakul",
+    "correct": "Nahiri, the Harbinger",
+    "incorrect": "Liliana, the Last Hope",
+    "difficulty": 4
+  },
+  {
+    "id": "lore-04",
+    "category": "lore",
+    "affirmation": "Imprisoned in moon",
+    "correct": "Emrakul, the Promised End",
+    "incorrect": "Kozilek, the Great Distortion",
+    "difficulty": 4
+  },
+  {
+    "id": "lore-05",
+    "category": "lore",
+    "affirmation": "Created Karn",
+    "correct": "Urza, Lord High Artificer",
+    "incorrect": "Mishra, Artificer Prodigy",
+    "difficulty": 4
+  },
+  {
+    "id": "lore-06",
+    "category": "lore",
+    "affirmation": "Father of Machines",
+    "correct": "Yawgmoth, Thran Physician",
+    "incorrect": "Gix, Yawgmoth Praetor",
+    "difficulty": 4
+  },
+  {
+    "id": "lore-07",
+    "category": "lore",
+    "affirmation": "Was compleated",
+    "correct": "Ajani Steadfast",
+    "incorrect": "Teferi, Hero of Dominaria",
+    "difficulty": 4
+  },
+  {
+    "id": "lore-08",
+    "category": "lore",
+    "affirmation": "Compleated first",
+    "correct": "Tamiyo, Field Researcher",
+    "incorrect": "Nissa, Who Shakes the World",
+    "difficulty": 4
+  },
+  {
+    "id": "lore-09",
+    "category": "lore",
+    "affirmation": "Liliana's creditor",
+    "correct": "Griselbrand",
+    "incorrect": "Rakdos, Lord of Riots",
+    "difficulty": 4
+  },
+  {
+    "id": "lore-10",
+    "category": "lore",
+    "affirmation": "Died saving Liliana",
+    "correct": "Gideon Blackblade",
+    "incorrect": "Jace, the Mind Sculptor",
+    "difficulty": 4
+  },
+  {
+    "id": "lore-11",
+    "category": "lore",
+    "affirmation": "Founded Izzet",
+    "correct": "Niv-Mizzet, the Firemind",
+    "incorrect": "Ral Zarek",
+    "difficulty": 4
+  },
+  {
+    "id": "lore-12",
+    "category": "lore",
+    "affirmation": "Founded Dimir",
+    "correct": "Szadek, Lord of Secrets",
+    "incorrect": "Lazav, Dimir Mastermind",
+    "difficulty": 4
+  },
+  {
+    "id": "lore-13",
+    "category": "lore",
+    "affirmation": "Founded Boros",
+    "correct": "Razia, Boros Archangel",
+    "incorrect": "Aurelia, the Warleader",
+    "difficulty": 4
+  },
+  {
+    "id": "lore-14",
+    "category": "lore",
+    "affirmation": "Was Living Guildpact",
+    "correct": "Jace, Architect of Thought",
+    "incorrect": "Ral Zarek",
+    "difficulty": 4
+  },
+  {
+    "id": "lore-15",
+    "category": "lore",
+    "affirmation": "Created the Guildpact",
+    "correct": "Azor, the Lawbringer",
+    "incorrect": "Isperia, Supreme Judge",
+    "difficulty": 4
+  },
+  {
+    "id": "lore-16",
+    "category": "lore",
+    "affirmation": "Served Bolas",
+    "correct": "Sarkhan the Mad",
+    "incorrect": "Ugin, the Spirit Dragon",
+    "difficulty": 4
+  },
+  {
+    "id": "lore-17",
+    "category": "lore",
+    "affirmation": "Ugin's twin",
+    "correct": "Nicol Bolas, the Ravager",
+    "incorrect": "Chromium, the Mutable",
+    "difficulty": 4
+  },
+  {
+    "id": "lore-18",
+    "category": "lore",
+    "affirmation": "Huatli's partner",
+    "correct": "Saheeli, Sublime Artificer",
+    "incorrect": "Narset Transcendent",
+    "difficulty": 4
+  },
+  {
+    "id": "lore-19",
+    "category": "lore",
+    "affirmation": "Urza's brother",
+    "correct": "Mishra, Claimed by Gix",
+    "incorrect": "Tawnos, Urza's Apprentice",
+    "difficulty": 4
+  },
+  {
+    "id": "lore-20",
+    "category": "lore",
+    "affirmation": "Vampire progenitor",
+    "correct": "Edgar Markov",
+    "incorrect": "Sorin Markov",
+    "difficulty": 4
+  },
+  {
+    "id": "mechanics-01",
+    "category": "mechanics",
+    "affirmation": "Cannot block",
+    "correct": "Bloodghast",
+    "incorrect": "Vampire Nighthawk",
+    "difficulty": 3
+  },
+  {
+    "id": "mechanics-02",
+    "category": "mechanics",
+    "affirmation": "Has reach",
+    "correct": "Cloudthresher",
+    "incorrect": "Force of Nature",
+    "difficulty": 3
+  },
+  {
+    "id": "mechanics-03",
+    "category": "mechanics",
+    "affirmation": "Not flying",
+    "correct": "Deathmist Raptor",
+    "incorrect": "Thunderbreak Regent",
+    "difficulty": 3
+  },
+  {
+    "id": "mechanics-04",
+    "category": "mechanics",
+    "affirmation": "Protection from Dragons",
+    "correct": "Baneslayer Angel",
+    "incorrect": "Akroma, Angel of Wrath",
+    "difficulty": 3
+  },
+  {
+    "id": "mechanics-05",
+    "category": "mechanics",
+    "affirmation": "Protection from everything",
+    "correct": "Progenitus",
+    "incorrect": "Emrakul, the Aeons Torn",
+    "difficulty": 3
+  },
+  {
+    "id": "mechanics-06",
+    "category": "mechanics",
+    "affirmation": "Lose the game",
+    "correct": "Phage the Untouchable",
+    "incorrect": "Platinum Angel",
+    "difficulty": 3
+  },
+  {
+    "id": "mechanics-07",
+    "category": "mechanics",
+    "affirmation": "Cannot attack alone",
+    "correct": "Mogg Flunkies",
+    "incorrect": "Mogg Fanatic",
+    "difficulty": 3
+  },
+  {
+    "id": "mechanics-08",
+    "category": "mechanics",
+    "affirmation": "Cast from exile",
+    "correct": "Squee, the Immortal",
+    "incorrect": "Squee, Goblin Nabob",
+    "difficulty": 3
+  },
+  {
+    "id": "mechanics-09",
+    "category": "mechanics",
+    "affirmation": "No mana cost",
+    "correct": "Ancestral Vision",
+    "incorrect": "Ancestral Recall",
+    "difficulty": 3
+  },
+  {
+    "id": "mechanics-10",
+    "category": "mechanics",
+    "affirmation": "Artifact creature",
+    "correct": "Wurmcoil Engine",
+    "incorrect": "Worldspine Wurm",
+    "difficulty": 3
+  },
+  {
+    "id": "mechanics-11",
+    "category": "mechanics",
+    "affirmation": "Bypasses indestructible",
+    "correct": "Toxic Deluge",
+    "incorrect": "Damnation",
+    "difficulty": 3
+  },
+  {
+    "id": "mechanics-12",
+    "category": "mechanics",
+    "affirmation": "Eligible commander",
+    "correct": "Teferi, Temporal Archmage",
+    "incorrect": "Teferi, Hero of Dominaria",
+    "difficulty": 3
+  },
+  {
+    "id": "mechanics-13",
+    "category": "mechanics",
+    "affirmation": "Changeling",
+    "correct": "Mirror Entity",
+    "incorrect": "Clone",
+    "difficulty": 3
+  },
+  {
+    "id": "mechanics-14",
+    "category": "mechanics",
+    "affirmation": "Five-colour mana",
+    "correct": "Birds of Paradise",
+    "incorrect": "Noble Hierarch",
+    "difficulty": 3
+  },
+  {
+    "id": "mechanics-15",
+    "category": "mechanics",
+    "affirmation": "Actually a creature",
+    "correct": "The Reality Chip",
+    "incorrect": "Shadowspear",
+    "difficulty": 3
+  },
+  {
+    "id": "mechanics-16",
+    "category": "mechanics",
+    "affirmation": "Higher power",
+    "correct": "Blightsteel Colossus",
+    "incorrect": "Platinum Emperion",
+    "difficulty": 3
+  },
+  {
+    "id": "mechanics-17",
+    "category": "mechanics",
+    "affirmation": "Higher mana value",
+    "correct": "Ulamog, the Infinite Gyre",
+    "incorrect": "Ulamog, the Ceaseless Hunger",
+    "difficulty": 3
+  },
+  {
+    "id": "mechanics-18",
+    "category": "mechanics",
+    "affirmation": "Has annihilator",
+    "correct": "Emrakul, the Aeons Torn",
+    "incorrect": "Emrakul, the Promised End",
+    "difficulty": 3
+  },
+  {
+    "id": "mechanics-19",
+    "category": "mechanics",
+    "affirmation": "Has infect",
+    "correct": "Blightsteel Colossus",
+    "incorrect": "Darksteel Colossus",
+    "difficulty": 3
+  },
+  {
+    "id": "mechanics-20",
+    "category": "mechanics",
+    "affirmation": "Not legendary",
+    "correct": "Platinum Angel",
+    "incorrect": "Memnarch",
+    "difficulty": 3
+  },
+  {
+    "id": "history-01",
+    "category": "history",
+    "affirmation": "Printed earlier",
+    "correct": "Morphling",
+    "incorrect": "Aetherling",
+    "difficulty": 3
+  },
+  {
+    "id": "history-02",
+    "category": "history",
+    "affirmation": "Printed earlier",
+    "correct": "Akroma, Angel of Wrath",
+    "incorrect": "Akroma, Angel of Fury",
+    "difficulty": 3
+  },
+  {
+    "id": "history-03",
+    "category": "history",
+    "affirmation": "Printed earlier",
+    "correct": "Mox Diamond",
+    "incorrect": "Chrome Mox",
+    "difficulty": 3
+  },
+  {
+    "id": "history-04",
+    "category": "history",
+    "affirmation": "Printed earlier",
+    "correct": "Force of Will",
+    "incorrect": "Force of Negation",
+    "difficulty": 3
+  },
+  {
+    "id": "history-05",
+    "category": "history",
+    "affirmation": "Printed earlier",
+    "correct": "Wrath of God",
+    "incorrect": "Damnation",
+    "difficulty": 3
+  },
+  {
+    "id": "history-06",
+    "category": "history",
+    "affirmation": "Original planeswalker",
+    "correct": "Garruk Wildspeaker",
+    "incorrect": "Elspeth, Knight-Errant",
+    "difficulty": 3
+  },
+  {
+    "id": "history-07",
+    "category": "history",
+    "affirmation": "From Alpha",
+    "correct": "Royal Assassin",
+    "incorrect": "Visara the Dreadful",
+    "difficulty": 3
+  },
+  {
+    "id": "history-08",
+    "category": "history",
+    "affirmation": "Original Elder Dragon",
+    "correct": "Chromium",
+    "incorrect": "Ugin, the Spirit Dragon",
+    "difficulty": 3
+  },
+  {
+    "id": "history-09",
+    "category": "history",
+    "affirmation": "Reserved List",
+    "correct": "Mox Diamond",
+    "incorrect": "Chrome Mox",
+    "difficulty": 3
+  },
+  {
+    "id": "history-10",
+    "category": "history",
+    "affirmation": "Reserved List",
+    "correct": "Gaea's Cradle",
+    "incorrect": "Nykthos, Shrine to Nyx",
+    "difficulty": 3
+  },
+  {
+    "id": "history-11",
+    "category": "history",
+    "affirmation": "Power Nine",
+    "correct": "Time Walk",
+    "incorrect": "Time Warp",
+    "difficulty": 3
+  }
+]

@@ -10,11 +10,10 @@ test.describe('touch form controls', () => {
     await page.goto('/');
     await page.getByRole('tab', { name: 'Host event' }).click();
     await page.getByRole('tab', { name: 'Limited' }).click();
-    await page.locator('label').filter({ hasText: /^Booster Draft$/ }).click();
+    await page.getByRole('radio', { name: 'Traditional Draft', exact: true }).locator('..').click();
 
-    const match = page.getByRole('combobox', { name: 'Match', exact: true });
     const minutes = page.getByRole('spinbutton', { name: 'Round minutes', exact: true });
-    for (const field of [match, minutes]) {
+    for (const field of [minutes, page.getByRole('spinbutton', { name: 'Deckbuilding minutes', exact: true }), page.getByRole('spinbutton', { name: 'Draft minutes', exact: true })]) {
       await expect(field).toHaveCSS('font-size', '16px');
     }
     const initialScale = await page.evaluate(() => window.visualViewport?.scale);

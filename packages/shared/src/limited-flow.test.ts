@@ -25,6 +25,13 @@ const chairs = (ids: string[]): LimitedSeatState[] =>
   }));
 
 describe('Limited flow copy', () => {
+  it('explains Winston piles without instructing players to pass booster packs', () => {
+    const instructions = limitedDraftInstructions('WINSTON_DRAFT');
+    expect(instructions).toContain('six boosters');
+    expect(instructions).toContain('three face-down piles');
+    expect(instructions).not.toContain('pack goes to the left');
+  });
+
   it('tells a lobby player to ready, and the host how many are ready', () => {
     expect(
       limitedPlayerCue({
@@ -241,7 +248,7 @@ describe('Limited flow copy', () => {
     ).toContain('pause that clock for this table');
   });
 
-  it('uses one-card packs for Booster Draft and skips the draft for Sealed', () => {
+  it('uses one-card packs for Traditional Draft and skips the draft for Sealed', () => {
     expect(limitedDraftInstructions('BOOSTER_DRAFT')).toContain('Take one card');
     expect(limitedDraftInstructions('BOOSTER_DRAFT')).toContain(
       'left, then right, then left',
@@ -386,7 +393,10 @@ describe('Limited pairings by format', () => {
     expect(seen.size).toBe(6);
   });
 
-  it('pairs opposite Booster Draft seats in round one and plans three Limited rounds', () => {
+  it('pairs opposite Traditional Draft seats in round one and plans three Limited rounds', () => {
+    expect(plannedLimitedRounds('WINSTON_DRAFT', 2)).toBe(1);
+    expect(plannedLimitedRounds('PICK_TWO_DRAFT', 5)).toBe(3);
+    expect(plannedLimitedRounds('BOOSTER_DRAFT', 6)).toBe(3);
     expect(plannedLimitedRounds('BOOSTER_DRAFT', 8)).toBe(3);
     expect(plannedLimitedRounds('SEALED', 4)).toBe(3);
     const booster = pairLimitedRound({

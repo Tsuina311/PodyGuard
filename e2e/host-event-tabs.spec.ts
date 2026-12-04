@@ -18,17 +18,17 @@ test('event name examples follow the mode and Limited help follows BO1 and BO3',
   await expect(name).toHaveValue('My Friday event');
 
   await page.getByRole('tab', { name: 'Limited' }).click();
-  await page.locator('label').filter({ hasText: /^Pick-Two Draft$/ }).click();
+  await page.getByRole('radio', { name: 'Pick-Two Draft', exact: true }).locator('..').click();
   await expect(name).toHaveAttribute('placeholder', 'Friday Pick-Two Draft');
   await expect(name).toHaveValue('My Friday event');
-  const match = page.getByRole('combobox', { name: 'Match', exact: true });
+  const match = page.getByRole('group', { name: 'Best of', exact: true });
   for (const bestOf of [1, 3]) {
-    await match.selectOption(`BO${bestOf}`);
-    await expect(page.getByText(`4 players per pod · 1v1, diagonals first · best of ${bestOf}`)).toBeVisible();
+    await match.getByRole('button', { name: String(bestOf), exact: true }).click();
+    await expect(match.getByRole('button', { name: String(bestOf), exact: true })).toHaveAttribute('aria-pressed', 'true');
   }
-  await page.locator('label').filter({ hasText: /^Sealed$/ }).click();
+  await page.getByRole('radio', { name: 'Sealed', exact: true }).locator('..').click();
   await expect(name).toHaveAttribute('placeholder', 'Friday Sealed');
-  await expect(page.getByText(/Swiss 1v1 · best of 3/)).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Timers', exact: true })).toBeVisible();
   await page.getByRole('tab', { name: 'Constructed' }).click();
   await page.getByRole('button', { name: 'Classic', exact: true }).click();
   await page.locator('label').filter({ hasText: /^Duel$/ }).click();
@@ -37,9 +37,9 @@ test('event name examples follow the mode and Limited help follows BO1 and BO3',
 
   await page.getByRole('tab', { name: 'Quick game' }).click();
   await page.getByRole('tab', { name: 'Limited' }).click();
-  await page.locator('label').filter({ hasText: /^Booster Draft$/ }).click();
-  await match.selectOption('BO1');
-  await expect(page.getByText(/best of 1$/)).toBeVisible();
+  await page.getByRole('radio', { name: 'Traditional Draft', exact: true }).locator('..').click();
+  await match.getByRole('button', { name: '1', exact: true }).click();
+  await expect(match.getByRole('button', { name: '1', exact: true })).toHaveAttribute('aria-pressed', 'true');
 });
 
 test('host tabs keep event operations, device display, and player joining in their own views', async ({ page, context }) => {

@@ -36,6 +36,7 @@ export type LimitedCue = {
 };
 
 export function limitedDraftInstructions(mode: LimitedMode): string {
+  if (mode === 'WINSTON_DRAFT') return 'Shuffle six boosters into one face-down stack. Take turns choosing from three face-down piles; take a pile or add a card and move on. If you skip all three, draw from the stack. Continue until all cards are drafted.';
   const config = limitedModeConfig(mode);
   const cards = config.cardsPerPick ?? 1;
   const take =
@@ -133,6 +134,7 @@ export function limitedPlayerCue(input: {
   session: {
     status: LimitedSessionStatus;
     mode: LimitedMode;
+    podSize?: number;
     tableLabel: string | null;
     seat: number | null;
     seated: boolean;
@@ -421,9 +423,9 @@ export function limitedHostCue(input: {
     return {
       title: `Round ${session.roundNumber ?? 1} of ${session.totalRounds}`,
       detail:
-        input.mode === 'PICK_TWO_DRAFT'
+        input.mode === 'PICK_TWO_DRAFT' && input.podSize === 4
           ? 'Pick-Two plays the diagonals first, then each remaining opponent at the table. The best-of clock keeps running until you pause this table.'
-          : input.mode === 'BOOSTER_DRAFT' && session.roundNumber === 1
+          : input.mode === 'BOOSTER_DRAFT' && session.roundNumber === 1 && input.podSize % 2 === 0
             ? 'The first round pairs opposite draft seats. Later Swiss rounds pair similar records and avoid rematches.'
             : 'Pairings are Swiss: similar records play, and the same two players are not rematched while another pairing exists. The best-of clock keeps running until you pause this table.',
       action: 'none',

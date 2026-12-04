@@ -1,8 +1,9 @@
 import type { SeriesLength } from './tournament';
 
 export const LIMITED_MODES = [
-  'BOOSTER_DRAFT',
+  'WINSTON_DRAFT',
   'PICK_TWO_DRAFT',
+  'BOOSTER_DRAFT',
   'SEALED',
 ] as const;
 
@@ -77,7 +78,7 @@ export const LIMITED_MODE_CONFIGS: Readonly<
     cardsPerPick: 1,
     boosterPacksPerPlayer: 3,
     preferredCohortSize: 8,
-    minCohortSize: 8,
+    minCohortSize: 6,
     maxCohortSize: 8,
     defaultRounds: 'AUTO',
     draftMinutes: 50,
@@ -94,7 +95,7 @@ export const LIMITED_MODE_CONFIGS: Readonly<
     boosterPacksPerPlayer: 3,
     preferredCohortSize: 4,
     minCohortSize: 4,
-    maxCohortSize: 4,
+    maxCohortSize: 7,
     defaultRounds: 'AUTO',
     draftMinutes: 50,
     deckbuildingMinutes: 30,
@@ -102,6 +103,21 @@ export const LIMITED_MODE_CONFIGS: Readonly<
     supportedMatchStructures: ['BO1', 'BO3'],
     minimumDeckCards: 40,
     pairingPolicy: 'PICK_TWO_FOUR_PLAYER',
+  },
+  WINSTON_DRAFT: {
+    mode: 'WINSTON_DRAFT',
+    hasDraftPhase: true,
+    boosterPacksPerPlayer: 3,
+    preferredCohortSize: 2,
+    minCohortSize: 2,
+    maxCohortSize: 2,
+    defaultRounds: 1,
+    draftMinutes: 50,
+    deckbuildingMinutes: 30,
+    roundMinutes: 50,
+    supportedMatchStructures: ['BO1', 'BO3'],
+    minimumDeckCards: 40,
+    pairingPolicy: 'SWISS',
   },
   SEALED: {
     mode: 'SEALED',
@@ -280,15 +296,16 @@ export function defaultLimitedEventModeConfig(
 
 /**
  * Rounds a pod plays when the host leaves the count on Auto.
- * Pick-Two is a fixed three-round seat rotation. Booster Draft and Sealed
- * use Swiss and at least three rounds, which is the usual store length for
- * a full pod.
+ * Pick-Two keeps its fixed three-round rotation. Booster Draft scales Swiss
+ * rounds to the pod size; Sealed retains its usual three-round minimum.
  */
 export function plannedLimitedRounds(
   mode: LimitedMode,
   participantCount: number,
 ): number {
-  if (mode === 'PICK_TWO_DRAFT') return 3;
+  if (mode === 'WINSTON_DRAFT') return 1;
+  if (mode === 'PICK_TWO_DRAFT') return participantCount === 4 ? 3 : defaultLimitedRounds(participantCount);
+  if (mode === 'BOOSTER_DRAFT') return defaultLimitedRounds(participantCount);
   return Math.max(3, defaultLimitedRounds(participantCount));
 }
 
@@ -406,7 +423,7 @@ export function pairLimitedRound(input: LimitedPairingInput): LimitedRound {
   if (activeIds.length < 2) {
     throw new Error('A Limited round needs at least two active participants.');
   }
-  if (input.mode === 'PICK_TWO_DRAFT' && activeIds.length === 4) {
+  if (input.mode === 'PICK_TWO_DRAFT' && activeIds.length === 4 && input.participants.length === 4) {
     const seated = input.participants.filter(
       (participant) =>
         !participant.dropped && participant.draftSeat !== undefined,
@@ -433,11 +450,12 @@ export function pairLimitedRound(input: LimitedPairingInput): LimitedRound {
   }
 
   const facingPairs: string[][] = [];
-  if (input.mode === 'BOOSTER_DRAFT' && input.roundNumber === 1) {
+  const draftSeatCount = Math.max(0, ...input.participants.map(person => person.draftSeat ?? 0));
+  if (input.mode === 'BOOSTER_DRAFT' && input.roundNumber === 1 && draftSeatCount % 2 === 0) {
     const bySeat = new Map(input.participants
       .filter((participant) => !participant.dropped && participant.draftSeat !== undefined)
       .map((participant) => [participant.draftSeat, participant.participantId]));
-    const halfTable = limitedModeConfig(input.mode).minCohortSize / 2;
+    const halfTable = draftSeatCount / 2;
     for (let seat = 1; seat <= halfTable; seat += 1) {
       const left = bySeat.get(seat);
       const right = bySeat.get(seat + halfTable);

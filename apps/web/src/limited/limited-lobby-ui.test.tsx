@@ -343,19 +343,20 @@ it('preserves a tied best-of game score when reporting a match draw', async () =
   }));
 });
 
-it('describes the selected Limited match length', () => {
+it('selects match length with buttons and keeps rounds automatic', () => {
   const value = {
     mode: 'SEALED' as const, matchStructure: 'BO1' as const,
     roundMinutes: 40, deckbuildingMinutes: 25, totalRounds: 3,
   };
   const onChange = vi.fn();
   const { rerender } = render(<LimitedTimingControls value={value} playerCount={4} onChange={onChange} />);
-  const select = screen.getByRole('combobox');
-  expect(select).toHaveAccessibleDescription('One game decides the match.');
-  fireEvent.change(select, { target: { value: 'BO3' } });
-  expect(onChange).toHaveBeenCalledWith({ matchStructure: 'BO3' });
+  expect(screen.getByRole('button', { name: '1' })).toHaveAttribute('aria-pressed', 'true');
+  fireEvent.click(screen.getByRole('button', { name: '3' }));
+  expect(onChange).toHaveBeenCalledWith({ matchStructure: 'BO3', totalRounds: 'AUTO' });
   rerender(<LimitedTimingControls value={{ ...value, matchStructure: 'BO3' }} playerCount={4} onChange={onChange} />);
-  expect(select).toHaveAccessibleDescription('The first player to win two games wins the match.');
+  expect(screen.getByRole('button', { name: '3' })).toHaveAttribute('aria-pressed', 'true');
+  expect(screen.queryByRole('combobox')).toBeNull();
+  expect(screen.getByRole('spinbutton', { name: 'Round minutes' })).toHaveValue(40);
 });
 
 describe('Limited lobby screens', () => {

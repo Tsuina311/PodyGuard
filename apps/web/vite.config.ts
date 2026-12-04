@@ -6,6 +6,7 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { findFreeDevPort } from '../../scripts/free-dev-port.mjs';
+import { devScryfall } from './dev/scryfall';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 
@@ -103,7 +104,7 @@ export default defineConfig(async () => {
 
   return {
     base: publicBase(),
-    plugins: [react(), tailwindcss()],
+    plugins: [react(), tailwindcss(), devScryfall()],
     define: {
       __LAN_HOST__: JSON.stringify(lan),
       __APP_VERSION__: JSON.stringify(releaseVersion()),

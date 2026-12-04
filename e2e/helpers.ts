@@ -110,7 +110,7 @@ export async function createLimitedEvent(
   page: Page,
   options: {
     name: string;
-    formatLabel: 'Booster Draft' | 'Pick-Two Draft' | 'Sealed';
+    formatLabel: 'Traditional Draft' | 'Winston Draft' | 'Pick-Two Draft' | 'Sealed';
     matchStructure?: 'BO1' | 'BO3';
     playgroup?: string | null;
     pin?: string;
@@ -123,7 +123,7 @@ export async function createLimitedEvent(
   await page
     .locator('label')
     .filter({ has: page.locator('input[name="hostLimitedMode"]') })
-    .filter({ hasText: new RegExp(`^${options.formatLabel}$`) })
+    .filter({ has: page.getByRole('radio', { name: options.formatLabel, exact: true }) })
     .click();
   if (options.playgroup !== undefined) {
     const picker = page.getByRole('group', { name: 'Playgroup', exact: true });
@@ -133,7 +133,7 @@ export async function createLimitedEvent(
   }
   await page.getByLabel('Event name').fill(options.name);
   if (options.matchStructure) {
-    await page.getByLabel('Match', { exact: true }).selectOption(options.matchStructure);
+    await page.getByRole('group', { name: 'Best of', exact: true }).getByRole('button', { name: options.matchStructure.slice(2), exact: true }).click();
   }
   await page.getByLabel('Host PIN').fill(pin);
 

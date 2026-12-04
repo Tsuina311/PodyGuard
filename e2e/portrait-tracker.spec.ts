@@ -128,7 +128,7 @@ test('counter artwork loads before the counter menu opens', async ({ page }) => 
   )).toBe(true);
 });
 
-for (const playerCount of [2, 3, 4, 5]) {
+for (const playerCount of [2, 3, 4, 5, 6]) {
   test(`${playerCount}-player cards reveal larger controls in a centered grid`, async ({ page }) => {
     if (playerCount === 2) {
       await startPortraitDuel(page);
@@ -193,5 +193,15 @@ for (const playerCount of [2, 3, 4, 5]) {
     await expect.poll(() => monarch.evaluate(button => button.getBoundingClientRect().width)).toBeGreaterThanOrEqual(44);
     await unusedCounter.click();
     await expect(page.getByRole('dialog', { name: /^Counters for/ })).toBeVisible();
+    await page.getByRole('button', { name: 'Close counters', exact: true }).click();
+
+    // Every seat must receive real pointer clicks, including both rows of a
+    // six-player board with the same rotated geometry used by Emperor.
+    for (let index = 1; index < playerCount; index++) {
+      if (await show.isVisible()) await show.click();
+      await seats.nth(index).getByRole('button', { name: /^Open counters for/ }).click();
+      await expect(page.getByRole('dialog', { name: /^Counters for/ })).toBeVisible();
+      await page.getByRole('button', { name: 'Close counters', exact: true }).click();
+    }
   });
 }

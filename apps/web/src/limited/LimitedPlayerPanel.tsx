@@ -126,6 +126,7 @@ export function LimitedPlayerPanel({
       ? {
           status: session.status,
           mode: session.mode,
+          podSize: session.preferredCohortSize ?? session.minCohortSize,
           tableLabel,
           seat: self?.draftSeat ?? null,
           seated: Boolean(self?.seated),
@@ -397,7 +398,7 @@ export function LimitedPlayerPanel({
             selfId={participant.id}
             disabled={busy}
             seated={self?.seated}
-            passLabel={isDraft ? 'Pack 1 passes left' : undefined}
+            passLabel={session?.mode === 'WINSTON_DRAFT' ? 'Three face-down piles' : isDraft ? 'Pack 1 passes left' : undefined}
             layout={seatingSession.seatLayout === 'long' ? 'long' : 'square'}
             onLayout={
               seatCount === 4

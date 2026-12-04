@@ -171,6 +171,7 @@
     "continue": "Continue as {{name}}"
   },
   "common": {
+    "moreInformation": "More information about {{topic}}",
     "home": "Home",
     "cancel": "Cancel",
     "close": "Close",
@@ -878,6 +879,22 @@
     }
   },
   "home": {
+    "limitedBestOf": "Best of",
+    "limitedTimers": "Timers",
+    "limitedTimerRound": "Round",
+    "limitedTimerDeckbuilding": "Deckbuilding",
+    "limitedTimerDraft": "Draft",
+    "limitedMinuteUnit": "min",
+    "limitedDecreaseTimer": "Decrease {{timer}} by 5 minutes",
+    "limitedIncreaseTimer": "Increase {{timer}} by 5 minutes",
+    "limitedHoursShort": "{{count}}h",
+    "limitedMinutesShort": "{{count}} min",
+    "limitedEstimatedTotal": "Estimated total",
+    "limitedPlannedRounds_one": "{{count}} round",
+    "limitedPlannedRounds_other": "{{count}} rounds",
+    "limitedEstimateHelp": "Time budget: draft + deckbuilding + rounds × round timer. The round timer covers the full match, including best-of-three games. Games can finish early; breaks and pauses are not included.",
+    "limitedPlayerGuidance": "{{min}}–{{max}} players · recommended: {{count}}",
+    "limitedFixedPlayers": "{{count}} players",
     "taglineBefore": "Your next",
     "taglineHighlight": "pod",
     "taglineAfter": ", sorted.",
@@ -895,7 +912,7 @@
     "brawlRequiresCommander": "Brawl is only available with Commander rules.",
     "limitedPlayHint": "Run a draft or sealed pod with friends on this device, with seating, clocks, and pairings.",
     "limitedHostHint": "Pick one Limited format for this event. Players queue for that format.",
-    "limitedHostFormatHint": "Same format picker as Play — choose Booster Draft, Pick-Two Draft, or Sealed.",
+    "limitedHostFormatHint": "Same format picker as Play — choose Winston Draft, Pick-Two Draft, Traditional Draft, or Sealed.",
     "limitedQueues": "Limited queues",
     "limitedQueuesHint": "Turn on the formats players can join. Each queue runs independently.",
     "limitedEnableOne": "Enable at least one limited queue.",
@@ -953,6 +970,7 @@
     },
     "eventNamePlaceholder": "Friday Commander",
     "eventNameExamples": {
+      "WINSTON_DRAFT": "Friday Winston Draft",
       "commander": "Friday Commander",
       "duel": "Friday Duel Night",
       "duel-commander": "Friday Duel Commander",
@@ -964,7 +982,7 @@
       "emperor": "Friday Emperor",
       "star": "Friday Star",
       "assassin": "Friday Assassin",
-      "BOOSTER_DRAFT": "Friday Booster Draft",
+      "BOOSTER_DRAFT": "Friday Traditional Draft",
       "PICK_TWO_DRAFT": "Friday Pick-Two Draft",
       "SEALED": "Friday Sealed"
     },
@@ -997,6 +1015,8 @@
     "confirmCancelGame": "Discard game"
   },
   "localLimited": {
+    "winstonShortHint": "Two players share six boosters and take turns choosing piles.",
+    "winstonHint": "Shuffle the draftable cards from six boosters into one face-down stack without looking. Start three face-down piles with one card each. Take turns: inspect a pile, take it and replace it with a new card, or add a card and try the next pile. If you skip all three piles, draw the top card of the stack. Continue until the stack and all piles are gone, then build 40-card decks.",
     "summary": "{{count}} players · {{structure}} · {{rounds}} rounds",
     "roster": "Roster",
     "rosterHint": "Name everyone in the pod. Pairings and standings use these names.",
@@ -1236,6 +1256,8 @@
     "retry": "Retry"
   },
   "matchConfig": {
+    "startSandbox": "Start sandbox",
+    "sandboxStartHint": "Open a test game with the current settings. Commander selections are optional in the sandbox.",
     "title": "Game setup",
     "description": "Name players and pick commanders before the life tracker starts.",
     "changeMode": "Change mode or seats",
@@ -1742,5 +1764,46 @@
     "errors": {
       "submit": "Could not send feedback. Please try again."
     }
+  },
+  "artQuiz": {
+    "previous": "Previous",
+    "next": "Next",
+    "reviewPosition": "Mistake {{current}} of {{total}}",
+    "title": "Artwork challenge",
+    "play": "Play artwork challenge",
+    "enter": "Enter application",
+    "close": "Back to loading",
+    "backendReady": "Application ready",
+    "backendLoading": "Waking the server",
+    "loadingGame": "Loading challenge...",
+    "loadingArt": "Loading artwork...",
+    "score": "Score",
+    "streak": "Streak {{count}}",
+    "round": "Round {{count}}",
+    "question": "Artwork question",
+    "artwork": "Artwork {{count}}",
+    "right": "Correct",
+    "wrong": "Incorrect",
+    "summary": "Round summary",
+    "roundComplete": "Round {{count}} complete",
+    "roundPoints": "This round",
+    "correct": "Correct answers",
+    "accuracy": "Accuracy",
+    "average": "Average response",
+    "bestStreak": "Best streak",
+    "personalBest": "Personal best",
+    "sessionAccuracy": "Session accuracy",
+    "sessionAverage": "Session average",
+    "review": "Learn from this round",
+    "correctAnswer": "Correct answer",
+    "yourAnswer": "Your selection",
+    "source": "Read the source",
+    "fullCard": "View complete card",
+    "reverse": "reverse",
+    "nextRound": "Start next round",
+    "imagesUnavailable": "Artwork is unavailable. You can retry or enter the application when it is ready.",
+    "retryImages": "Retry artwork",
+    "seconds": "{{value}} s",
+    "gameUnavailable": "The challenge is unavailable. You can enter the application as soon as it is ready."
   }
 }

@@ -494,7 +494,9 @@ function toPublicDisplayLimitedSession(
 function limitedModeLabel(mode: keyof typeof LIMITED_MODE_CONFIGS): string {
   switch (mode) {
     case 'BOOSTER_DRAFT':
-      return 'Booster Draft';
+      return 'Traditional Draft';
+    case 'WINSTON_DRAFT':
+      return 'Winston Draft';
     case 'PICK_TWO_DRAFT':
       return 'Pick-Two Draft';
     case 'SEALED':

@@ -190,7 +190,7 @@ describe('playgroups shared domain', () => {
           sessionId: `pod-${pod}`,
           mode: 'BOOSTER_DRAFT',
           eventName: 'Friday Draft',
-          sessionLabel: `Booster Draft ${pod}`,
+          sessionLabel: `Traditional Draft ${pod}`,
         }];
       }),
     );

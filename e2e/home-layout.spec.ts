@@ -28,8 +28,8 @@ for (const tab of ['Quick game', 'Host event']) {
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.getByRole('tab', { name: 'Limited', exact: true }).click();
     await expect(card.getByRole('heading', { name: 'Limited', exact: true })).toHaveCount(0);
-    await expect(card.getByText(/Run a draft or sealed pod|Pick one Limited format/)).toHaveCount(0);
-    await page.locator('label').filter({ hasText: /^Booster Draft$/ }).click();
+    await expect(card.getByText(/Run a draft or sealed pod|Pick one Limited format/)).toBeHidden();
+    await page.getByRole('radio', { name: 'Traditional Draft', exact: true }).locator('..').click();
     await expectCardPosition();
   });
 }
@@ -44,7 +44,7 @@ test('a saved Limited pod can be resumed from the navigation menu', async ({ pag
 
   await page.getByRole('tab', { name: 'Quick game', exact: true }).click();
   await page.getByRole('tab', { name: 'Limited', exact: true }).click();
-  await page.locator('label').filter({ hasText: /^Booster Draft$/ }).click();
+  await page.getByRole('radio', { name: 'Traditional Draft', exact: true }).locator('..').click();
   await page.getByRole('button', { name: 'Start limited pod', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Seat and start draft', exact: true })).toBeVisible();
   await openHome(page);

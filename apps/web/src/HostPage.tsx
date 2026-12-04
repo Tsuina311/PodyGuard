@@ -991,7 +991,7 @@ export function HostPage() {
                     const players =
                       config.preferredCohortSize ?? config.minCohortSize;
                     const pairing =
-                      config.mode === 'PICK_TWO_DRAFT'
+                      config.mode === 'PICK_TWO_DRAFT' && players === 4
                         ? 'diagonals first, then each remaining opponent'
                         : 'Swiss 1v1';
                     return (

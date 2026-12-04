@@ -9,7 +9,8 @@ import {
 } from '@podyguard/shared';
 
 export const LIMITED_MODE_LABELS: Record<LimitedMode, string> = {
-  BOOSTER_DRAFT: 'Booster Draft',
+  BOOSTER_DRAFT: 'Traditional Draft',
+  WINSTON_DRAFT: 'Winston Draft',
   PICK_TWO_DRAFT: 'Pick-Two Draft',
   SEALED: 'Sealed',
 };

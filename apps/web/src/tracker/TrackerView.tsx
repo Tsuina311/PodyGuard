@@ -1899,6 +1899,7 @@ export function TrackerView({
               playerId={player.id}
               facing={playerFacing.get(player.id) ?? 0}
               controlsVisible={controlsVisible}
+              onControlsInteract={revealSeatControls}
               className={cx(
                 duelBoard ? duelSeatPlaceClass(activeBoardLayout, index) : '',
                 duelBoard

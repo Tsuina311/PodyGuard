@@ -3852,7 +3852,7 @@ export class EventService {
       mode: config.mode,
       label: options.label?.trim() || `${limitedModeLabel(config.mode)} ${sequence}`,
       matchStructure: config.matchStructure,
-      pairingPolicy: limitedModeConfig(config.mode).pairingPolicy,
+      pairingPolicy: config.mode === 'PICK_TWO_DRAFT' && selected.length !== 4 ? 'SWISS' : limitedModeConfig(config.mode).pairingPolicy,
       preferredCohortSize: config.preferredCohortSize,
       minCohortSize: config.minCohortSize,
       maxCohortSize: config.maxCohortSize,
@@ -5289,7 +5289,9 @@ function validateLimitedResult(
 
 function limitedModeLabel(mode: LimitedMode): string {
   return mode === 'BOOSTER_DRAFT'
-    ? 'Booster Draft'
+    ? 'Traditional Draft'
+    : mode === 'WINSTON_DRAFT'
+      ? 'Winston Draft'
     : mode === 'PICK_TWO_DRAFT'
       ? 'Pick-Two Draft'
       : 'Sealed';

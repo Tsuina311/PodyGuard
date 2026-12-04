@@ -1,4 +1,8 @@
 {
+  "localLimited": {
+    "winstonShortHint": "Deux joueurs partagent six boosters et choisissent des piles à tour de rôle.",
+    "winstonHint": "Mélangez sans les regarder les cartes de six boosters en une pioche face cachée. Formez trois piles avec une carte chacune. À tour de rôle, regardez une pile : prenez-la et remplacez-la par une carte, ou ajoutez une carte et passez à la suivante. Si vous refusez les trois piles, piochez la première carte de la pioche. Continuez jusqu’à épuisement de la pioche et des piles, puis construisez des decks de 40 cartes."
+  },
   "breadcrumbs": {
     "label": "Fil d’Ariane",
     "preparation": "Préparation de la partie",
@@ -145,6 +149,7 @@
     "continue": "Continuer avec {{name}}"
   },
   "common": {
+    "moreInformation": "Plus d’informations sur {{topic}}",
     "home": "Accueil",
     "cancel": "Annuler",
     "close": "Fermer",
@@ -783,6 +788,26 @@
     }
   },
   "home": {
+    "limitedBestOf": "Au meilleur de",
+    "limitedTimers": "Chronomètres",
+    "limitedTimerRound": "Ronde",
+    "limitedTimerDeckbuilding": "Construction",
+    "limitedTimerDraft": "Draft",
+    "limitedMinuteUnit": "min",
+    "limitedDecreaseTimer": "Réduire {{timer}} de 5 minutes",
+    "limitedIncreaseTimer": "Augmenter {{timer}} de 5 minutes",
+    "limitedHoursShort": "{{count}} h",
+    "limitedMinutesShort": "{{count}} min",
+    "limitedEstimatedTotal": "Durée totale estimée",
+    "limitedPlannedRounds_one": "{{count}} ronde",
+    "limitedPlannedRounds_other": "{{count}} rondes",
+    "limitedEstimateHelp": "Durée prévue : draft + construction + rondes × chronomètre de ronde. Ce chronomètre couvre tout le match, y compris au meilleur de trois parties. Les parties peuvent finir plus tôt ; les pauses ne sont pas incluses.",
+    "eventNameExamples": {
+      "WINSTON_DRAFT": "Soirée draft Winston",
+      "BOOSTER_DRAFT": "Soirée draft traditionnel"
+    },
+    "limitedPlayerGuidance": "{{min}}–{{max}} joueurs · conseillé : {{count}}",
+    "limitedFixedPlayers": "{{count}} joueurs",
     "rulesFormat": "Format de règles",
     "gameMode": "Mode de jeu",
     "taglineBefore": "Votre prochain",
@@ -937,6 +962,8 @@
     "stayAtTable": "Restez à la table jusqu'à ce que l'hôte lance la partie."
   },
   "matchConfig": {
+    "startSandbox": "Lancer le bac à sable",
+    "sandboxStartHint": "Ouvrez une partie de test avec ces réglages. Le choix des commandants est facultatif dans le bac à sable.",
     "title": "Config de match",
     "description": "Configure le faux pod assis derrière /match. Rien ici ne touche le serveur et rien n'apparaît sur l'écran de combat — cette route peut être testée telle quelle sur téléphone.",
     "podSetup": "Setup du pod",
@@ -1290,5 +1317,46 @@
       "speed": "Vélocité",
       "ticket": "Tickets"
     }
+  },
+  "artQuiz": {
+    "previous": "Précédent",
+    "next": "Suivant",
+    "reviewPosition": "Erreur {{current}} sur {{total}}",
+    "title": "Défi illustrations",
+    "play": "Jouer au défi illustrations",
+    "enter": "Entrer dans l'application",
+    "close": "Retour au chargement",
+    "backendReady": "Application prête",
+    "backendLoading": "Réveil du serveur",
+    "loadingGame": "Chargement du défi...",
+    "loadingArt": "Chargement des illustrations...",
+    "score": "Score",
+    "streak": "Série {{count}}",
+    "round": "Manche {{count}}",
+    "question": "Question d'illustration",
+    "artwork": "Illustration {{count}}",
+    "right": "Correct",
+    "wrong": "Incorrect",
+    "summary": "Bilan de la manche",
+    "roundComplete": "Manche {{count}} terminée",
+    "roundPoints": "Cette manche",
+    "correct": "Bonnes réponses",
+    "accuracy": "Précision",
+    "average": "Temps moyen",
+    "bestStreak": "Meilleure série",
+    "personalBest": "Record personnel",
+    "sessionAccuracy": "Précision de la session",
+    "sessionAverage": "Moyenne de la session",
+    "review": "Apprendre de cette manche",
+    "correctAnswer": "Bonne réponse",
+    "yourAnswer": "Votre choix",
+    "source": "Lire la source",
+    "fullCard": "Voir la carte complète",
+    "reverse": "verso",
+    "nextRound": "Commencer la manche suivante",
+    "imagesUnavailable": "Illustrations indisponibles. Réessayez ou entrez dans l'application quand elle sera prête.",
+    "retryImages": "Réessayer",
+    "seconds": "{{value}} s",
+    "gameUnavailable": "Le défi est indisponible. Vous pourrez entrer dans l'application dès qu'elle sera prête."
   }
 }
