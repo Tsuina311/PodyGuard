@@ -134,9 +134,11 @@ export function LimitedHostPanel({
                 <p className="text-muted mb-3 text-xs">{cue.detail}</p>
                 <p className="text-muted mb-3 text-xs">
                   {format.hasDraftPhase
-                    ? format.cardsPerPick === 2
-                      ? `Each table seats four. ${freeTables} ${freeTables === 1 ? 'table needs' : 'tables need'} ${seatsNeeded} ready players. Take two cards. Pass left, then right, then left. Diagonals play first.`
-                      : `Each table seats eight. ${freeTables} ${freeTables === 1 ? 'table needs' : 'tables need'} ${seatsNeeded} ready players. Take one card. Pass left, then right, then left. Round 1 pairs opposite seats, then Swiss by record.`
+                    ? config.mode === 'WINSTON_DRAFT'
+                      ? 'Two players share six boosters, shuffled together. Take turns choosing from three face-down piles, then build 40-card decks and play one match.'
+                    : format.cardsPerPick === 2
+                      ? `Each table seats ${podSize}. ${freeTables} ${freeTables === 1 ? 'table needs' : 'tables need'} ${seatsNeeded} ready players. Take two cards. Pass left, then right, then left. ${podSize === 4 ? 'Diagonals play first.' : 'Swiss pairings; odd-sized pods receive a bye.'}`
+                      : `Each table seats ${podSize}. ${freeTables} ${freeTables === 1 ? 'table needs' : 'tables need'} ${seatsNeeded} ready players. Take one card. Pass left, then right, then left. ${podSize % 2 === 0 ? 'Round 1 pairs opposite seats, then Swiss by record.' : 'Swiss pairings with a bye each round.'}`
                     : `Each table seats four. ${freeTables} ${freeTables === 1 ? 'table needs' : 'tables need'} ${seatsNeeded} ready players. No draft. Six packs, then Swiss.`}{' '}
                   {config.matchStructure}.
                 </p>

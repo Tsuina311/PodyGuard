@@ -29,11 +29,11 @@ async function seedDraftPlaygroup(host: Page, count: number, label = 'Draft Nigh
   return { id: playgroup.id as string, name, headers };
 }
 
-test('a signed-in host can create Booster Draft without the preferred playgroup', async ({ page }) => {
+test('a signed-in host can create Traditional Draft without the preferred playgroup', async ({ page }) => {
   await seedDraftPlaygroup(page, 1, 'Opt-out playgroup');
   const code = await createLimitedEvent(page, {
-    name: 'Booster Draft without a playgroup',
-    formatLabel: 'Booster Draft',
+    name: 'Traditional Draft without a playgroup',
+    formatLabel: 'Traditional Draft',
     playgroup: null,
   });
   const response = await page.request.get(`/api/events/${code}`);
@@ -58,7 +58,7 @@ function currentStep(player: Page) {
 }
 
 for (const format of [
-  { label: 'Booster Draft', count: 8, bestOf: 3 },
+  { label: 'Traditional Draft', count: 8, bestOf: 3 },
   { label: 'Pick-Two Draft', count: 4, bestOf: 3 },
   { label: 'Sealed', count: 4, bestOf: 1 },
 ] as const) {
@@ -66,7 +66,7 @@ for (const format of [
     test.setTimeout(240_000);
     const players: Page[] = [];
     let phaseDisplay: Page | undefined;
-    const playgroup = format.label === 'Booster Draft'
+    const playgroup = format.label === 'Traditional Draft'
       ? await seedDraftPlaygroup(host, format.count)
       : undefined;
     const code = await createLimitedEvent(host, {
@@ -365,7 +365,7 @@ for (const format of [
           expect(stats.limitedDecks).toHaveLength(1);
           expect(stats.limitedDecks?.[0]).toMatchObject({
             mode: 'BOOSTER_DRAFT',
-            eventName: 'E2E Booster Draft lifecycle',
+            eventName: 'E2E Traditional Draft lifecycle',
             matches: 3,
             wins: standing!.matchWins,
             losses: standing!.matchLosses,
@@ -379,7 +379,7 @@ for (const format of [
         await host.goto(`/#/playgroups/${playgroup.id}`);
         await host.getByRole('button', { name: 'Decks, stats & edit', exact: true }).first().click();
         const deckStats = host.getByRole('region', { name: 'Limited deck stats' });
-        await expect(deckStats.getByText('Booster Draft 1', { exact: true })).toBeVisible();
+        await expect(deckStats.getByText('Traditional Draft 1', { exact: true })).toBeVisible();
         await expect(deckStats.getByText(/3 matches · \dW · \dL · 0D/)).toBeVisible();
       }
     } finally {

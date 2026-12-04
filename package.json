@@ -10,6 +10,7 @@
     "dev:web": "yarn workspace @podyguard/web dev",
     "dev:server": "yarn workspace @podyguard/server dev",
     "dev:phone": "node scripts/dev-phone.mjs",
+    "quiz:generate": "node scripts/generate-artwork-quiz.mjs && node scripts/curate-artwork-quiz.mjs",
     "prepare": "husky",
     "build": "yarn workspace @podyguard/shared build && yarn workspace @podyguard/matching build && yarn workspace @podyguard/simulation build && yarn workspace @podyguard/server build && yarn workspace @podyguard/web build",
     "typecheck": "yarn workspace @podyguard/shared typecheck && yarn workspace @podyguard/matching typecheck && yarn workspace @podyguard/simulation typecheck && yarn workspace @podyguard/server typecheck && yarn workspace @podyguard/web typecheck && tsc -p tsconfig.e2e.json",

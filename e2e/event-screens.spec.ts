@@ -23,7 +23,7 @@ test.describe('event screens — constructed vs Limited', () => {
       0,
     );
     await expect(page.getByText('Limited event desk')).toHaveCount(0);
-    await expect(page.getByText('Booster Draft')).toHaveCount(0);
+    await expect(page.getByText('Traditional Draft')).toHaveCount(0);
     expect(code.length).toBeGreaterThanOrEqual(4);
   });
 
@@ -47,15 +47,15 @@ test.describe('event screens — constructed vs Limited', () => {
     page,
   }) => {
     await createLimitedEvent(page, {
-      name: 'E2E Booster Draft',
-      formatLabel: 'Booster Draft',
+      name: 'E2E Traditional Draft',
+      formatLabel: 'Traditional Draft',
     });
 
     await page.getByRole('tab', { name: 'Settings', exact: true }).click();
     await expect(page.getByText('Limited pairing', { exact: true })).toBeVisible();
     await page.getByRole('tab', { name: 'Tables', exact: true }).click();
     await expect(page.getByText('Limited event desk')).toBeVisible();
-    await expect(page.getByText('Booster Draft').first()).toBeVisible();
+    await expect(page.getByText('Traditional Draft').first()).toBeVisible();
     await expect(page.getByText('Pod sizes', { exact: true })).toHaveCount(0);
   });
 
@@ -98,7 +98,7 @@ test.describe('event screens — constructed vs Limited', () => {
     ).toHaveCount(0);
     await expect(player.getByText('Commander decks')).toBeVisible();
     await expect(player.getByText('Limited', { exact: true })).toHaveCount(0);
-    await expect(player.getByText('Booster Draft')).toHaveCount(0);
+    await expect(player.getByText('Traditional Draft')).toHaveCount(0);
     await player.close();
   });
 
@@ -108,13 +108,13 @@ test.describe('event screens — constructed vs Limited', () => {
   }) => {
     const code = await createLimitedEvent(page, {
       name: 'E2E Draft Player',
-      formatLabel: 'Booster Draft',
+      formatLabel: 'Traditional Draft',
     });
 
     const player = await browser.newPage();
     await joinAsPlayer(player, code, 'Bea');
 
-    await expect(player.getByRole('heading', { name: 'Booster Draft', exact: true })).toBeVisible();
+    await expect(player.getByRole('heading', { name: 'Traditional Draft', exact: true })).toBeVisible();
     const joinLobby = player.getByRole('button', { name: 'Join the lobby', exact: true });
     if (await joinLobby.isVisible()) await joinLobby.click();
     await expect(player.getByRole('button', { name: "I'm ready", exact: true })).toBeVisible();

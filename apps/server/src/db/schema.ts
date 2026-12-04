@@ -73,6 +73,7 @@ export const limitedModeEnum = pgEnum('limited_mode', [
   'BOOSTER_DRAFT',
   'PICK_TWO_DRAFT',
   'SEALED',
+  'WINSTON_DRAFT',
 ]);
 
 export const limitedSessionStatusEnum = pgEnum('limited_session_status', [
@@ -306,7 +307,7 @@ export const events = pgTable('events', {
   limitedModeConfigs: jsonb('limited_mode_configs')
     .$type<
       Array<{
-        mode: 'BOOSTER_DRAFT' | 'PICK_TWO_DRAFT' | 'SEALED';
+        mode: 'BOOSTER_DRAFT' | 'WINSTON_DRAFT' | 'PICK_TWO_DRAFT' | 'SEALED';
         enabled: boolean;
         matchStructure: 'BO1' | 'BO3';
         preferredCohortSize?: number;

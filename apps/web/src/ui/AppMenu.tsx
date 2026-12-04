@@ -53,6 +53,7 @@ export function AppMenu({ feedbackContext, onActiveMatchChange }: {
       <Link to="/tools" state={{ returnTo: location.pathname + location.search }} className={linkClass}>
         <BookOpen size={18} aria-hidden />{t('tracker.magicRules.title')}
       </Link>
+      <Link to="/artwork-quiz" className={linkClass}><Play size={18} aria-hidden />{t('artQuiz.title')}</Link>
       <button type="button" className={linkClass + ' w-full text-left'} onClick={() => {
         if (ref.current) ref.current.open = false;
         openFeedback(feedbackContext);

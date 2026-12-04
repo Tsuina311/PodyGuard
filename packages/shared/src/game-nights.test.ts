@@ -37,7 +37,7 @@ describe('game night calendar', () => {
       ...defaultLimitedEventModeConfig(mode as 'BOOSTER_DRAFT' | 'PICK_TWO_DRAFT' | 'SEALED'), enabled: true,
     }));
     expect(gameNightEventType({ eventSetup: { tableCount: 2, limitedModeConfigs: configs } }))
-      .toBe('Booster Draft + Pick-Two Draft + Sealed');
+      .toBe('Traditional Draft + Pick-Two Draft + Sealed');
     expect(gameNightEventType({ eventSetup: { tableCount: 1, limitedModeConfigs: configs.map(config => ({ ...config, enabled: false })) } }))
       .toBe('Commander · Multiplayer');
     const calendar = gameNightCalendar({ ...night, eventSetup: { tableCount: 1, gameMode: 'duel', rulesFormat: 'normal' },

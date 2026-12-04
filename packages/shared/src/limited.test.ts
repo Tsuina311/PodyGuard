@@ -44,22 +44,22 @@ function completed(
 }
 
 describe('Limited mode configuration and draft seating', () => {
-  it('locks each format to a fixed pod size', () => {
+  it("enforces each draft format's supported player range", () => {
     expect(() => validateLimitedCohortSize('BOOSTER_DRAFT', 8)).not.toThrow();
-    expect(() => validateLimitedCohortSize('BOOSTER_DRAFT', 7)).toThrow(
-      /at least 8/,
-    );
+    expect(() => validateLimitedCohortSize('BOOSTER_DRAFT', 7)).toThrow(/target cohort of 8/);
     expect(() =>
       validateLimitedCohortSize('BOOSTER_DRAFT', 7, {
         allowUndersizedLaunch: true,
       }),
-    ).toThrow(/at least 8/);
+    ).not.toThrow();
+    expect(() => validateLimitedCohortSize('BOOSTER_DRAFT', 1, { allowUndersizedLaunch: true })).toThrow(/at least 6/);
+    expect(() => validateLimitedCohortSize('BOOSTER_DRAFT', 9)).toThrow(/at most 8/);
     expect(() => validateLimitedCohortSize('PICK_TWO_DRAFT', 4)).not.toThrow();
-    expect(() =>
-      validateLimitedCohortSize('PICK_TWO_DRAFT', 5, {
-        allowUndersizedLaunch: true,
-      }),
-    ).toThrow(/at most 4/);
+    expect(() => validateLimitedCohortSize('PICK_TWO_DRAFT', 7, { preferredCohortSize: 7 })).not.toThrow();
+    expect(() => validateLimitedCohortSize('PICK_TWO_DRAFT', 8)).toThrow(/at most 7/);
+    expect(() => validateLimitedCohortSize('WINSTON_DRAFT', 2)).not.toThrow();
+    expect(() => validateLimitedCohortSize('WINSTON_DRAFT', 3)).toThrow(/at most 2/);
+    expect(() => validateLimitedCohortSize('BOOSTER_DRAFT', 4, { allowUndersizedLaunch: true })).toThrow(/at least 6/);
     expect(() => validateLimitedCohortSize('SEALED', 4)).not.toThrow();
     expect(() => validateLimitedCohortSize('SEALED', 3)).toThrow(/at least 4/);
   });
@@ -82,7 +82,25 @@ describe('Limited mode configuration and draft seating', () => {
 });
 
 describe('Limited pairings', () => {
-  it('creates deterministic Booster Draft pairings', () => {
+  it.each([['WINSTON_DRAFT', 2], ['PICK_TWO_DRAFT', 4], ['PICK_TWO_DRAFT', 5], ['PICK_TWO_DRAFT', 6], ['PICK_TWO_DRAFT', 7], ['BOOSTER_DRAFT', 6], ['BOOSTER_DRAFT', 7], ['BOOSTER_DRAFT', 8]] as const)('pairs every player exactly once in %s with %i players', (mode, count) => {
+    validateLimitedCohortSize(mode, count, { preferredCohortSize: count });
+    const round = pairLimitedRound({
+      sessionId: 'small-pod', mode, roundNumber: 1,
+      participants: people(count).map((person, index) => ({ ...person, draftSeat: index + 1 })),
+      previousMatches: [], bestOf: 3,
+    });
+    expect(() => assertLimitedRoundInvariant(round)).not.toThrow();
+    const roster = round.matches.flatMap(match => [match.playerAId, ...(match.playerBId ? [match.playerBId] : [])]);
+    expect([...roster].sort()).toEqual(people(count).map(person => person.participantId).sort());
+    expect(round.matches.filter(match => !match.playerBId)).toHaveLength(count % 2);
+    if (mode === 'BOOSTER_DRAFT' && count % 2 === 0) {
+      expect(round.matches.map(match => [match.playerAId, match.playerBId])).toEqual(
+        Array.from({ length: count / 2 }, (_, index) => ['p' + (index + 1), 'p' + (index + 1 + count / 2)]),
+      );
+    }
+  });
+
+  it('creates deterministic Traditional Draft pairings', () => {
     const input = {
       sessionId: 's1',
       mode: 'BOOSTER_DRAFT' as const,
@@ -97,7 +115,7 @@ describe('Limited pairings', () => {
     expect(() => assertLimitedRoundInvariant(round)).not.toThrow();
   });
 
-  it('pairs opposite Booster Draft seats before using Swiss records', () => {
+  it('pairs opposite Traditional Draft seats before using Swiss records', () => {
     const participants = people(8).reverse().map((person) => ({
       ...person, draftSeat: Number(person.participantId.slice(1)),
     }));

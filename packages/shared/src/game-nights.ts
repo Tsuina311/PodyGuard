@@ -32,7 +32,7 @@ export type NightView = { night: GameNight; responses: NightRsvp[] };
 export function gameNightEventType(night: Pick<GameNight, 'eventSetup'>): string {
   const setup = night.eventSetup;
   const limited = setup?.limitedModeConfigs?.filter(config => config.enabled);
-  if (limited?.length) return limited.map(config => ({ BOOSTER_DRAFT: 'Booster Draft', PICK_TWO_DRAFT: 'Pick-Two Draft', SEALED: 'Sealed' })[config.mode]).join(' + ');
+  if (limited?.length) return limited.map(config => ({ BOOSTER_DRAFT: 'Traditional Draft', WINSTON_DRAFT: 'Winston Draft', PICK_TWO_DRAFT: 'Pick-Two Draft', SEALED: 'Sealed' })[config.mode]).join(' + ');
   const mode = setup?.gameMode ?? 'commander';
   const commander = setup?.rulesFormat === 'commander' || (!setup?.rulesFormat && ['commander', 'duel-commander', 'brawl', 'archenemy-commander'].includes(mode));
   const label = ['duel', 'duel-commander'].includes(mode) ? 'Duel'

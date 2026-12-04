@@ -58,11 +58,13 @@ import {
 import { Button } from './ui/Button';
 import { Field } from './ui/Field';
 import { Panel } from './ui/Panel';
+import { InfoTip } from './ui/InfoTip';
 import { QrScannerDialog } from './ui/QrScannerDialog';
 import { ThemeToggleCorner } from './ui/ThemeToggle';
 import { cx } from './ui/cx';
 import {
   LimitedFormatTiles,
+  LimitedPodSize,
   LimitedTimingControls,
   focusedHostLimitedConfig,
   patchHostLimitedConfig,
@@ -70,6 +72,7 @@ import {
 } from './limited/LimitedFormatPicker';
 import {
   createLocalLimitedSession,
+  cohortSizeForMode,
   defaultLocalLimitedConfig,
   loadLocalLimitedConfig,
   loadLocalLimitedSession,
@@ -303,9 +306,10 @@ export function HomePage() {
       return;
     }
     setPlayBaseMode(base);
-    setSteps(current => ({ ...current, mode: true, seats: seatCountsForMode(resolveConstructedMode(base, playCommander).gameMode).length === 1 }));
     const next = resolveConstructedMode(base, playCommander);
-    setTrackerSeats((seats) => seatCountForMode(next.gameMode, seats));
+    const defaultCommanderSeats = next.gameMode === 'commander' && (!steps.mode || playResolved.gameMode !== 'commander');
+    setSteps(current => ({ ...current, mode: true, seats: next.gameMode === 'commander' || seatCountsForMode(next.gameMode).length === 1 }));
+    setTrackerSeats((seats) => defaultCommanderSeats ? 4 : seatCountForMode(next.gameMode, seats));
   }
 
   function pickHostBaseMode(base: ConstructedBaseMode) {
@@ -313,7 +317,7 @@ export function HomePage() {
       return;
     }
     setHostBaseMode(base);
-    setSteps(current => ({ ...current, mode: true, style: false }));
+    setSteps(current => ({ ...current, mode: true }));
   }
 
   function setPlayCommanderToggle(on: boolean) {
@@ -424,6 +428,7 @@ export function HomePage() {
     setPlayLimited((current) => {
       const mode = patch.mode ?? current.mode;
       const defaults = defaultLocalLimitedConfig(mode);
+      const playerCount = cohortSizeForMode(mode, patch.playerCount ?? current.playerCount);
       const next: LocalLimitedConfig =
         patch.mode && patch.mode !== current.mode
           ? defaults
@@ -431,8 +436,10 @@ export function HomePage() {
               ...current,
               ...patch,
               mode,
-              playerCount: defaults.playerCount,
-              names: defaultSeatNames(Math.max(defaults.playerCount, 8)).map(
+              playerCount,
+              totalRounds: 'AUTO',
+              tablePlan: playerCount !== current.playerCount ? defaultLimitedTablePlan(playerCount, mode !== 'SEALED') : patch.tablePlan ?? current.tablePlan,
+              names: defaultSeatNames(Math.max(playerCount, 8)).map(
                 (name, index) => current.names[index] ?? name,
               ),
             };
@@ -444,9 +451,10 @@ export function HomePage() {
   function startLocalLimited() {
     setError(null);
     try {
+      const automatic = { ...playLimited, totalRounds: 'AUTO' as const };
       const config = playLimited.tablePlan
-        ? { ...playLimited, tablePlan: { ...playLimited.tablePlan, draft: playLimited.tablePlan.draft.slice(0, 1) } }
-        : playLimited;
+        ? { ...automatic, tablePlan: { ...playLimited.tablePlan, draft: playLimited.tablePlan.draft.slice(0, 1) } }
+        : automatic;
       createLocalLimitedSession(config);
       saveLocalLimitedConfig(config);
       void navigate('/limited');
@@ -505,7 +513,7 @@ export function HomePage() {
             : undefined,
         limitedModeConfigs: limitedConfigsForEventCreate(
           isLimited,
-          limitedConfigs.map(config => ({ ...config, tablePlan: config.enabled ? config.tablePlan ?? defaultLimitedTablePlan(
+          limitedConfigs.map(config => ({ ...config, totalRounds: 'AUTO' as const, tablePlan: config.enabled ? config.tablePlan ?? defaultLimitedTablePlan(
             config.preferredCohortSize ?? config.minCohortSize, config.mode !== 'SEALED') : undefined })),
         ),
         playgroupId: selectedPlaygroupId ?? undefined,
@@ -729,18 +737,17 @@ export function HomePage() {
         <SlideReveal elementRef={setupCard} className="home-setup-card"><Panel>
           <CommanderRulesSwitch
             value={steps.rules ? playCommander : null}
+            hint={t('home.startPlayingHint')}
             onChange={setPlayCommanderToggle}
           />
           {steps.rules && <SlideReveal><ConstructedModeGrid
             value={steps.mode ? playBaseMode : null}
             name="trackerBaseMode"
             commander={playCommander}
+            hint={steps.mode ? t(modeHintKey(playResolved.gameMode, playResolved.rulesFormat)) : undefined}
             onChange={pickPlayBaseMode}
           /></SlideReveal>}
-          {steps.mode && <SlideReveal>
-          <p className="text-muted mb-3 text-xs">
-            {t(modeHintKey(playResolved.gameMode, playResolved.rulesFormat))}
-          </p>
+          {steps.mode && <SlideReveal key={playBaseMode} scrollToBottom>
           <p className="text-muted mb-2 text-xs font-medium tracking-[0.14em] uppercase">
             {t('common.players')}
           </p>
@@ -808,9 +815,10 @@ export function HomePage() {
           ) : null}
           <Button
             type="button"
-            variant="neon"
+            variant="primary"
             size="lg"
             block
+            className="relative z-10 mt-1"
             onClick={startTracker}
           >
             {ongoingMatch ? t('home.startNewGame') : t('home.startGame')}
@@ -824,7 +832,10 @@ export function HomePage() {
         <SlideReveal elementRef={setupCard} className="home-setup-card"><Panel>
           <fieldset className="mb-3">
             <legend className="text-muted mb-2 text-sm">
-              {t('home.limitedFormat')}
+              <span className="inline-flex items-center gap-1">
+                {t('home.limitedFormat')}
+                <InfoTip topic={t('home.limitedFormat')}>{t(playLimited.mode === 'WINSTON_DRAFT' ? 'localLimited.winstonHint' : 'home.limitedPlayHint')}</InfoTip>
+              </span>
             </legend>
             <LimitedFormatTiles
               name="playLimitedMode"
@@ -838,6 +849,8 @@ export function HomePage() {
             />
           </fieldset>
           {steps.limited && <SlideReveal>
+          <LimitedPodSize mode={playLimited.mode} value={playLimited.playerCount}
+            onChange={playerCount => updatePlayLimited({ playerCount })} />
           <LimitedTimingControls
             value={playLimited}
             playerCount={playLimited.playerCount}
@@ -872,11 +885,11 @@ export function HomePage() {
               value={steps.mode ? hostBaseMode : null}
               name="hostBaseMode"
               commander={hostCommander}
+              hint={steps.mode ? t(modeHostHintKey(hostResolved.gameMode, hostResolved.rulesFormat)) : undefined}
               onChange={pickHostBaseMode}
             /></SlideReveal>}
-            {steps.mode && <p className="text-muted mt-2 text-xs">{t(modeHostHintKey(hostResolved.gameMode, hostResolved.rulesFormat))}</p>}
           </fieldset>
-          {steps.mode && <SlideReveal>
+          {steps.mode && <SlideReveal scrollToBottom>
           {!tournamentEligible ? (
             <p className="text-muted mb-4 text-xs">
               {t('tournament.teamModeUnavailable')}
@@ -1328,7 +1341,10 @@ export function HomePage() {
         <SlideReveal elementRef={setupCard} className="home-setup-card"><Panel onSubmit={onCreate}>
           <fieldset className="mb-4">
             <legend className="text-muted mb-2 text-sm">
-              {t('home.limitedFormat')}
+              <span className="inline-flex items-center gap-1">
+                {t('home.limitedFormat')}
+                <InfoTip topic={t('home.limitedFormat')}>{t(hostLimited?.mode === 'WINSTON_DRAFT' ? 'localLimited.winstonHint' : 'home.limitedHostHint')}</InfoTip>
+              </span>
             </legend>
             <LimitedFormatTiles
               name="hostLimitedMode"
@@ -1356,6 +1372,13 @@ export function HomePage() {
 
           {hostLimited ? (
             <>
+            <LimitedPodSize mode={hostLimited.mode} value={hostLimited.preferredCohortSize ?? hostLimited.minCohortSize}
+              onChange={count => setLimitedConfigs(current => patchHostLimitedConfig(current, hostLimited.mode, {
+                preferredCohortSize: count,
+                minCohortSize: count,
+                maxCohortSize: count,
+                tablePlan: defaultLimitedTablePlan(count, true),
+              }))} />
             <LimitedTimingControls
               value={hostLimited}
               playerCount={hostLimited.preferredCohortSize ?? hostLimited.minCohortSize}
@@ -1486,7 +1509,9 @@ function modeHostHintKey(mode: GameMode, rulesFormat: RulesFormat): string {
 function CommanderRulesSwitch({
   value,
   onChange,
+  hint,
 }: {
+  hint?: string;
   value: boolean | null;
   onChange: (commander: boolean) => void;
 }) {
@@ -1495,7 +1520,10 @@ function CommanderRulesSwitch({
   return (
     <fieldset className="border-muted/20 mb-4 min-w-0 border-b pb-4">
       <legend className="text-muted mb-2 text-xs font-medium tracking-[0.14em] uppercase">
-        {t('home.rulesFormat')}
+        <span className="inline-flex items-center gap-1">
+          {t('home.rulesFormat')}
+          {hint && <InfoTip topic={t('home.rulesFormat')}>{hint}</InfoTip>}
+        </span>
       </legend>
       <div className="border-muted/25 bg-ink/5 grid grid-cols-2 gap-1 rounded-full border p-1">
         {[false, true].map((commander) => (
@@ -1521,11 +1549,13 @@ function CommanderRulesSwitch({
 }
 
 function ConstructedModeGrid({
+  hint,
   value,
   name,
   commander,
   onChange,
 }: {
+  hint?: string;
   value: ConstructedBaseMode | null;
   name: string;
   commander: boolean;
@@ -1536,7 +1566,10 @@ function ConstructedModeGrid({
   return (
     <fieldset className="mb-2 min-w-0">
       <legend className="text-muted mb-2 text-xs font-medium tracking-[0.14em] uppercase">
-        {t('home.gameMode')}
+        <span className="inline-flex items-center gap-1">
+          {t('home.gameMode')}
+          {hint && <InfoTip topic={t('home.gameMode')}>{hint}</InfoTip>}
+        </span>
       </legend>
       <div className="grid grid-cols-2 gap-2">
         {CONSTRUCTED_BASE_MODES.map((mode) => {
@@ -1579,10 +1612,27 @@ function ConstructedModeGrid({
   );
 }
 
-function SlideReveal({ children, className, elementRef }: {
+function SlideReveal({ children, className, elementRef, scrollToBottom = false }: {
   children: ReactNode;
   className?: string;
   elementRef?: Ref<HTMLDivElement>;
+  scrollToBottom?: boolean;
 }) {
-  return <div ref={elementRef} className={cx('home-slide', className)}><div className="home-slide__content">{children}</div></div>;
+  const content = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!scrollToBottom) return;
+    let cancelled = false;
+    const frame = window.requestAnimationFrame(() => {
+      const animations = content.current?.getAnimations?.() ?? [];
+      void Promise.allSettled(animations.map(animation => animation.finished)).then(() => {
+        if (cancelled) return;
+        window.scrollTo({
+          top: document.documentElement.scrollHeight,
+          behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+        });
+      });
+    });
+    return () => { cancelled = true; window.cancelAnimationFrame(frame); };
+  }, [scrollToBottom]);
+  return <div ref={elementRef} className={cx('home-slide', className)}><div ref={content} className="home-slide__content">{children}</div></div>;
 }

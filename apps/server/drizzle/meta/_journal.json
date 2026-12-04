@@ -260,6 +260,13 @@
       "when": 1795816800000,
       "tag": "0036_limited_game_winners",
       "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1796342400000,
+      "tag": "0037_winston_draft",
+      "breakpoints": true
     }
   ]
 }

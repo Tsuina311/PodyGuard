@@ -62,12 +62,16 @@ export function App() {
   const localLimited = useMatch('/limited');
   const connectivity = useMatch('/connectivity');
   const wakeDemo = useMatch('/wake');
+  const artworkQuiz = useMatch('/artwork-quiz');
   const home = useMatch({ path: '/', end: true });
   // /wake is the same screen with no health timer, so the timed cover stays off.
   const localOnly = Boolean(
-    sandbox || sandboxConfig || localLimited || connectivity || wakeDemo || tools || savedPlayers,
+    sandbox || sandboxConfig || localLimited || connectivity || wakeDemo || artworkQuiz || tools || savedPlayers,
   );
-  const waking = useServerWake() && !localOnly;
+  const serverWake = useServerWake();
+  const waking = serverWake.waking && !localOnly;
+  const [quizOpen, setQuizOpen] = useState(false);
+  const showWake = !localOnly && (waking || quizOpen);
   return (
     <FeedbackProvider>
       <ButtonEffects />
@@ -79,8 +83,9 @@ export function App() {
           aria-hidden
           className="bg-grid pointer-events-none absolute inset-0"
         />
-        {waking ? <ServerWakeScreen /> : null}
+        {showWake ? <ServerWakeScreen serverReady={serverWake.ready} onGameOpen={setQuizOpen} onEnter={() => setQuizOpen(false)} /> : null}
         <main
+          inert={showWake}
           className={cx(
             'relative mx-auto flex w-full flex-col',
             player ? 'gap-3' : 'gap-5',
@@ -103,7 +108,8 @@ export function App() {
             <Route path="/e/:joinCode" element={<JoinPage />} />
             <Route path="/host/:joinCode" element={<HostPage />} />
             <Route path="/connectivity" element={<ConnectivityPage />} />
-            <Route path="/wake" element={<ServerWakeScreen switchable />} />
+            <Route path="/wake" element={<ServerWakeScreen switchable serverReady={serverWake.ready} />} />
+            <Route path="/artwork-quiz" element={<ServerWakeScreen initiallyPlaying serverReady={serverWake.ready} />} />
             <Route path="/display" element={<DisplayPairPage />} />
             <Route path="/send-to-screen/:id" element={<SendToScreenPage />} />
             <Route path="/display/live" element={<DisplayLivePage />} />
@@ -141,7 +147,7 @@ export function App() {
  * visible. GitHub Actions also pings on a schedule; phones only fill the gaps
  * and never each open their own hammer.
  */
-function useServerWake(): boolean {
+export function useServerWake(): { waking: boolean; ready: boolean } {
   const isProd = import.meta.env.PROD;
   const [healthOk, setHealthOk] = useState<boolean | null>(isProd ? null : true);
   const [waitedMs, setWaitedMs] = useState(0);
@@ -222,6 +228,6 @@ function useServerWake(): boolean {
     };
   }, [isProd]);
 
-  return shouldShowWakeScreen({ isProd, healthOk, waitedMs });
+  return { waking: shouldShowWakeScreen({ isProd, healthOk, waitedMs }), ready: healthOk === true };
 }
 

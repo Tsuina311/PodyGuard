@@ -7,7 +7,7 @@ test('phone: a quick draft uses one eight-seat table then 4 + 2 + 2 playing seat
   await openHome(page);
   await page.getByRole('tab', { name: 'Quick game', exact: true }).click();
   await page.getByRole('tab', { name: 'Limited', exact: true }).click();
-  await page.locator('label').filter({ hasText: /^Booster Draft$/ }).click();
+  await page.getByRole('radio', { name: 'Traditional Draft', exact: true }).locator('..').click();
   const draft = page.getByRole('group', { name: 'Drafting tables', exact: true });
   const play = page.getByRole('group', { name: 'Playing tables', exact: true });
   await expect(draft.getByRole('combobox', { name: 'Table 1 seats' })).toHaveValue('8');

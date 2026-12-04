@@ -8,6 +8,7 @@ import {
 } from '@podyguard/shared';
 import { Button } from '../ui/Button';
 import { Field } from '../ui/Field';
+import { InfoTip } from '../ui/InfoTip';
 import { Panel } from '../ui/Panel';
 import { ThemeToggleCorner } from '../ui/ThemeToggle';
 import { GameSetupBreadcrumbs } from '../ui/GameSetupBreadcrumbs';
@@ -165,10 +166,10 @@ export function LocalLimitedPage() {
       ) : null}
 
       {session.status === 'DRAFTING' ? (
-        <Panel title={t('localLimited.drafting')} aside={t('localLimited.passPacks')}>
+        <Panel title={t('localLimited.drafting')} aside={session.config.mode === 'WINSTON_DRAFT' ? <InfoTip topic="Winston Draft">{t('localLimited.winstonHint')}</InfoTip> : t('localLimited.passPacks')}>
           {session.config.tablePlan?.draft[0] && <TablePreview table={session.config.tablePlan.draft[0]} />}
           <p className="text-muted mb-3 text-sm">
-            {t('localLimited.draftHint', {
+            {session.config.mode === 'WINSTON_DRAFT' ? t('localLimited.winstonShortHint') : t('localLimited.draftHint', {
               packs: modeConfig.boosterPacksPerPlayer,
               cards: modeConfig.cardsPerPick ?? 1,
             })}
@@ -186,13 +187,13 @@ export function LocalLimitedPage() {
                 </li>
               ))}
           </ol>
-          <p className="text-muted mb-4 text-xs">
+          {session.config.mode !== 'WINSTON_DRAFT' && <p className="text-muted mb-4 text-xs">
             {t('localLimited.packDirections', {
               one: draftPackDirection(1),
               two: draftPackDirection(2),
               three: draftPackDirection(3),
             })}
-          </p>
+          </p>}
           <Button
             variant="neon"
             size="lg"

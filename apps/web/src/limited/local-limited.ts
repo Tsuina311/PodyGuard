@@ -4,7 +4,7 @@ import {
   defaultLimitedTablePlan,
   validateLimitedTablePlan,
   defaultLimitedEventModeConfig,
-  defaultLimitedRounds,
+  plannedLimitedRounds,
   deterministicDraftSeats,
   isLimitedMode,
   limitedModeConfig,
@@ -58,8 +58,10 @@ export type LocalLimitedSession = {
   completedAt?: string;
 };
 
-export function cohortSizeForMode(mode: LimitedMode): number {
+export function cohortSizeForMode(mode: LimitedMode, selected?: number): number {
   const config = limitedModeConfig(mode);
+  if (selected !== undefined && Number.isInteger(selected) && selected >= config.minCohortSize &&
+      (config.maxCohortSize === undefined || selected <= config.maxCohortSize)) return selected;
   return config.preferredCohortSize ?? config.minCohortSize;
 }
 
@@ -90,13 +92,15 @@ export function loadLocalLimitedConfig(): LocalLimitedConfig {
   try {
     const parsed = JSON.parse(raw) as Partial<LocalLimitedConfig>;
     const mode = isLimitedMode(parsed.mode) ? parsed.mode : defaults.mode;
-    const playerCount = cohortSizeForMode(mode);
+    const playerCount = cohortSizeForMode(mode, parsed.playerCount);
     const base = defaultLocalLimitedConfig(mode);
     return {
       ...base,
       ...parsed,
       mode,
       playerCount,
+      totalRounds: 'AUTO',
+      tablePlan: parsed.playerCount !== undefined && parsed.playerCount !== playerCount ? base.tablePlan : parsed.tablePlan ?? base.tablePlan,
       names: padNames(parsed.names ?? base.names, playerCount),
     };
   } catch {
@@ -181,7 +185,7 @@ export function createLocalLimitedSession(
     }));
   const totalRounds =
     config.totalRounds === 'AUTO'
-      ? defaultLimitedRounds(config.playerCount)
+      ? plannedLimitedRounds(config.mode, config.playerCount)
       : Math.max(1, config.totalRounds);
   const session: LocalLimitedSession = {
     id: newId('limited'),

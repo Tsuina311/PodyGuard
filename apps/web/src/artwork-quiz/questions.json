@@ -1,0 +1,2406 @@
+[
+  {
+    "id": "creature-type-01",
+    "category": "creature-type",
+    "difficulty": 3,
+    "affirmation": "Dragon",
+    "correctCard": {
+      "name": "Shivan Dragon",
+      "scryfallId": "fefbf149-f988-4f8b-9f53-56f5878116a6",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/f/e/fefbf149-f988-4f8b-9f53-56f5878116a6.jpg?1783948681",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/f/e/fefbf149-f988-4f8b-9f53-56f5878116a6.jpg?1783948681",
+      "sourceUrl": "https://scryfall.com/card/lea/174/shivan-dragon",
+      "artist": "Melissa A. Benson"
+    },
+    "incorrectCard": {
+      "name": "Shivan Wurm",
+      "scryfallId": "4bc72997-78b0-47aa-a029-bf55f77c3e73",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/4/b/4bc72997-78b0-47aa-a029-bf55f77c3e73.jpg?1783945603",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/4/b/4bc72997-78b0-47aa-a029-bf55f77c3e73.jpg?1783945603",
+      "sourceUrl": "https://scryfall.com/card/pls/124/shivan-wurm",
+      "artist": "Scott M. Fischer"
+    },
+    "explanation": "Shivan Dragon: Creature — Dragon. Shivan Wurm: Creature — Wurm. These are their current Oracle types.",
+    "sourceUrl": "https://scryfall.com/card/lea/174/shivan-dragon"
+  },
+  {
+    "id": "creature-type-02",
+    "category": "creature-type",
+    "difficulty": 3,
+    "affirmation": "Dragon",
+    "correctCard": {
+      "name": "Dragonlord Atarka",
+      "scryfallId": "ce0c3b45-cf1d-4d85-9fe3-fb26b4b15dfd",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/c/e/ce0c3b45-cf1d-4d85-9fe3-fb26b4b15dfd.jpg?1783938573",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/c/e/ce0c3b45-cf1d-4d85-9fe3-fb26b4b15dfd.jpg?1783938573",
+      "sourceUrl": "https://scryfall.com/card/dtk/216/dragonlord-atarka",
+      "artist": "Karl Kopinski"
+    },
+    "incorrectCard": {
+      "name": "Deathmist Raptor",
+      "scryfallId": "74c40df1-3f63-49e7-a869-1ce14f94a753",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/7/4/74c40df1-3f63-49e7-a869-1ce14f94a753.jpg?1783938581",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/7/4/74c40df1-3f63-49e7-a869-1ce14f94a753.jpg?1783938581",
+      "sourceUrl": "https://scryfall.com/card/dtk/180/deathmist-raptor",
+      "artist": "Filip Burburan"
+    },
+    "explanation": "Dragonlord Atarka: Legendary Creature — Elder Dragon. Deathmist Raptor: Creature — Dinosaur Beast. These are their current Oracle types.",
+    "sourceUrl": "https://scryfall.com/card/dtk/216/dragonlord-atarka"
+  },
+  {
+    "id": "creature-type-03",
+    "category": "creature-type",
+    "difficulty": 3,
+    "affirmation": "Demon",
+    "correctCard": {
+      "name": "Archfiend of Ifnir",
+      "scryfallId": "33176679-d571-47a1-ae05-bed9b748491d",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/3/3/33176679-d571-47a1-ae05-bed9b748491d.jpg?1783936512",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/3/3/33176679-d571-47a1-ae05-bed9b748491d.jpg?1783936512",
+      "sourceUrl": "https://scryfall.com/card/akh/78/archfiend-of-ifnir",
+      "artist": "Seb McKinnon"
+    },
+    "incorrectCard": {
+      "name": "Phyrexian Obliterator",
+      "scryfallId": "44c4476d-58f9-420d-9545-f5d580c589de",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/4/4/44c4476d-58f9-420d-9545-f5d580c589de.jpg?1783941312",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/4/4/44c4476d-58f9-420d-9545-f5d580c589de.jpg?1783941312",
+      "sourceUrl": "https://scryfall.com/card/nph/68/phyrexian-obliterator",
+      "artist": "Todd Lockwood"
+    },
+    "explanation": "Archfiend of Ifnir: Creature — Demon. Phyrexian Obliterator: Creature — Phyrexian Horror. These are their current Oracle types.",
+    "sourceUrl": "https://scryfall.com/card/akh/78/archfiend-of-ifnir"
+  },
+  {
+    "id": "creature-type-04",
+    "category": "creature-type",
+    "difficulty": 3,
+    "affirmation": "Angel",
+    "correctCard": {
+      "name": "Atraxa, Praetors' Voice",
+      "scryfallId": "c34ae834-775e-447a-a330-0270c227c667",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/c/3/c34ae834-775e-447a-a330-0270c227c667.jpg?1783937085",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/c/3/c34ae834-775e-447a-a330-0270c227c667.jpg?1783937085",
+      "sourceUrl": "https://scryfall.com/card/c16/28/atraxa-praetors-voice",
+      "artist": "Victor Adame Minguez"
+    },
+    "incorrectCard": {
+      "name": "Archon of Sun's Grace",
+      "scryfallId": "235e5999-e8e5-4093-adff-9d47aec70d10",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/2/3/235e5999-e8e5-4093-adff-9d47aec70d10.jpg?1783931603",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/2/3/235e5999-e8e5-4093-adff-9d47aec70d10.jpg?1783931603",
+      "sourceUrl": "https://scryfall.com/card/thb/3/archon-of-suns-grace",
+      "artist": "Matt Stewart"
+    },
+    "explanation": "Atraxa, Praetors' Voice: Legendary Creature — Phyrexian Angel Horror. Archon of Sun's Grace: Creature — Archon. These are their current Oracle types.",
+    "sourceUrl": "https://scryfall.com/card/c16/28/atraxa-praetors-voice"
+  },
+  {
+    "id": "creature-type-05",
+    "category": "creature-type",
+    "difficulty": 3,
+    "affirmation": "Elf",
+    "correctCard": {
+      "name": "Dwynen, Gilt-Leaf Daen",
+      "scryfallId": "91c143a9-c642-425a-a469-a9d158e43c21",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/9/1/91c143a9-c642-425a-a469-a9d158e43c21.jpg?1783938324",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/9/1/91c143a9-c642-425a-a469-a9d158e43c21.jpg?1783938324",
+      "sourceUrl": "https://scryfall.com/card/ori/172/dwynen-gilt-leaf-daen",
+      "artist": "Johannes Voss"
+    },
+    "incorrectCard": {
+      "name": "Eternal Witness",
+      "scryfallId": "c7e10ca7-1e5d-4224-82cf-798a4d436d72",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/c/7/c7e10ca7-1e5d-4224-82cf-798a4d436d72.jpg?1783944390",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/c/7/c7e10ca7-1e5d-4224-82cf-798a4d436d72.jpg?1783944390",
+      "sourceUrl": "https://scryfall.com/card/5dn/86/eternal-witness",
+      "artist": "Terese Nielsen"
+    },
+    "explanation": "Dwynen, Gilt-Leaf Daen: Legendary Creature — Elf Warrior. Eternal Witness: Creature — Human Shaman. These are their current Oracle types.",
+    "sourceUrl": "https://scryfall.com/card/ori/172/dwynen-gilt-leaf-daen"
+  },
+  {
+    "id": "creature-type-06",
+    "category": "creature-type",
+    "difficulty": 3,
+    "affirmation": "Vampire",
+    "correctCard": {
+      "name": "Kalitas, Traitor of Ghet",
+      "scryfallId": "17a278d0-f601-4d57-bc3d-2972f8602a69",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/1/7/17a278d0-f601-4d57-bc3d-2972f8602a69.jpg?1783937911",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/1/7/17a278d0-f601-4d57-bc3d-2972f8602a69.jpg?1783937911",
+      "sourceUrl": "https://scryfall.com/card/ogw/86/kalitas-traitor-of-ghet",
+      "artist": "Todd Lockwood"
+    },
+    "incorrectCard": {
+      "name": "Mikaeus, the Unhallowed",
+      "scryfallId": "801b124d-3546-4882-a6e1-c9c353628a18",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/8/0/801b124d-3546-4882-a6e1-c9c353628a18.jpg?1783940827",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/8/0/801b124d-3546-4882-a6e1-c9c353628a18.jpg?1783940827",
+      "sourceUrl": "https://scryfall.com/card/dka/70/mikaeus-the-unhallowed",
+      "artist": "Chris Rahn"
+    },
+    "explanation": "Kalitas, Traitor of Ghet: Legendary Creature — Vampire Warrior. Mikaeus, the Unhallowed: Legendary Creature — Zombie Cleric. These are their current Oracle types.",
+    "sourceUrl": "https://scryfall.com/card/ogw/86/kalitas-traitor-of-ghet"
+  },
+  {
+    "id": "creature-type-07",
+    "category": "creature-type",
+    "difficulty": 3,
+    "affirmation": "God",
+    "correctCard": {
+      "name": "Xenagos, God of Revels",
+      "scryfallId": "3184b138-1109-4195-9d96-4f190164e98b",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/3/1/3184b138-1109-4195-9d96-4f190164e98b.jpg?1783939521",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/3/1/3184b138-1109-4195-9d96-4f190164e98b.jpg?1783939521",
+      "sourceUrl": "https://scryfall.com/card/bng/156/xenagos-god-of-revels",
+      "artist": "Jason Chan"
+    },
+    "incorrectCard": {
+      "name": "Xenagos, the Reveler",
+      "scryfallId": "3aecfe99-9c4b-4087-84ee-fb208fd22820",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/3/a/3aecfe99-9c4b-4087-84ee-fb208fd22820.jpg?1783939722",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/3/a/3aecfe99-9c4b-4087-84ee-fb208fd22820.jpg?1783939722",
+      "sourceUrl": "https://scryfall.com/card/ths/209/xenagos-the-reveler",
+      "artist": "Jason Chan"
+    },
+    "explanation": "Xenagos, God of Revels: Legendary Enchantment Creature — God. Xenagos, the Reveler: Legendary Planeswalker — Xenagos. These are their current Oracle types.",
+    "sourceUrl": "https://scryfall.com/card/bng/156/xenagos-god-of-revels"
+  },
+  {
+    "id": "creature-type-08",
+    "category": "creature-type",
+    "difficulty": 3,
+    "affirmation": "Spirit",
+    "correctCard": {
+      "name": "Kokusho, the Evening Star",
+      "scryfallId": "63dc0698-e92f-4134-80e4-5cc37b80e37c",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/6/3/63dc0698-e92f-4134-80e4-5cc37b80e37c.jpg?1783944312",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/6/3/63dc0698-e92f-4134-80e4-5cc37b80e37c.jpg?1783944312",
+      "sourceUrl": "https://scryfall.com/card/chk/122/kokusho-the-evening-star",
+      "artist": "Tsutomu Kawade"
+    },
+    "incorrectCard": {
+      "name": "Skithiryx, the Blight Dragon",
+      "scryfallId": "c930c9cc-1b64-4f36-afe2-6bf120a74ce2",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/c/9/c930c9cc-1b64-4f36-afe2-6bf120a74ce2.jpg?1783941728",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/c/9/c930c9cc-1b64-4f36-afe2-6bf120a74ce2.jpg?1783941728",
+      "sourceUrl": "https://scryfall.com/card/som/79/skithiryx-the-blight-dragon",
+      "artist": "Chippy"
+    },
+    "explanation": "Kokusho, the Evening Star: Legendary Creature — Dragon Spirit. Skithiryx, the Blight Dragon: Legendary Creature — Phyrexian Dragon Skeleton. These are their current Oracle types.",
+    "sourceUrl": "https://scryfall.com/card/chk/122/kokusho-the-evening-star"
+  },
+  {
+    "id": "creature-type-09",
+    "category": "creature-type",
+    "difficulty": 3,
+    "affirmation": "Human",
+    "correctCard": {
+      "name": "Mother of Runes",
+      "scryfallId": "0b1a46ab-95cb-4c24-924f-fc2afd4fcac7",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/0/b/0b1a46ab-95cb-4c24-924f-fc2afd4fcac7.jpg?1783946251",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/0/b/0b1a46ab-95cb-4c24-924f-fc2afd4fcac7.jpg?1783946251",
+      "sourceUrl": "https://scryfall.com/card/ulg/14/mother-of-runes",
+      "artist": "Scott M. Fischer"
+    },
+    "incorrectCard": {
+      "name": "Giver of Runes",
+      "scryfallId": "4e117771-5a8b-4812-b487-32ba34b7f724",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/4/e/4e117771-5a8b-4812-b487-32ba34b7f724.jpg?1783933162",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/4/e/4e117771-5a8b-4812-b487-32ba34b7f724.jpg?1783933162",
+      "sourceUrl": "https://scryfall.com/card/mh1/13/giver-of-runes",
+      "artist": "Seb McKinnon"
+    },
+    "explanation": "Mother of Runes: Creature — Human Cleric. Giver of Runes: Creature — Kor Cleric. These are their current Oracle types.",
+    "sourceUrl": "https://scryfall.com/card/ulg/14/mother-of-runes"
+  },
+  {
+    "id": "creature-type-10",
+    "category": "creature-type",
+    "difficulty": 3,
+    "affirmation": "Zombie",
+    "correctCard": {
+      "name": "God-Eternal Bontu",
+      "scryfallId": "3714a135-e2b9-43a7-a2a2-fa5a2e0ac61a",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/3/7/3714a135-e2b9-43a7-a2a2-fa5a2e0ac61a.jpg?1783933445",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/3/7/3714a135-e2b9-43a7-a2a2-fa5a2e0ac61a.jpg?1783933445",
+      "sourceUrl": "https://scryfall.com/card/war/92/god-eternal-bontu",
+      "artist": "Lius Lasahido"
+    },
+    "incorrectCard": {
+      "name": "The Scarab God",
+      "scryfallId": "456b330e-5ff7-4192-bc6f-2f2b4654bee7",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/4/5/456b330e-5ff7-4192-bc6f-2f2b4654bee7.jpg?1783936419",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/4/5/456b330e-5ff7-4192-bc6f-2f2b4654bee7.jpg?1783936419",
+      "sourceUrl": "https://scryfall.com/card/mp2/53/the-scarab-god",
+      "artist": "Grzegorz Rutkowski"
+    },
+    "explanation": "God-Eternal Bontu: Legendary Creature — Zombie God. The Scarab God: Legendary Creature — God. These are their current Oracle types.",
+    "sourceUrl": "https://scryfall.com/card/war/92/god-eternal-bontu"
+  },
+  {
+    "id": "creature-type-11",
+    "category": "creature-type",
+    "difficulty": 3,
+    "affirmation": "Eldrazi",
+    "correctCard": {
+      "name": "It That Betrays",
+      "scryfallId": "34d790ad-3559-4c32-9057-e2e326740bdc",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/3/4/34d790ad-3559-4c32-9057-e2e326740bdc.jpg?1783942012",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/3/4/34d790ad-3559-4c32-9057-e2e326740bdc.jpg?1783942012",
+      "sourceUrl": "https://scryfall.com/card/roe/7/it-that-betrays",
+      "artist": "Tomasz Jedruszek"
+    },
+    "incorrectCard": {
+      "name": "Phyrexian Obliterator",
+      "scryfallId": "44c4476d-58f9-420d-9545-f5d580c589de",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/4/4/44c4476d-58f9-420d-9545-f5d580c589de.jpg?1783941312",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/4/4/44c4476d-58f9-420d-9545-f5d580c589de.jpg?1783941312",
+      "sourceUrl": "https://scryfall.com/card/nph/68/phyrexian-obliterator",
+      "artist": "Todd Lockwood"
+    },
+    "explanation": "It That Betrays: Creature — Eldrazi. Phyrexian Obliterator: Creature — Phyrexian Horror. These are their current Oracle types.",
+    "sourceUrl": "https://scryfall.com/card/roe/7/it-that-betrays"
+  },
+  {
+    "id": "creature-type-12",
+    "category": "creature-type",
+    "difficulty": 3,
+    "affirmation": "Shapeshifter",
+    "correctCard": {
+      "name": "Moritte of the Frost",
+      "scryfallId": "22fdbe71-abca-4e48-99b2-1cb6b35d930b",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/2/2/22fdbe71-abca-4e48-99b2-1cb6b35d930b.jpg?1783928193",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/2/2/22fdbe71-abca-4e48-99b2-1cb6b35d930b.jpg?1783928193",
+      "sourceUrl": "https://scryfall.com/card/khm/223/moritte-of-the-frost",
+      "artist": "Eric Deschamps"
+    },
+    "incorrectCard": {
+      "name": "Oko, Thief of Crowns",
+      "scryfallId": "3462a3d0-5552-49fa-9eb7-100960c55891",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/3/4/3462a3d0-5552-49fa-9eb7-100960c55891.jpg?1791803810",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/3/4/3462a3d0-5552-49fa-9eb7-100960c55891.jpg?1791803810",
+      "sourceUrl": "https://scryfall.com/card/eld/197/oko-thief-of-crowns",
+      "artist": "Yongjae Choi"
+    },
+    "explanation": "Moritte of the Frost: Legendary Snow Creature — Shapeshifter. Oko, Thief of Crowns: Legendary Planeswalker — Oko. These are their current Oracle types.",
+    "sourceUrl": "https://scryfall.com/card/khm/223/moritte-of-the-frost"
+  },
+  {
+    "id": "creature-type-13",
+    "category": "creature-type",
+    "difficulty": 3,
+    "affirmation": "Not human",
+    "correctCard": {
+      "name": "Giver of Runes",
+      "scryfallId": "4e117771-5a8b-4812-b487-32ba34b7f724",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/4/e/4e117771-5a8b-4812-b487-32ba34b7f724.jpg?1783933162",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/4/e/4e117771-5a8b-4812-b487-32ba34b7f724.jpg?1783933162",
+      "sourceUrl": "https://scryfall.com/card/mh1/13/giver-of-runes",
+      "artist": "Seb McKinnon"
+    },
+    "incorrectCard": {
+      "name": "Mother of Runes",
+      "scryfallId": "0b1a46ab-95cb-4c24-924f-fc2afd4fcac7",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/0/b/0b1a46ab-95cb-4c24-924f-fc2afd4fcac7.jpg?1783946251",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/0/b/0b1a46ab-95cb-4c24-924f-fc2afd4fcac7.jpg?1783946251",
+      "sourceUrl": "https://scryfall.com/card/ulg/14/mother-of-runes",
+      "artist": "Scott M. Fischer"
+    },
+    "explanation": "Giver of Runes: Creature — Kor Cleric. Mother of Runes: Creature — Human Cleric. These are their current Oracle types.",
+    "sourceUrl": "https://scryfall.com/card/mh1/13/giver-of-runes"
+  },
+  {
+    "id": "creature-type-14",
+    "category": "creature-type",
+    "difficulty": 3,
+    "affirmation": "Not dragon",
+    "correctCard": {
+      "name": "Shivan Wurm",
+      "scryfallId": "4bc72997-78b0-47aa-a029-bf55f77c3e73",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/4/b/4bc72997-78b0-47aa-a029-bf55f77c3e73.jpg?1783945603",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/4/b/4bc72997-78b0-47aa-a029-bf55f77c3e73.jpg?1783945603",
+      "sourceUrl": "https://scryfall.com/card/pls/124/shivan-wurm",
+      "artist": "Scott M. Fischer"
+    },
+    "incorrectCard": {
+      "name": "Shivan Dragon",
+      "scryfallId": "fefbf149-f988-4f8b-9f53-56f5878116a6",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/f/e/fefbf149-f988-4f8b-9f53-56f5878116a6.jpg?1783948681",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/f/e/fefbf149-f988-4f8b-9f53-56f5878116a6.jpg?1783948681",
+      "sourceUrl": "https://scryfall.com/card/lea/174/shivan-dragon",
+      "artist": "Melissa A. Benson"
+    },
+    "explanation": "Shivan Wurm: Creature — Wurm. Shivan Dragon: Creature — Dragon. These are their current Oracle types.",
+    "sourceUrl": "https://scryfall.com/card/pls/124/shivan-wurm"
+  },
+  {
+    "id": "creature-type-15",
+    "category": "creature-type",
+    "difficulty": 3,
+    "affirmation": "Not god",
+    "correctCard": {
+      "name": "Thassa's Oracle",
+      "scryfallId": "726e8b29-13e9-4138-b6a9-d2a0d8188d1c",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/7/2/726e8b29-13e9-4138-b6a9-d2a0d8188d1c.jpg?1783931575",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/7/2/726e8b29-13e9-4138-b6a9-d2a0d8188d1c.jpg?1783931575",
+      "sourceUrl": "https://scryfall.com/card/thb/73/thassas-oracle",
+      "artist": "Jesper Ejsing"
+    },
+    "incorrectCard": {
+      "name": "Thassa, God of the Sea",
+      "scryfallId": "d6876c7a-8bbe-484e-b733-70229fa336cd",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/d/6/d6876c7a-8bbe-484e-b733-70229fa336cd.jpg?1783939788",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/d/6/d6876c7a-8bbe-484e-b733-70229fa336cd.jpg?1783939788",
+      "sourceUrl": "https://scryfall.com/card/ths/66/thassa-god-of-the-sea",
+      "artist": "Jason Chan"
+    },
+    "explanation": "Thassa's Oracle: Creature — Merfolk Wizard. Thassa, God of the Sea: Legendary Enchantment Creature — God. These are their current Oracle types.",
+    "sourceUrl": "https://scryfall.com/card/thb/73/thassas-oracle"
+  },
+  {
+    "id": "plane-01",
+    "category": "plane",
+    "difficulty": 3,
+    "affirmation": "From Lorwyn",
+    "correctCard": {
+      "name": "Boggart Harbinger",
+      "scryfallId": "8ea8d2b8-bcac-410d-aa5a-e4a74f7d5315",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/8/e/8ea8d2b8-bcac-410d-aa5a-e4a74f7d5315.jpg?1783942893",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/8/e/8ea8d2b8-bcac-410d-aa5a-e4a74f7d5315.jpg?1783942893",
+      "sourceUrl": "https://scryfall.com/card/lrw/102/boggart-harbinger",
+      "artist": "Steve Prescott"
+    },
+    "incorrectCard": {
+      "name": "Goblin Guide",
+      "scryfallId": "b2e2a777-0705-4a37-937d-c6e020ebc0f0",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/b/2/b2e2a777-0705-4a37-937d-c6e020ebc0f0.jpg?1783942145",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/b/2/b2e2a777-0705-4a37-937d-c6e020ebc0f0.jpg?1783942145",
+      "sourceUrl": "https://scryfall.com/card/zen/126/goblin-guide",
+      "artist": "Warren Mahy"
+    },
+    "explanation": "Boggart Harbinger is native to Lorwyn; Goblin Guide is from Zendikar.",
+    "sourceUrl": "https://magic.wizards.com/en/news/magic-story/planeswalkers-guide-to-lorwyn-eclipsed"
+  },
+  {
+    "id": "plane-02",
+    "category": "plane",
+    "difficulty": 3,
+    "affirmation": "From Mirrodin",
+    "correctCard": {
+      "name": "Slobad, Goblin Tinkerer",
+      "scryfallId": "df14aa0e-6d34-48ca-aee0-3563bbfb3b15",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/d/f/df14aa0e-6d34-48ca-aee0-3563bbfb3b15.jpg?1783944437",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/d/f/df14aa0e-6d34-48ca-aee0-3563bbfb3b15.jpg?1783944437",
+      "sourceUrl": "https://scryfall.com/card/dst/69/slobad-goblin-tinkerer",
+      "artist": "Kev Walker"
+    },
+    "incorrectCard": {
+      "name": "Krenko, Mob Boss",
+      "scryfallId": "aa078518-0ce2-4c6f-9061-aa7e22ed7493",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/a/a/aa078518-0ce2-4c6f-9061-aa7e22ed7493.jpg?1783940482",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/a/a/aa078518-0ce2-4c6f-9061-aa7e22ed7493.jpg?1783940482",
+      "sourceUrl": "https://scryfall.com/card/m13/138/krenko-mob-boss",
+      "artist": "Karl Kopinski"
+    },
+    "explanation": "Slobad, Goblin Tinkerer is native to Mirrodin; Krenko, Mob Boss is from Ravnica.",
+    "sourceUrl": "https://magic.wizards.com/en/story/mirrodin-plane"
+  },
+  {
+    "id": "plane-03",
+    "category": "plane",
+    "difficulty": 3,
+    "affirmation": "From Ravnica",
+    "correctCard": {
+      "name": "Krenko, Mob Boss",
+      "scryfallId": "aa078518-0ce2-4c6f-9061-aa7e22ed7493",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/a/a/aa078518-0ce2-4c6f-9061-aa7e22ed7493.jpg?1783940482",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/a/a/aa078518-0ce2-4c6f-9061-aa7e22ed7493.jpg?1783940482",
+      "sourceUrl": "https://scryfall.com/card/m13/138/krenko-mob-boss",
+      "artist": "Karl Kopinski"
+    },
+    "incorrectCard": {
+      "name": "Goblin Bushwhacker",
+      "scryfallId": "4085a5bf-a71b-4c73-9b39-0dcc328fe11b",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/4/0/4085a5bf-a71b-4c73-9b39-0dcc328fe11b.jpg?1783942145",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/4/0/4085a5bf-a71b-4c73-9b39-0dcc328fe11b.jpg?1783942145",
+      "sourceUrl": "https://scryfall.com/card/zen/125/goblin-bushwhacker",
+      "artist": "Mark Tedin"
+    },
+    "explanation": "Krenko, Mob Boss is native to Ravnica; Goblin Bushwhacker is from Zendikar.",
+    "sourceUrl": "https://magic.wizards.com/en/news/feature/flavorful-guide-guilds-ravnica-2018-10-03"
+  },
+  {
+    "id": "plane-04",
+    "category": "plane",
+    "difficulty": 3,
+    "affirmation": "From Tarkir",
+    "correctCard": {
+      "name": "Mardu Scout",
+      "scryfallId": "0e7891b8-ba69-4c5b-a29f-ee7bcf2374f0",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/0/e/0e7891b8-ba69-4c5b-a29f-ee7bcf2374f0.jpg?1783938686",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/0/e/0e7891b8-ba69-4c5b-a29f-ee7bcf2374f0.jpg?1783938686",
+      "sourceUrl": "https://scryfall.com/card/frf/108/mardu-scout",
+      "artist": "Zoltan Boros"
+    },
+    "incorrectCard": {
+      "name": "Goblin Bushwhacker",
+      "scryfallId": "4085a5bf-a71b-4c73-9b39-0dcc328fe11b",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/4/0/4085a5bf-a71b-4c73-9b39-0dcc328fe11b.jpg?1783942145",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/4/0/4085a5bf-a71b-4c73-9b39-0dcc328fe11b.jpg?1783942145",
+      "sourceUrl": "https://scryfall.com/card/zen/125/goblin-bushwhacker",
+      "artist": "Mark Tedin"
+    },
+    "explanation": "Mardu Scout is native to Tarkir; Goblin Bushwhacker is from Zendikar.",
+    "sourceUrl": "https://magic.wizards.com/en/news/feature/planeswalkers-guide-khans-tarkir-part-2-2014-09-10"
+  },
+  {
+    "id": "plane-05",
+    "category": "plane",
+    "difficulty": 3,
+    "affirmation": "From Kamigawa",
+    "correctCard": {
+      "name": "Kiki-Jiki, Mirror Breaker",
+      "scryfallId": "162018eb-5483-4fa2-9c5a-abb639eecf91",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/1/6/162018eb-5483-4fa2-9c5a-abb639eecf91.jpg?1792505996",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/1/6/162018eb-5483-4fa2-9c5a-abb639eecf91.jpg?1792505996",
+      "sourceUrl": "https://scryfall.com/card/chk/175/kiki-jiki-mirror-breaker",
+      "artist": "Pete Venters"
+    },
+    "incorrectCard": {
+      "name": "Krenko, Mob Boss",
+      "scryfallId": "aa078518-0ce2-4c6f-9061-aa7e22ed7493",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/a/a/aa078518-0ce2-4c6f-9061-aa7e22ed7493.jpg?1783940482",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/a/a/aa078518-0ce2-4c6f-9061-aa7e22ed7493.jpg?1783940482",
+      "sourceUrl": "https://scryfall.com/card/m13/138/krenko-mob-boss",
+      "artist": "Karl Kopinski"
+    },
+    "explanation": "Kiki-Jiki, Mirror Breaker is native to Kamigawa; Krenko, Mob Boss is from Ravnica.",
+    "sourceUrl": "https://magic.wizards.com/en/news/feature/checking-planeswalkers-2015-2015-08-19"
+  },
+  {
+    "id": "plane-06",
+    "category": "plane",
+    "difficulty": 3,
+    "affirmation": "From Lorwyn",
+    "correctCard": {
+      "name": "Imperious Perfect",
+      "scryfallId": "706fce74-fed9-4bf7-949d-7df6bef29238",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/7/0/706fce74-fed9-4bf7-949d-7df6bef29238.jpg?1783942861",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/7/0/706fce74-fed9-4bf7-949d-7df6bef29238.jpg?1783942861",
+      "sourceUrl": "https://scryfall.com/card/lrw/220/imperious-perfect",
+      "artist": "Scott M. Fischer"
+    },
+    "incorrectCard": {
+      "name": "Ezuri, Renegade Leader",
+      "scryfallId": "e9544132-bbb5-4ec4-af82-dad56e5091af",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/e/9/e9544132-bbb5-4ec4-af82-dad56e5091af.jpg?1783941719",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/e/9/e9544132-bbb5-4ec4-af82-dad56e5091af.jpg?1783941719",
+      "sourceUrl": "https://scryfall.com/card/som/119/ezuri-renegade-leader",
+      "artist": "Karl Kopinski"
+    },
+    "explanation": "Imperious Perfect is native to Lorwyn; Ezuri, Renegade Leader is from Mirrodin.",
+    "sourceUrl": "https://magic.wizards.com/en/news/magic-story/planeswalkers-guide-to-lorwyn-eclipsed"
+  },
+  {
+    "id": "plane-07",
+    "category": "plane",
+    "difficulty": 3,
+    "affirmation": "From Ravnica",
+    "correctCard": {
+      "name": "Savra, Queen of the Golgari",
+      "scryfallId": "15accf35-a174-4ba5-a633-cc46da848dbe",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/1/5/15accf35-a174-4ba5-a633-cc46da848dbe.jpg?1783943613",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/1/5/15accf35-a174-4ba5-a633-cc46da848dbe.jpg?1783943613",
+      "sourceUrl": "https://scryfall.com/card/rav/225/savra-queen-of-the-golgari",
+      "artist": "Scott M. Fischer"
+    },
+    "incorrectCard": {
+      "name": "Imperious Perfect",
+      "scryfallId": "706fce74-fed9-4bf7-949d-7df6bef29238",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/7/0/706fce74-fed9-4bf7-949d-7df6bef29238.jpg?1783942861",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/7/0/706fce74-fed9-4bf7-949d-7df6bef29238.jpg?1783942861",
+      "sourceUrl": "https://scryfall.com/card/lrw/220/imperious-perfect",
+      "artist": "Scott M. Fischer"
+    },
+    "explanation": "Savra, Queen of the Golgari is native to Ravnica; Imperious Perfect is from Lorwyn.",
+    "sourceUrl": "https://magic.wizards.com/en/news/feature/flavorful-guide-guilds-ravnica-2018-10-03"
+  },
+  {
+    "id": "plane-08",
+    "category": "plane",
+    "difficulty": 3,
+    "affirmation": "From Kaldheim",
+    "correctCard": {
+      "name": "Harald, King of Skemfar",
+      "scryfallId": "9eac78a2-599f-4dba-aec7-982c5ae3f75a",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/9/e/9eac78a2-599f-4dba-aec7-982c5ae3f75a.jpg?1783928197",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/9/e/9eac78a2-599f-4dba-aec7-982c5ae3f75a.jpg?1783928197",
+      "sourceUrl": "https://scryfall.com/card/khm/212/harald-king-of-skemfar",
+      "artist": "Grzegorz Rutkowski"
+    },
+    "incorrectCard": {
+      "name": "Imperious Perfect",
+      "scryfallId": "706fce74-fed9-4bf7-949d-7df6bef29238",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/7/0/706fce74-fed9-4bf7-949d-7df6bef29238.jpg?1783942861",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/7/0/706fce74-fed9-4bf7-949d-7df6bef29238.jpg?1783942861",
+      "sourceUrl": "https://scryfall.com/card/lrw/220/imperious-perfect",
+      "artist": "Scott M. Fischer"
+    },
+    "explanation": "Harald, King of Skemfar is native to Kaldheim; Imperious Perfect is from Lorwyn.",
+    "sourceUrl": "https://magic.wizards.com/en/news/feature/legends-kaldheim-2021-01-21"
+  },
+  {
+    "id": "plane-09",
+    "category": "plane",
+    "difficulty": 3,
+    "affirmation": "From Innistrad",
+    "correctCard": {
+      "name": "Olivia Voldaren",
+      "scryfallId": "ed750692-ba6a-4a89-ad6d-92fda7edc2cb",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/e/d/ed750692-ba6a-4a89-ad6d-92fda7edc2cb.jpg?1783940906",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/e/d/ed750692-ba6a-4a89-ad6d-92fda7edc2cb.jpg?1783940906",
+      "sourceUrl": "https://scryfall.com/card/isd/215/olivia-voldaren",
+      "artist": "Eric Deschamps"
+    },
+    "incorrectCard": {
+      "name": "Drana, Kalastria Bloodchief",
+      "scryfallId": "aca8d295-e8e9-4213-bc9b-f1acf57fb520",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/a/c/aca8d295-e8e9-4213-bc9b-f1acf57fb520.jpg?1783941986",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/a/c/aca8d295-e8e9-4213-bc9b-f1acf57fb520.jpg?1783941986",
+      "sourceUrl": "https://scryfall.com/card/roe/107/drana-kalastria-bloodchief",
+      "artist": "Mike Bierek"
+    },
+    "explanation": "Olivia Voldaren is native to Innistrad; Drana, Kalastria Bloodchief is from Zendikar.",
+    "sourceUrl": "https://magic.wizards.com/en/story/innistrad-plane"
+  },
+  {
+    "id": "plane-10",
+    "category": "plane",
+    "difficulty": 3,
+    "affirmation": "From Ixalan",
+    "correctCard": {
+      "name": "Vona, Butcher of Magan",
+      "scryfallId": "c1fd4101-d531-43aa-9cb6-79e36a8121d8",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/c/1/c1fd4101-d531-43aa-9cb6-79e36a8121d8.jpg?1783935708",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/c/1/c1fd4101-d531-43aa-9cb6-79e36a8121d8.jpg?1783935708",
+      "sourceUrl": "https://scryfall.com/card/xln/231/vona-butcher-of-magan",
+      "artist": "Volkan Baǵa"
+    },
+    "incorrectCard": {
+      "name": "Bloodline Keeper",
+      "scryfallId": "13896468-e3d0-4bcb-b09e-b5c187aecb03",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/1/3/13896468-e3d0-4bcb-b09e-b5c187aecb03.jpg?1783940965",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/1/3/13896468-e3d0-4bcb-b09e-b5c187aecb03.jpg?1783940965",
+      "backImageUrl": "https://cards.scryfall.io/normal/back/1/3/13896468-e3d0-4bcb-b09e-b5c187aecb03.jpg?1783940965",
+      "sourceUrl": "https://scryfall.com/card/isd/90/bloodline-keeper-lord-of-lineage",
+      "artist": "Jason Chan"
+    },
+    "explanation": "Vona, Butcher of Magan is native to Ixalan; Bloodline Keeper is from Innistrad.",
+    "sourceUrl": "https://magic.wizards.com/en/news/feature/planeswalkers-guide-to-the-lost-caverns-of-ixalan"
+  },
+  {
+    "id": "plane-11",
+    "category": "plane",
+    "difficulty": 3,
+    "affirmation": "From Zendikar",
+    "correctCard": {
+      "name": "Drana, Kalastria Bloodchief",
+      "scryfallId": "aca8d295-e8e9-4213-bc9b-f1acf57fb520",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/a/c/aca8d295-e8e9-4213-bc9b-f1acf57fb520.jpg?1783941986",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/a/c/aca8d295-e8e9-4213-bc9b-f1acf57fb520.jpg?1783941986",
+      "sourceUrl": "https://scryfall.com/card/roe/107/drana-kalastria-bloodchief",
+      "artist": "Mike Bierek"
+    },
+    "incorrectCard": {
+      "name": "Anje Falkenrath",
+      "scryfallId": "913dd06f-ed2f-4128-9c9d-9cd0d8a55425",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/9/1/913dd06f-ed2f-4128-9c9d-9cd0d8a55425.jpg?1783932801",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/9/1/913dd06f-ed2f-4128-9c9d-9cd0d8a55425.jpg?1783932801",
+      "sourceUrl": "https://scryfall.com/card/c19/37/anje-falkenrath",
+      "artist": "Cynthia Sheppard"
+    },
+    "explanation": "Drana, Kalastria Bloodchief is native to Zendikar; Anje Falkenrath is from Innistrad.",
+    "sourceUrl": "https://magic.wizards.com/en/story/zendikar-plane"
+  },
+  {
+    "id": "plane-12",
+    "category": "plane",
+    "difficulty": 3,
+    "affirmation": "From Ixalan",
+    "correctCard": {
+      "name": "Kumena, Tyrant of Orazca",
+      "scryfallId": "a3aef818-c896-46e6-aaff-56aee52a066c",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/a/3/a3aef818-c896-46e6-aaff-56aee52a066c.jpg?1783935272",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/a/3/a3aef818-c896-46e6-aaff-56aee52a066c.jpg?1783935272",
+      "sourceUrl": "https://scryfall.com/card/rix/162/kumena-tyrant-of-orazca",
+      "artist": "Tyler Jacobson"
+    },
+    "incorrectCard": {
+      "name": "Sygg, River Guide",
+      "scryfallId": "fb1aefaf-1b96-4c08-a73e-98e401655965",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/f/b/fb1aefaf-1b96-4c08-a73e-98e401655965.jpg?1783942852",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/f/b/fb1aefaf-1b96-4c08-a73e-98e401655965.jpg?1783942852",
+      "sourceUrl": "https://scryfall.com/card/lrw/251/sygg-river-guide",
+      "artist": "Larry MacDougall"
+    },
+    "explanation": "Kumena, Tyrant of Orazca is native to Ixalan; Sygg, River Guide is from Lorwyn.",
+    "sourceUrl": "https://magic.wizards.com/en/news/feature/planeswalkers-guide-to-the-lost-caverns-of-ixalan"
+  },
+  {
+    "id": "plane-13",
+    "category": "plane",
+    "difficulty": 3,
+    "affirmation": "From Lorwyn",
+    "correctCard": {
+      "name": "Sygg, River Guide",
+      "scryfallId": "fb1aefaf-1b96-4c08-a73e-98e401655965",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/f/b/fb1aefaf-1b96-4c08-a73e-98e401655965.jpg?1783942852",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/f/b/fb1aefaf-1b96-4c08-a73e-98e401655965.jpg?1783942852",
+      "sourceUrl": "https://scryfall.com/card/lrw/251/sygg-river-guide",
+      "artist": "Larry MacDougall"
+    },
+    "incorrectCard": {
+      "name": "Kumena, Tyrant of Orazca",
+      "scryfallId": "a3aef818-c896-46e6-aaff-56aee52a066c",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/a/3/a3aef818-c896-46e6-aaff-56aee52a066c.jpg?1783935272",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/a/3/a3aef818-c896-46e6-aaff-56aee52a066c.jpg?1783935272",
+      "sourceUrl": "https://scryfall.com/card/rix/162/kumena-tyrant-of-orazca",
+      "artist": "Tyler Jacobson"
+    },
+    "explanation": "Sygg, River Guide is native to Lorwyn; Kumena, Tyrant of Orazca is from Ixalan.",
+    "sourceUrl": "https://magic.wizards.com/en/news/magic-story/planeswalkers-guide-to-lorwyn-eclipsed"
+  },
+  {
+    "id": "plane-14",
+    "category": "plane",
+    "difficulty": 3,
+    "affirmation": "From Innistrad",
+    "correctCard": {
+      "name": "Sigarda, Host of Herons",
+      "scryfallId": "feccd0e2-fae6-4ced-acdf-4252ed5c56e7",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/f/e/feccd0e2-fae6-4ced-acdf-4252ed5c56e7.jpg?1783940655",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/f/e/feccd0e2-fae6-4ced-acdf-4252ed5c56e7.jpg?1783940655",
+      "sourceUrl": "https://scryfall.com/card/avr/210/sigarda-host-of-herons",
+      "artist": "Chris Rahn"
+    },
+    "incorrectCard": {
+      "name": "Aurelia, the Warleader",
+      "scryfallId": "4ec18e35-05e4-4bfc-b32b-c3e71c95a71d",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/4/e/4ec18e35-05e4-4bfc-b32b-c3e71c95a71d.jpg?1783940113",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/4/e/4ec18e35-05e4-4bfc-b32b-c3e71c95a71d.jpg?1783940113",
+      "sourceUrl": "https://scryfall.com/card/gtc/143/aurelia-the-warleader",
+      "artist": "Slawomir Maniak"
+    },
+    "explanation": "Sigarda, Host of Herons is native to Innistrad; Aurelia, the Warleader is from Ravnica.",
+    "sourceUrl": "https://magic.wizards.com/en/story/innistrad-plane"
+  },
+  {
+    "id": "plane-15",
+    "category": "plane",
+    "difficulty": 3,
+    "affirmation": "From Ravnica",
+    "correctCard": {
+      "name": "Aurelia, the Warleader",
+      "scryfallId": "4ec18e35-05e4-4bfc-b32b-c3e71c95a71d",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/4/e/4ec18e35-05e4-4bfc-b32b-c3e71c95a71d.jpg?1783940113",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/4/e/4ec18e35-05e4-4bfc-b32b-c3e71c95a71d.jpg?1783940113",
+      "sourceUrl": "https://scryfall.com/card/gtc/143/aurelia-the-warleader",
+      "artist": "Slawomir Maniak"
+    },
+    "incorrectCard": {
+      "name": "Linvala, Keeper of Silence",
+      "scryfallId": "82b80a09-7e75-4091-a60e-04aff79339a3",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/8/2/82b80a09-7e75-4091-a60e-04aff79339a3.jpg?1783942005",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/8/2/82b80a09-7e75-4091-a60e-04aff79339a3.jpg?1783942005",
+      "sourceUrl": "https://scryfall.com/card/roe/33/linvala-keeper-of-silence",
+      "artist": "Igor Kieryluk"
+    },
+    "explanation": "Aurelia, the Warleader is native to Ravnica; Linvala, Keeper of Silence is from Zendikar.",
+    "sourceUrl": "https://magic.wizards.com/en/news/feature/flavorful-guide-guilds-ravnica-2018-10-03"
+  },
+  {
+    "id": "plane-16",
+    "category": "plane",
+    "difficulty": 3,
+    "affirmation": "From Tarkir",
+    "correctCard": {
+      "name": "Dragonlord Dromoka",
+      "scryfallId": "908042f3-0d03-4edf-816a-ec846a1e315f",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/9/0/908042f3-0d03-4edf-816a-ec846a1e315f.jpg?1783938573",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/9/0/908042f3-0d03-4edf-816a-ec846a1e315f.jpg?1783938573",
+      "sourceUrl": "https://scryfall.com/card/dtk/217/dragonlord-dromoka",
+      "artist": "Eric Deschamps"
+    },
+    "incorrectCard": {
+      "name": "Niv-Mizzet, the Firemind",
+      "scryfallId": "5994d98a-090b-4203-b44f-b6517b6a83ea",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/5/9/5994d98a-090b-4203-b44f-b6517b6a83ea.jpg?1783943476",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/5/9/5994d98a-090b-4203-b44f-b6517b6a83ea.jpg?1783943476",
+      "sourceUrl": "https://scryfall.com/card/gpt/123/niv-mizzet-the-firemind",
+      "artist": "Todd Lockwood"
+    },
+    "explanation": "Dragonlord Dromoka is native to Tarkir; Niv-Mizzet, the Firemind is from Ravnica.",
+    "sourceUrl": "https://magic.wizards.com/en/news/feature/planeswalkers-guide-khans-tarkir-part-2-2014-09-10"
+  },
+  {
+    "id": "plane-17",
+    "category": "plane",
+    "difficulty": 3,
+    "affirmation": "From Theros",
+    "correctCard": {
+      "name": "Erebos, God of the Dead",
+      "scryfallId": "d0787e1f-0b75-44ab-a8fd-90358906a787",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/d/0/d0787e1f-0b75-44ab-a8fd-90358906a787.jpg?1783939779",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/d/0/d0787e1f-0b75-44ab-a8fd-90358906a787.jpg?1783939779",
+      "sourceUrl": "https://scryfall.com/card/ths/85/erebos-god-of-the-dead",
+      "artist": "Peter Mohrbacher"
+    },
+    "incorrectCard": {
+      "name": "Bontu the Glorified",
+      "scryfallId": "4bc07386-909f-4946-9120-3acb58622e2f",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/4/b/4bc07386-909f-4946-9120-3acb58622e2f.jpg?1783936509",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/4/b/4bc07386-909f-4946-9120-3acb58622e2f.jpg?1783936509",
+      "sourceUrl": "https://scryfall.com/card/akh/82/bontu-the-glorified",
+      "artist": "Chase Stone"
+    },
+    "explanation": "Erebos, God of the Dead is native to Theros; Bontu the Glorified is from Amonkhet.",
+    "sourceUrl": "https://magic.wizards.com/en/story/theros-plane"
+  },
+  {
+    "id": "plane-18",
+    "category": "plane",
+    "difficulty": 3,
+    "affirmation": "From Amonkhet",
+    "correctCard": {
+      "name": "Hazoret the Fervent",
+      "scryfallId": "36ed9f9d-99a7-49f4-b0ad-d71355809d32",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/3/6/36ed9f9d-99a7-49f4-b0ad-d71355809d32.jpg?1783936487",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/3/6/36ed9f9d-99a7-49f4-b0ad-d71355809d32.jpg?1783936487",
+      "sourceUrl": "https://scryfall.com/card/akh/136/hazoret-the-fervent",
+      "artist": "Chase Stone"
+    },
+    "incorrectCard": {
+      "name": "Purphoros, God of the Forge",
+      "scryfallId": "7bf6baf2-d20b-467d-8929-abefcf7dfa99",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/7/b/7bf6baf2-d20b-467d-8929-abefcf7dfa99.jpg?1783939755",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/7/b/7bf6baf2-d20b-467d-8929-abefcf7dfa99.jpg?1783939755",
+      "sourceUrl": "https://scryfall.com/card/ths/135/purphoros-god-of-the-forge",
+      "artist": "Eric Deschamps"
+    },
+    "explanation": "Hazoret the Fervent is native to Amonkhet; Purphoros, God of the Forge is from Theros.",
+    "sourceUrl": "https://magic.wizards.com/en/news/making-magic/rabiah-scale-part-1-2018-11-12"
+  },
+  {
+    "id": "plane-19",
+    "category": "plane",
+    "difficulty": 3,
+    "affirmation": "From Kaldheim",
+    "correctCard": {
+      "name": "Toralf, God of Fury",
+      "scryfallId": "22a6a5f1-1405-4efb-af3e-e1f58d664e99",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/2/2/22a6a5f1-1405-4efb-af3e-e1f58d664e99.jpg?1783928227",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/2/2/22a6a5f1-1405-4efb-af3e-e1f58d664e99.jpg?1783928227",
+      "backImageUrl": "https://cards.scryfall.io/normal/back/2/2/22a6a5f1-1405-4efb-af3e-e1f58d664e99.jpg?1783928227",
+      "sourceUrl": "https://scryfall.com/card/khm/154/toralf-god-of-fury-toralfs-hammer",
+      "artist": "Tyler Jacobson"
+    },
+    "incorrectCard": {
+      "name": "Ilharg, the Raze-Boar",
+      "scryfallId": "c0109b60-09aa-4a03-92e7-0c651d976d51",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/c/0/c0109b60-09aa-4a03-92e7-0c651d976d51.jpg?1783933428",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/c/0/c0109b60-09aa-4a03-92e7-0c651d976d51.jpg?1783933428",
+      "sourceUrl": "https://scryfall.com/card/war/133/ilharg-the-raze-boar",
+      "artist": "Filip Burburan"
+    },
+    "explanation": "Toralf, God of Fury is native to Kaldheim; Ilharg, the Raze-Boar is from Ravnica.",
+    "sourceUrl": "https://magic.wizards.com/en/news/feature/legends-kaldheim-2021-01-21"
+  },
+  {
+    "id": "plane-20",
+    "category": "plane",
+    "difficulty": 3,
+    "affirmation": "From Dominaria",
+    "correctCard": {
+      "name": "Liliana Vess",
+      "scryfallId": "1662fcb1-f142-43ff-b682-6827dea2ff7e",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/1/6/1662fcb1-f142-43ff-b682-6827dea2ff7e.jpg?1783942888",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/1/6/1662fcb1-f142-43ff-b682-6827dea2ff7e.jpg?1783942888",
+      "sourceUrl": "https://scryfall.com/card/lrw/121/liliana-vess",
+      "artist": "Aleksi Briclot"
+    },
+    "incorrectCard": {
+      "name": "Sorin Markov",
+      "scryfallId": "29606aca-f23f-4dfe-b685-2065193109c8",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/2/9/29606aca-f23f-4dfe-b685-2065193109c8.jpg?1783942148",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/2/9/29606aca-f23f-4dfe-b685-2065193109c8.jpg?1783942148",
+      "sourceUrl": "https://scryfall.com/card/zen/111/sorin-markov",
+      "artist": "Michael Komarck"
+    },
+    "explanation": "Liliana Vess is native to Dominaria; Sorin Markov is from Innistrad.",
+    "sourceUrl": "https://magic.wizards.com/en/news/making-magic/choosing-your-battles-part-1"
+  },
+  {
+    "id": "plane-21",
+    "category": "plane",
+    "difficulty": 3,
+    "affirmation": "From Vryn",
+    "correctCard": {
+      "name": "Jace Beleren",
+      "scryfallId": "cdffb058-1af0-41bb-956a-ae10e092c389",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/c/d/cdffb058-1af0-41bb-956a-ae10e092c389.jpg?1783942901",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/c/d/cdffb058-1af0-41bb-956a-ae10e092c389.jpg?1783942901",
+      "sourceUrl": "https://scryfall.com/card/lrw/71/jace-beleren",
+      "artist": "Aleksi Briclot"
+    },
+    "incorrectCard": {
+      "name": "Ral Zarek",
+      "scryfallId": "fcdbb062-0b0b-4b4c-b4db-dd149f744baa",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/f/c/fcdbb062-0b0b-4b4c-b4db-dd149f744baa.jpg?1783940025",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/f/c/fcdbb062-0b0b-4b4c-b4db-dd149f744baa.jpg?1783940025",
+      "sourceUrl": "https://scryfall.com/card/dgm/94/ral-zarek",
+      "artist": "Eric Deschamps"
+    },
+    "explanation": "Jace Beleren is native to Vryn; Ral Zarek is from Ravnica.",
+    "sourceUrl": "https://magic.wizards.com/en/news/making-magic/choosing-your-battles-part-1"
+  },
+  {
+    "id": "plane-22",
+    "category": "plane",
+    "difficulty": 3,
+    "affirmation": "From Theros",
+    "correctCard": {
+      "name": "Gideon Jura",
+      "scryfallId": "e0440668-1b0e-437c-9e42-7166dd14dfe5",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/e/0/e0440668-1b0e-437c-9e42-7166dd14dfe5.jpg?1783942009",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/e/0/e0440668-1b0e-437c-9e42-7166dd14dfe5.jpg?1783942009",
+      "sourceUrl": "https://scryfall.com/card/roe/21/gideon-jura",
+      "artist": "Aleksi Briclot"
+    },
+    "incorrectCard": {
+      "name": "Elspeth Tirel",
+      "scryfallId": "ebe9116e-7b04-4f2a-aa67-89a42c6e1801",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/e/b/ebe9116e-7b04-4f2a-aa67-89a42c6e1801.jpg?1783941746",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/e/b/ebe9116e-7b04-4f2a-aa67-89a42c6e1801.jpg?1783941746",
+      "sourceUrl": "https://scryfall.com/card/som/6/elspeth-tirel",
+      "artist": "Michael Komarck"
+    },
+    "explanation": "Gideon Jura is native to Theros; Elspeth Tirel is from Capenna.",
+    "sourceUrl": "https://magic.wizards.com/en/story/theros-plane"
+  },
+  {
+    "id": "plane-23",
+    "category": "plane",
+    "difficulty": 3,
+    "affirmation": "From Zendikar",
+    "correctCard": {
+      "name": "Nahiri, the Harbinger",
+      "scryfallId": "84d70487-21d1-4897-ac20-2a996e893b5b",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/8/4/84d70487-21d1-4897-ac20-2a996e893b5b.jpg?1783937713",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/8/4/84d70487-21d1-4897-ac20-2a996e893b5b.jpg?1783937713",
+      "sourceUrl": "https://scryfall.com/card/soi/247/nahiri-the-harbinger",
+      "artist": "Aleksi Briclot"
+    },
+    "incorrectCard": {
+      "name": "Narset Transcendent",
+      "scryfallId": "4816d092-e34b-4397-8599-43d8e85a8f39",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/4/8/4816d092-e34b-4397-8599-43d8e85a8f39.jpg?1783938571",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/4/8/4816d092-e34b-4397-8599-43d8e85a8f39.jpg?1783938571",
+      "sourceUrl": "https://scryfall.com/card/dtk/225/narset-transcendent",
+      "artist": "Magali Villeneuve"
+    },
+    "explanation": "Nahiri, the Harbinger is native to Zendikar; Narset Transcendent is from Tarkir.",
+    "sourceUrl": "https://magic.wizards.com/en/story/zendikar-plane"
+  },
+  {
+    "id": "plane-24",
+    "category": "plane",
+    "difficulty": 3,
+    "affirmation": "From Tarkir",
+    "correctCard": {
+      "name": "Sarkhan Vol",
+      "scryfallId": "ce89ded2-db31-43c0-b00c-999d5d3fa5c6",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/c/e/ce89ded2-db31-43c0-b00c-999d5d3fa5c6.jpg?1783942540",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/c/e/ce89ded2-db31-43c0-b00c-999d5d3fa5c6.jpg?1783942540",
+      "sourceUrl": "https://scryfall.com/card/ala/191/sarkhan-vol",
+      "artist": "Daarken"
+    },
+    "incorrectCard": {
+      "name": "Koth of the Hammer",
+      "scryfallId": "af8b9c79-a161-4d7d-944d-82a44a5f2ab9",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/a/f/af8b9c79-a161-4d7d-944d-82a44a5f2ab9.jpg?1783941724",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/a/f/af8b9c79-a161-4d7d-944d-82a44a5f2ab9.jpg?1783941724",
+      "sourceUrl": "https://scryfall.com/card/som/94/koth-of-the-hammer",
+      "artist": "Jason Chan"
+    },
+    "explanation": "Sarkhan Vol is native to Tarkir; Koth of the Hammer is from Mirrodin.",
+    "sourceUrl": "https://magic.wizards.com/en/news/feature/planeswalkers-guide-khans-tarkir-part-2-2014-09-10"
+  },
+  {
+    "id": "plane-25",
+    "category": "plane",
+    "difficulty": 3,
+    "affirmation": "From Kamigawa",
+    "correctCard": {
+      "name": "Tamiyo, the Moon Sage",
+      "scryfallId": "b9398926-13b9-47b8-b66b-1ab9d06bb704",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/b/9/b9398926-13b9-47b8-b66b-1ab9d06bb704.jpg?1783940708",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/b/9/b9398926-13b9-47b8-b66b-1ab9d06bb704.jpg?1783940708",
+      "sourceUrl": "https://scryfall.com/card/avr/79/tamiyo-the-moon-sage",
+      "artist": "Eric Deschamps"
+    },
+    "incorrectCard": {
+      "name": "Narset, Parter of Veils",
+      "scryfallId": "8c39f9b4-02b9-4d44-b8d6-4fd02ebbb0c5",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/8/c/8c39f9b4-02b9-4d44-b8d6-4fd02ebbb0c5.jpg?1783933458",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/8/c/8c39f9b4-02b9-4d44-b8d6-4fd02ebbb0c5.jpg?1783933458",
+      "sourceUrl": "https://scryfall.com/card/war/61/narset-parter-of-veils",
+      "artist": "Magali Villeneuve"
+    },
+    "explanation": "Tamiyo, the Moon Sage is native to Kamigawa; Narset, Parter of Veils is from Tarkir.",
+    "sourceUrl": "https://magic.wizards.com/en/news/feature/checking-planeswalkers-2015-2015-08-19"
+  },
+  {
+    "id": "plane-26",
+    "category": "plane",
+    "difficulty": 3,
+    "affirmation": "From Ravnica",
+    "correctCard": {
+      "name": "Vraska the Unseen",
+      "scryfallId": "8971938c-cd26-4b83-96d7-1408cd0b0de6",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/8/9/8971938c-cd26-4b83-96d7-1408cd0b0de6.jpg?1783940329",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/8/9/8971938c-cd26-4b83-96d7-1408cd0b0de6.jpg?1783940329",
+      "sourceUrl": "https://scryfall.com/card/rtr/208/vraska-the-unseen",
+      "artist": "Aleksi Briclot"
+    },
+    "incorrectCard": {
+      "name": "Kiora, the Crashing Wave",
+      "scryfallId": "f77ac7fa-718d-425f-a0aa-2f8e2bfc0950",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/f/7/f77ac7fa-718d-425f-a0aa-2f8e2bfc0950.jpg?1783939525",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/f/7/f77ac7fa-718d-425f-a0aa-2f8e2bfc0950.jpg?1783939525",
+      "sourceUrl": "https://scryfall.com/card/bng/149/kiora-the-crashing-wave",
+      "artist": "Scott M. Fischer"
+    },
+    "explanation": "Vraska the Unseen is native to Ravnica; Kiora, the Crashing Wave is from Zendikar.",
+    "sourceUrl": "https://magic.wizards.com/en/news/feature/flavorful-guide-guilds-ravnica-2018-10-03"
+  },
+  {
+    "id": "plane-27",
+    "category": "plane",
+    "difficulty": 3,
+    "affirmation": "From Alara",
+    "correctCard": {
+      "name": "Ajani Goldmane",
+      "scryfallId": "2a1470a6-d09d-4a2a-84a6-d56e32ed237a",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/2/a/2a1470a6-d09d-4a2a-84a6-d56e32ed237a.jpg?1783942919",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/2/a/2a1470a6-d09d-4a2a-84a6-d56e32ed237a.jpg?1783942919",
+      "sourceUrl": "https://scryfall.com/card/lrw/1/ajani-goldmane",
+      "artist": "Aleksi Briclot"
+    },
+    "incorrectCard": {
+      "name": "Nahiri, the Lithomancer",
+      "scryfallId": "9a226eae-1c77-45a9-9115-f846b76681a3",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/9/a/9a226eae-1c77-45a9-9115-f846b76681a3.jpg?1783938873",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/9/a/9a226eae-1c77-45a9-9115-f846b76681a3.jpg?1783938873",
+      "sourceUrl": "https://scryfall.com/card/c14/10/nahiri-the-lithomancer",
+      "artist": "Eric Deschamps"
+    },
+    "explanation": "Ajani Goldmane is native to Alara; Nahiri, the Lithomancer is from Zendikar.",
+    "sourceUrl": "https://magic.wizards.com/en/news/making-magic/choosing-your-battles-part-2"
+  },
+  {
+    "id": "plane-28",
+    "category": "plane",
+    "difficulty": 3,
+    "affirmation": "From Innistrad",
+    "correctCard": {
+      "name": "Arlinn Kord",
+      "scryfallId": "b37aa12c-a6b3-4cf8-b5a4-0a999ff12d02",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/b/3/b37aa12c-a6b3-4cf8-b5a4-0a999ff12d02.jpg?1783937719",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/b/3/b37aa12c-a6b3-4cf8-b5a4-0a999ff12d02.jpg?1783937719",
+      "backImageUrl": "https://cards.scryfall.io/normal/back/b/3/b37aa12c-a6b3-4cf8-b5a4-0a999ff12d02.jpg?1783937719",
+      "sourceUrl": "https://scryfall.com/card/soi/243/arlinn-kord-arlinn-embraced-by-the-moon",
+      "artist": "Winona Nelson"
+    },
+    "incorrectCard": {
+      "name": "Vivien Reid",
+      "scryfallId": "681fbd66-b622-4f20-a860-f101aff21109",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/6/8/681fbd66-b622-4f20-a860-f101aff21109.jpg?1783934525",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/6/8/681fbd66-b622-4f20-a860-f101aff21109.jpg?1783934525",
+      "sourceUrl": "https://scryfall.com/card/m19/208/vivien-reid",
+      "artist": "Anna Steinbauer"
+    },
+    "explanation": "Arlinn Kord is native to Innistrad; Vivien Reid is from Skalla.",
+    "sourceUrl": "https://magic.wizards.com/en/story/innistrad-plane"
+  },
+  {
+    "id": "plane-29",
+    "category": "plane",
+    "difficulty": 3,
+    "affirmation": "From Mirrodin",
+    "correctCard": {
+      "name": "Koth of the Hammer",
+      "scryfallId": "af8b9c79-a161-4d7d-944d-82a44a5f2ab9",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/a/f/af8b9c79-a161-4d7d-944d-82a44a5f2ab9.jpg?1783941724",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/a/f/af8b9c79-a161-4d7d-944d-82a44a5f2ab9.jpg?1783941724",
+      "sourceUrl": "https://scryfall.com/card/som/94/koth-of-the-hammer",
+      "artist": "Jason Chan"
+    },
+    "incorrectCard": {
+      "name": "Daretti, Scrap Savant",
+      "scryfallId": "cda40e31-ba99-4565-ad92-7c687ff44bd9",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/c/d/cda40e31-ba99-4565-ad92-7c687ff44bd9.jpg?1783938867",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/c/d/cda40e31-ba99-4565-ad92-7c687ff44bd9.jpg?1783938867",
+      "sourceUrl": "https://scryfall.com/card/c14/33/daretti-scrap-savant",
+      "artist": "Dan Murayama Scott"
+    },
+    "explanation": "Koth of the Hammer is native to Mirrodin; Daretti, Scrap Savant is from Fiora.",
+    "sourceUrl": "https://magic.wizards.com/en/story/mirrodin-plane"
+  },
+  {
+    "id": "plane-30",
+    "category": "plane",
+    "difficulty": 3,
+    "affirmation": "From Avishkar",
+    "correctCard": {
+      "name": "Chandra Nalaar",
+      "scryfallId": "317e7ab7-7639-4877-aae2-3746563f2ec9",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/3/1/317e7ab7-7639-4877-aae2-3746563f2ec9.jpg?1783942878",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/3/1/317e7ab7-7639-4877-aae2-3746563f2ec9.jpg?1783942878",
+      "sourceUrl": "https://scryfall.com/card/lrw/159/chandra-nalaar",
+      "artist": "Aleksi Briclot"
+    },
+    "incorrectCard": {
+      "name": "Jaya Ballard",
+      "scryfallId": "fa25fedc-6038-48c8-b42a-817ac186492e",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/f/a/fa25fedc-6038-48c8-b42a-817ac186492e.jpg?1783934991",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/f/a/fa25fedc-6038-48c8-b42a-817ac186492e.jpg?1783934991",
+      "sourceUrl": "https://scryfall.com/card/dom/132/jaya-ballard",
+      "artist": "Magali Villeneuve"
+    },
+    "explanation": "Chandra Nalaar is native to Avishkar; Jaya Ballard is from Dominaria. Avishkar was formerly called Kaladesh.",
+    "sourceUrl": "https://magic.wizards.com/en/news/feature/planeswalkers-guide-to-aetherdrift-part-1"
+  },
+  {
+    "id": "plane-31",
+    "category": "plane",
+    "difficulty": 3,
+    "affirmation": "From Amonkhet",
+    "correctCard": {
+      "name": "Samut, the Tested",
+      "scryfallId": "09f06f55-7918-46c4-80ff-0bf39e091a4a",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/0/9/09f06f55-7918-46c4-80ff-0bf39e091a4a.jpg?1783936008",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/0/9/09f06f55-7918-46c4-80ff-0bf39e091a4a.jpg?1783936008",
+      "sourceUrl": "https://scryfall.com/card/hou/144/samut-the-tested",
+      "artist": "Aleksi Briclot"
+    },
+    "incorrectCard": {
+      "name": "Huatli, Warrior Poet",
+      "scryfallId": "a0cc61ba-e91a-4b30-841c-cae8dd288b40",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/a/0/a0cc61ba-e91a-4b30-841c-cae8dd288b40.jpg?1783935711",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/a/0/a0cc61ba-e91a-4b30-841c-cae8dd288b40.jpg?1783935711",
+      "sourceUrl": "https://scryfall.com/card/xln/224/huatli-warrior-poet",
+      "artist": "Tyler Jacobson"
+    },
+    "explanation": "Samut, the Tested is native to Amonkhet; Huatli, Warrior Poet is from Ixalan.",
+    "sourceUrl": "https://magic.wizards.com/en/news/making-magic/rabiah-scale-part-1-2018-11-12"
+  },
+  {
+    "id": "plane-32",
+    "category": "plane",
+    "difficulty": 3,
+    "affirmation": "From Ixalan",
+    "correctCard": {
+      "name": "Huatli, Radiant Champion",
+      "scryfallId": "39bcc48a-efdb-443f-93b8-bc0b54aa0eb8",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/3/9/39bcc48a-efdb-443f-93b8-bc0b54aa0eb8.jpg?1783935274",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/3/9/39bcc48a-efdb-443f-93b8-bc0b54aa0eb8.jpg?1783935274",
+      "sourceUrl": "https://scryfall.com/card/rix/159/huatli-radiant-champion",
+      "artist": "Chris Rahn"
+    },
+    "incorrectCard": {
+      "name": "Saheeli Rai",
+      "scryfallId": "94b38464-39cd-4ee6-b9bf-a0bc1e128d9a",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/9/4/94b38464-39cd-4ee6-b9bf-a0bc1e128d9a.jpg?1783937167",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/9/4/94b38464-39cd-4ee6-b9bf-a0bc1e128d9a.jpg?1783937167",
+      "sourceUrl": "https://scryfall.com/card/kld/186/saheeli-rai",
+      "artist": "Willian Murai"
+    },
+    "explanation": "Huatli, Radiant Champion is native to Ixalan; Saheeli Rai is from Avishkar.",
+    "sourceUrl": "https://magic.wizards.com/en/news/feature/planeswalkers-guide-to-the-lost-caverns-of-ixalan"
+  },
+  {
+    "id": "plane-33",
+    "category": "plane",
+    "difficulty": 3,
+    "affirmation": "From Eldraine",
+    "correctCard": {
+      "name": "Rowan Kenrith",
+      "scryfallId": "789e690b-e4f3-499e-aa58-97c3b63b8d32",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/7/8/789e690b-e4f3-499e-aa58-97c3b63b8d32.jpg?1783934879",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/7/8/789e690b-e4f3-499e-aa58-97c3b63b8d32.jpg?1783934879",
+      "sourceUrl": "https://scryfall.com/card/bbd/2/rowan-kenrith",
+      "artist": "Anna Steinbauer"
+    },
+    "incorrectCard": {
+      "name": "Chandra, Torch of Defiance",
+      "scryfallId": "ff8086cd-b868-4f4e-823e-2635ad7ebc07",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/f/f/ff8086cd-b868-4f4e-823e-2635ad7ebc07.jpg?1783937196",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/f/f/ff8086cd-b868-4f4e-823e-2635ad7ebc07.jpg?1783937196",
+      "sourceUrl": "https://scryfall.com/card/kld/110/chandra-torch-of-defiance",
+      "artist": "Magali Villeneuve"
+    },
+    "explanation": "Rowan Kenrith is native to Eldraine; Chandra, Torch of Defiance is from Avishkar.",
+    "sourceUrl": "https://magic.wizards.com/en/news/making-magic/choosing-your-battles-part-1"
+  },
+  {
+    "id": "plane-34",
+    "category": "plane",
+    "difficulty": 3,
+    "affirmation": "From Kaldheim",
+    "correctCard": {
+      "name": "Tyvar Kell",
+      "scryfallId": "8d18008f-10d2-4cdf-b4b5-7675782a8b0d",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/8/d/8d18008f-10d2-4cdf-b4b5-7675782a8b0d.jpg?1783928203",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/8/d/8d18008f-10d2-4cdf-b4b5-7675782a8b0d.jpg?1783928203",
+      "sourceUrl": "https://scryfall.com/card/khm/198/tyvar-kell",
+      "artist": "Chris Rallis"
+    },
+    "incorrectCard": {
+      "name": "Nissa Revane",
+      "scryfallId": "1b4c26ab-0f7b-4163-b9e4-a415b91352a6",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/1/b/1b4c26ab-0f7b-4163-b9e4-a415b91352a6.jpg?1783942134",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/1/b/1b4c26ab-0f7b-4163-b9e4-a415b91352a6.jpg?1783942134",
+      "sourceUrl": "https://scryfall.com/card/zen/170/nissa-revane",
+      "artist": "Jaime Jones"
+    },
+    "explanation": "Tyvar Kell is native to Kaldheim; Nissa Revane is from Zendikar.",
+    "sourceUrl": "https://magic.wizards.com/en/news/feature/legends-kaldheim-2021-01-21"
+  },
+  {
+    "id": "lore-01",
+    "category": "lore",
+    "difficulty": 4,
+    "affirmation": "Imprisoned the Eldrazi",
+    "correctCard": {
+      "name": "Ugin, the Spirit Dragon",
+      "scryfallId": "58c1e824-c8a9-4312-8e4c-a29a26d189a4",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/5/8/58c1e824-c8a9-4312-8e4c-a29a26d189a4.jpg?1783938716",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/5/8/58c1e824-c8a9-4312-8e4c-a29a26d189a4.jpg?1783938716",
+      "sourceUrl": "https://scryfall.com/card/frf/1/ugin-the-spirit-dragon",
+      "artist": "Raymond Swanland"
+    },
+    "incorrectCard": {
+      "name": "Nicol Bolas, Planeswalker",
+      "scryfallId": "48ee3939-bc12-4275-a446-9de36f0b4672",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/4/8/48ee3939-bc12-4275-a446-9de36f0b4672.jpg?1783942466",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/4/8/48ee3939-bc12-4275-a446-9de36f0b4672.jpg?1783942466",
+      "sourceUrl": "https://scryfall.com/card/con/120/nicol-bolas-planeswalker",
+      "artist": "D. Alexander Gregory"
+    },
+    "explanation": "Ugin helped Nahiri and Sorin bind the Eldrazi on Zendikar. Bolas did not build that prison.",
+    "sourceUrl": "https://magic.wizards.com/en/news/magic-story/battle-zendikar-story-summary-2015-12-23"
+  },
+  {
+    "id": "lore-02",
+    "category": "lore",
+    "difficulty": 4,
+    "affirmation": "Created Avacyn",
+    "correctCard": {
+      "name": "Sorin Markov",
+      "scryfallId": "29606aca-f23f-4dfe-b685-2065193109c8",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/2/9/29606aca-f23f-4dfe-b685-2065193109c8.jpg?1783942148",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/2/9/29606aca-f23f-4dfe-b685-2065193109c8.jpg?1783942148",
+      "sourceUrl": "https://scryfall.com/card/zen/111/sorin-markov",
+      "artist": "Michael Komarck"
+    },
+    "incorrectCard": {
+      "name": "Edgar Markov",
+      "scryfallId": "8d94b8ec-ecda-43c8-a60e-1ba33e6a54a4",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/8/d/8d94b8ec-ecda-43c8-a60e-1ba33e6a54a4.jpg?1783935938",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/8/d/8d94b8ec-ecda-43c8-a60e-1ba33e6a54a4.jpg?1783935938",
+      "sourceUrl": "https://scryfall.com/card/c17/36/edgar-markov",
+      "artist": "Volkan Baǵa"
+    },
+    "explanation": "Sorin created Avacyn to protect the humans of Innistrad. Edgar is his grandfather, not her creator.",
+    "sourceUrl": "https://magic.wizards.com/en/story/innistrad-plane"
+  },
+  {
+    "id": "lore-03",
+    "category": "lore",
+    "difficulty": 4,
+    "affirmation": "Summoned Emrakul",
+    "correctCard": {
+      "name": "Nahiri, the Harbinger",
+      "scryfallId": "84d70487-21d1-4897-ac20-2a996e893b5b",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/8/4/84d70487-21d1-4897-ac20-2a996e893b5b.jpg?1783937713",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/8/4/84d70487-21d1-4897-ac20-2a996e893b5b.jpg?1783937713",
+      "sourceUrl": "https://scryfall.com/card/soi/247/nahiri-the-harbinger",
+      "artist": "Aleksi Briclot"
+    },
+    "incorrectCard": {
+      "name": "Liliana, the Last Hope",
+      "scryfallId": "fa6ac7d2-0127-49a8-b7d2-a38308d3c27b",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/f/a/fa6ac7d2-0127-49a8-b7d2-a38308d3c27b.jpg?1783937482",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/f/a/fa6ac7d2-0127-49a8-b7d2-a38308d3c27b.jpg?1783937482",
+      "sourceUrl": "https://scryfall.com/card/emn/93/liliana-the-last-hope",
+      "artist": "Anna Steinbauer"
+    },
+    "explanation": "Nahiri lured Emrakul to Innistrad for revenge against Sorin. Liliana fought the ensuing invasion.",
+    "sourceUrl": "https://magic.wizards.com/en/news/feature/planeswalkers-guide-to-innistrad-midnight-hunt"
+  },
+  {
+    "id": "lore-04",
+    "category": "lore",
+    "difficulty": 4,
+    "affirmation": "Imprisoned in moon",
+    "correctCard": {
+      "name": "Emrakul, the Promised End",
+      "scryfallId": "8d74a469-c71d-4773-99d3-5456b31df424",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/8/d/8d74a469-c71d-4773-99d3-5456b31df424.jpg?1783937526",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/8/d/8d74a469-c71d-4773-99d3-5456b31df424.jpg?1783937526",
+      "sourceUrl": "https://scryfall.com/card/emn/6/emrakul-the-promised-end",
+      "artist": "Jaime Jones"
+    },
+    "incorrectCard": {
+      "name": "Kozilek, the Great Distortion",
+      "scryfallId": "f06fc6e0-b22c-40d3-bb53-d5ec400d921c",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/f/0/f06fc6e0-b22c-40d3-bb53-d5ec400d921c.jpg?1783937930",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/f/0/f06fc6e0-b22c-40d3-bb53-d5ec400d921c.jpg?1783937930",
+      "sourceUrl": "https://scryfall.com/card/ogw/4/kozilek-the-great-distortion",
+      "artist": "Aleksi Briclot"
+    },
+    "explanation": "Emrakul was sealed inside Innistrad's moon with Tamiyo's spell. Kozilek was defeated on Zendikar.",
+    "sourceUrl": "https://magic.wizards.com/en/news/making-magic/eldritch-perfect-part-1-2016-07-11"
+  },
+  {
+    "id": "lore-05",
+    "category": "lore",
+    "difficulty": 4,
+    "affirmation": "Created Karn",
+    "correctCard": {
+      "name": "Urza, Lord High Artificer",
+      "scryfallId": "9e7fb3c0-5159-4d1f-8490-ce4c9a60f567",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/9/e/9e7fb3c0-5159-4d1f-8490-ce4c9a60f567.jpg?1783933135",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/9/e/9e7fb3c0-5159-4d1f-8490-ce4c9a60f567.jpg?1783933135",
+      "sourceUrl": "https://scryfall.com/card/mh1/75/urza-lord-high-artificer",
+      "artist": "Grzegorz Rutkowski"
+    },
+    "incorrectCard": {
+      "name": "Mishra, Artificer Prodigy",
+      "scryfallId": "d5deaec5-499d-4e19-b879-8bcd1dc35f3e",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/d/5/d5deaec5-499d-4e19-b879-8bcd1dc35f3e.jpg?1783943201",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/d/5/d5deaec5-499d-4e19-b879-8bcd1dc35f3e.jpg?1783943201",
+      "sourceUrl": "https://scryfall.com/card/tsp/243/mishra-artificer-prodigy",
+      "artist": "Scott M. Fischer"
+    },
+    "explanation": "Urza created the silver golem Karn. Mishra was Urza's brother, not Karn's creator.",
+    "sourceUrl": "https://magic.wizards.com/en/story/karn-planeswalker"
+  },
+  {
+    "id": "lore-06",
+    "category": "lore",
+    "difficulty": 4,
+    "affirmation": "Father of Machines",
+    "correctCard": {
+      "name": "Yawgmoth, Thran Physician",
+      "scryfallId": "8690cbcc-f8fd-41f7-9e28-e61c12b04014",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/8/6/8690cbcc-f8fd-41f7-9e28-e61c12b04014.jpg?1783933118",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/8/6/8690cbcc-f8fd-41f7-9e28-e61c12b04014.jpg?1783933118",
+      "sourceUrl": "https://scryfall.com/card/mh1/116/yawgmoth-thran-physician",
+      "artist": "Mark Winters"
+    },
+    "incorrectCard": {
+      "name": "Gix, Yawgmoth Praetor",
+      "scryfallId": "2c76f7e0-37e7-4e87-93a3-a25ba0674645",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/2/c/2c76f7e0-37e7-4e87-93a3-a25ba0674645.jpg?1783920090",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/2/c/2c76f7e0-37e7-4e87-93a3-a25ba0674645.jpg?1783920090",
+      "sourceUrl": "https://scryfall.com/card/bro/95/gix-yawgmoth-praetor",
+      "artist": "Anna Podedworna"
+    },
+    "explanation": "Yawgmoth ruled Old Phyrexia as the Father of Machines. Gix was one of his praetors.",
+    "sourceUrl": "https://magic.wizards.com/en/news/feature/planeswalkers-guide-to-phyrexia-all-will-be-one"
+  },
+  {
+    "id": "lore-07",
+    "category": "lore",
+    "difficulty": 4,
+    "affirmation": "Was compleated",
+    "correctCard": {
+      "name": "Ajani Steadfast",
+      "scryfallId": "f9302ba8-7ff2-4eaa-a32d-eedd94f0bb79",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/f/9/f9302ba8-7ff2-4eaa-a32d-eedd94f0bb79.jpg?1783939205",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/f/9/f9302ba8-7ff2-4eaa-a32d-eedd94f0bb79.jpg?1783939205",
+      "sourceUrl": "https://scryfall.com/card/m15/1/ajani-steadfast",
+      "artist": "Chris Rahn"
+    },
+    "incorrectCard": {
+      "name": "Teferi, Hero of Dominaria",
+      "scryfallId": "5d10b752-d9cb-419d-a5c4-d4ee1acb655e",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/5/d/5d10b752-d9cb-419d-a5c4-d4ee1acb655e.jpg?1783934963",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/5/d/5d10b752-d9cb-419d-a5c4-d4ee1acb655e.jpg?1783934963",
+      "sourceUrl": "https://scryfall.com/card/dom/207/teferi-hero-of-dominaria",
+      "artist": "Chris Rallis"
+    },
+    "explanation": "Ajani was compleated during Dominaria United, then later cured. Teferi was not compleated.",
+    "sourceUrl": "https://magic.wizards.com/en/news/feature/legends-youll-find-dominaria-united-2022-09-01"
+  },
+  {
+    "id": "lore-08",
+    "category": "lore",
+    "difficulty": 4,
+    "affirmation": "Compleated first",
+    "correctCard": {
+      "name": "Tamiyo, Field Researcher",
+      "scryfallId": "9f9aced7-9ae9-432f-b8c0-caac9cad098b",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/9/f/9f9aced7-9ae9-432f-b8c0-caac9cad098b.jpg?1783937424",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/9/f/9f9aced7-9ae9-432f-b8c0-caac9cad098b.jpg?1783937424",
+      "sourceUrl": "https://scryfall.com/card/emn/190/tamiyo-field-researcher",
+      "artist": "Tianhua X"
+    },
+    "incorrectCard": {
+      "name": "Nissa, Who Shakes the World",
+      "scryfallId": "f857bbe4-5619-4733-a0c7-69700f2ef4f3",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/f/8/f857bbe4-5619-4733-a0c7-69700f2ef4f3.jpg?1783933410",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/f/8/f857bbe4-5619-4733-a0c7-69700f2ef4f3.jpg?1783933410",
+      "sourceUrl": "https://scryfall.com/card/war/169/nissa-who-shakes-the-world",
+      "artist": "Chris Rallis"
+    },
+    "explanation": "Tamiyo became the first successfully compleated planeswalker in Neon Dynasty, before Nissa's compleation.",
+    "sourceUrl": "https://magic.wizards.com/en/news/feature/kamigawa-neon-dynastys-booster-fun-lights-it-2022-01-27"
+  },
+  {
+    "id": "lore-09",
+    "category": "lore",
+    "difficulty": 4,
+    "affirmation": "Liliana's creditor",
+    "correctCard": {
+      "name": "Griselbrand",
+      "scryfallId": "b51666ae-2aef-4cb1-9cd4-44aec81530f8",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/b/5/b51666ae-2aef-4cb1-9cd4-44aec81530f8.jpg?1783940699",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/b/5/b51666ae-2aef-4cb1-9cd4-44aec81530f8.jpg?1783940699",
+      "sourceUrl": "https://scryfall.com/card/avr/106/griselbrand",
+      "artist": "Igor Kieryluk"
+    },
+    "incorrectCard": {
+      "name": "Rakdos, Lord of Riots",
+      "scryfallId": "04f3db71-802f-488c-b40d-ac90df2d660a",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/0/4/04f3db71-802f-488c-b40d-ac90df2d660a.jpg?1783940334",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/0/4/04f3db71-802f-488c-b40d-ac90df2d660a.jpg?1783940334",
+      "sourceUrl": "https://scryfall.com/card/rtr/187/rakdos-lord-of-riots",
+      "artist": "Vincent Proce"
+    },
+    "explanation": "Griselbrand was one of the four demons in Liliana's pact. Rakdos was not one of those creditors.",
+    "sourceUrl": "https://magic.wizards.com/en/news/making-magic/stories-dominaria-part-1-2018-04-16"
+  },
+  {
+    "id": "lore-10",
+    "category": "lore",
+    "difficulty": 4,
+    "affirmation": "Died saving Liliana",
+    "correctCard": {
+      "name": "Gideon Blackblade",
+      "scryfallId": "071421ba-b54a-4510-9065-ace62368d3cb",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/0/7/071421ba-b54a-4510-9065-ace62368d3cb.jpg?1783933492",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/0/7/071421ba-b54a-4510-9065-ace62368d3cb.jpg?1783933492",
+      "sourceUrl": "https://scryfall.com/card/med/WS2/gideon-blackblade",
+      "artist": "Kieran Yanner"
+    },
+    "incorrectCard": {
+      "name": "Jace, the Mind Sculptor",
+      "scryfallId": "0e606072-a3aa-4300-ba90-ec92a721fa76",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/0/e/0e606072-a3aa-4300-ba90-ec92a721fa76.jpg?1792506267",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/0/e/0e606072-a3aa-4300-ba90-ec92a721fa76.jpg?1792506267",
+      "sourceUrl": "https://scryfall.com/card/wwk/31/jace-the-mind-sculptor",
+      "artist": "Jason Chan"
+    },
+    "explanation": "Gideon gave his life to save Liliana from the consequences of defying Bolas. Jace did not make that sacrifice.",
+    "sourceUrl": "https://magic.wizards.com/en/news/magic-story/the-legends-of-reality-fracture"
+  },
+  {
+    "id": "lore-11",
+    "category": "lore",
+    "difficulty": 4,
+    "affirmation": "Founded Izzet",
+    "correctCard": {
+      "name": "Niv-Mizzet, the Firemind",
+      "scryfallId": "5994d98a-090b-4203-b44f-b6517b6a83ea",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/5/9/5994d98a-090b-4203-b44f-b6517b6a83ea.jpg?1783943476",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/5/9/5994d98a-090b-4203-b44f-b6517b6a83ea.jpg?1783943476",
+      "sourceUrl": "https://scryfall.com/card/gpt/123/niv-mizzet-the-firemind",
+      "artist": "Todd Lockwood"
+    },
+    "incorrectCard": {
+      "name": "Ral Zarek",
+      "scryfallId": "fcdbb062-0b0b-4b4c-b4db-dd149f744baa",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/f/c/fcdbb062-0b0b-4b4c-b4db-dd149f744baa.jpg?1783940025",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/f/c/fcdbb062-0b0b-4b4c-b4db-dd149f744baa.jpg?1783940025",
+      "sourceUrl": "https://scryfall.com/card/dgm/94/ral-zarek",
+      "artist": "Eric Deschamps"
+    },
+    "explanation": "Niv-Mizzet is the Izzet League's parun, or founder. Ral is a much later Izzet leader.",
+    "sourceUrl": "https://magic.wizards.com/en/news/feature/flavorful-guide-guilds-ravnica-2018-10-03"
+  },
+  {
+    "id": "lore-12",
+    "category": "lore",
+    "difficulty": 4,
+    "affirmation": "Founded Dimir",
+    "correctCard": {
+      "name": "Szadek, Lord of Secrets",
+      "scryfallId": "2882793e-5d7d-47f0-9308-652a5e036c2c",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/2/8/2882793e-5d7d-47f0-9308-652a5e036c2c.jpg?1783943610",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/2/8/2882793e-5d7d-47f0-9308-652a5e036c2c.jpg?1783943610",
+      "sourceUrl": "https://scryfall.com/card/rav/234/szadek-lord-of-secrets",
+      "artist": "Donato Giancola"
+    },
+    "incorrectCard": {
+      "name": "Lazav, Dimir Mastermind",
+      "scryfallId": "69c8fcdb-4798-4961-995a-e128a3ff431a",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/6/9/69c8fcdb-4798-4961-995a-e128a3ff431a.jpg?1783940106",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/6/9/69c8fcdb-4798-4961-995a-e128a3ff431a.jpg?1783940106",
+      "sourceUrl": "https://scryfall.com/card/gtc/174/lazav-dimir-mastermind",
+      "artist": "David Rapoza"
+    },
+    "explanation": "Szadek founded House Dimir. Lazav became its guildmaster much later.",
+    "sourceUrl": "https://magic.wizards.com/en/news/feature/flavorful-guide-guilds-ravnica-2018-10-03"
+  },
+  {
+    "id": "lore-13",
+    "category": "lore",
+    "difficulty": 4,
+    "affirmation": "Founded Boros",
+    "correctCard": {
+      "name": "Razia, Boros Archangel",
+      "scryfallId": "c4580cc4-ee26-41d9-a81c-91505c9e2a99",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/c/4/c4580cc4-ee26-41d9-a81c-91505c9e2a99.jpg?1783943615",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/c/4/c4580cc4-ee26-41d9-a81c-91505c9e2a99.jpg?1783943615",
+      "sourceUrl": "https://scryfall.com/card/rav/223/razia-boros-archangel",
+      "artist": "Donato Giancola"
+    },
+    "incorrectCard": {
+      "name": "Aurelia, the Warleader",
+      "scryfallId": "4ec18e35-05e4-4bfc-b32b-c3e71c95a71d",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/4/e/4ec18e35-05e4-4bfc-b32b-c3e71c95a71d.jpg?1783940113",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/4/e/4ec18e35-05e4-4bfc-b32b-c3e71c95a71d.jpg?1783940113",
+      "sourceUrl": "https://scryfall.com/card/gtc/143/aurelia-the-warleader",
+      "artist": "Slawomir Maniak"
+    },
+    "explanation": "Razia was the founding angel of the Boros Legion. Aurelia is a later guildmaster.",
+    "sourceUrl": "https://magic.wizards.com/en/news/feature/flavorful-guide-guilds-ravnica-2018-10-03"
+  },
+  {
+    "id": "lore-14",
+    "category": "lore",
+    "difficulty": 4,
+    "affirmation": "Was Living Guildpact",
+    "correctCard": {
+      "name": "Jace, Architect of Thought",
+      "scryfallId": "d4df3a38-678e-42dc-a3fd-d1d399368f07",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/d/4/d4df3a38-678e-42dc-a3fd-d1d399368f07.jpg?1783940367",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/d/4/d4df3a38-678e-42dc-a3fd-d1d399368f07.jpg?1783940367",
+      "sourceUrl": "https://scryfall.com/card/rtr/44/jace-architect-of-thought",
+      "artist": "Jaime Jones"
+    },
+    "incorrectCard": {
+      "name": "Ral Zarek",
+      "scryfallId": "fcdbb062-0b0b-4b4c-b4db-dd149f744baa",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/f/c/fcdbb062-0b0b-4b4c-b4db-dd149f744baa.jpg?1783940025",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/f/c/fcdbb062-0b0b-4b4c-b4db-dd149f744baa.jpg?1783940025",
+      "sourceUrl": "https://scryfall.com/card/dgm/94/ral-zarek",
+      "artist": "Eric Deschamps"
+    },
+    "explanation": "Jace became the Living Guildpact after completing the Implicit Maze. Ral did not hold that role.",
+    "sourceUrl": "https://magic.wizards.com/en/news/feature/flavorful-guide-guilds-ravnica-allegiance-2019-02-07"
+  },
+  {
+    "id": "lore-15",
+    "category": "lore",
+    "difficulty": 4,
+    "affirmation": "Created the Guildpact",
+    "correctCard": {
+      "name": "Azor, the Lawbringer",
+      "scryfallId": "30dc237e-b28a-4b65-9790-6b434828bf2e",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/3/0/30dc237e-b28a-4b65-9790-6b434828bf2e.jpg?1783935277",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/3/0/30dc237e-b28a-4b65-9790-6b434828bf2e.jpg?1783935277",
+      "sourceUrl": "https://scryfall.com/card/rix/154/azor-the-lawbringer",
+      "artist": "Ryan Pancoast"
+    },
+    "incorrectCard": {
+      "name": "Isperia, Supreme Judge",
+      "scryfallId": "b2cce2d4-3944-4ff0-98e8-80f19697f108",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/b/2/b2cce2d4-3944-4ff0-98e8-80f19697f108.jpg?1783940339",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/b/2/b2cce2d4-3944-4ff0-98e8-80f19697f108.jpg?1783940339",
+      "sourceUrl": "https://scryfall.com/card/rtr/171/isperia-supreme-judge",
+      "artist": "Scott M. Fischer"
+    },
+    "explanation": "Azor wrote the original Guildpact and founded the Azorius. Isperia led the guild later.",
+    "sourceUrl": "https://magic.wizards.com/en/news/making-magic/rivals-no-other-part-1-2018-01-08"
+  },
+  {
+    "id": "lore-16",
+    "category": "lore",
+    "difficulty": 4,
+    "affirmation": "Served Bolas",
+    "correctCard": {
+      "name": "Sarkhan the Mad",
+      "scryfallId": "26c1ba92-556e-4da9-8e3a-a4a82612cb29",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/2/6/26c1ba92-556e-4da9-8e3a-a4a82612cb29.jpg?1783941958",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/2/6/26c1ba92-556e-4da9-8e3a-a4a82612cb29.jpg?1783941958",
+      "sourceUrl": "https://scryfall.com/card/roe/214/sarkhan-the-mad",
+      "artist": "Chippy"
+    },
+    "incorrectCard": {
+      "name": "Ugin, the Spirit Dragon",
+      "scryfallId": "58c1e824-c8a9-4312-8e4c-a29a26d189a4",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/5/8/58c1e824-c8a9-4312-8e4c-a29a26d189a4.jpg?1783938716",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/5/8/58c1e824-c8a9-4312-8e4c-a29a26d189a4.jpg?1783938716",
+      "sourceUrl": "https://scryfall.com/card/frf/1/ugin-the-spirit-dragon",
+      "artist": "Raymond Swanland"
+    },
+    "explanation": "Sarkhan served Nicol Bolas and guarded the Eye of Ugin at his command. Ugin opposed his twin.",
+    "sourceUrl": "https://magic.wizards.com/en/news/magic-story/the-madness-of-sarkhan"
+  },
+  {
+    "id": "lore-17",
+    "category": "lore",
+    "difficulty": 4,
+    "affirmation": "Ugin's twin",
+    "correctCard": {
+      "name": "Nicol Bolas, the Ravager",
+      "scryfallId": "7b215968-93a6-4278-ac61-4e3e8c3c3943",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/7/b/7b215968-93a6-4278-ac61-4e3e8c3c3943.jpg?1783934524",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/7/b/7b215968-93a6-4278-ac61-4e3e8c3c3943.jpg?1783934524",
+      "backImageUrl": "https://cards.scryfall.io/normal/back/7/b/7b215968-93a6-4278-ac61-4e3e8c3c3943.jpg?1783934524",
+      "sourceUrl": "https://scryfall.com/card/m19/218/nicol-bolas-the-ravager-nicol-bolas-the-arisen",
+      "artist": "Svetlin Velinov"
+    },
+    "incorrectCard": {
+      "name": "Chromium, the Mutable",
+      "scryfallId": "50c1de2c-1acc-47c8-9b5e-a9dae3da8a49",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/5/0/50c1de2c-1acc-47c8-9b5e-a9dae3da8a49.jpg?1783934522",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/5/0/50c1de2c-1acc-47c8-9b5e-a9dae3da8a49.jpg?1783934522",
+      "sourceUrl": "https://scryfall.com/card/m19/214/chromium-the-mutable",
+      "artist": "Chase Stone"
+    },
+    "explanation": "Nicol Bolas and Ugin are twins. Chromium belongs to their wider Elder Dragon family.",
+    "sourceUrl": "https://magic.wizards.com/en/story/ugin-planeswalker"
+  },
+  {
+    "id": "lore-18",
+    "category": "lore",
+    "difficulty": 4,
+    "affirmation": "Huatli's partner",
+    "correctCard": {
+      "name": "Saheeli, Sublime Artificer",
+      "scryfallId": "5a10b543-d5d4-42a8-9ee8-dada59a2ad7e",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/5/a/5a10b543-d5d4-42a8-9ee8-dada59a2ad7e.jpg?1783933375",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/5/a/5a10b543-d5d4-42a8-9ee8-dada59a2ad7e.jpg?1783933375",
+      "sourceUrl": "https://scryfall.com/card/war/234/saheeli-sublime-artificer",
+      "artist": "Wesley Burt"
+    },
+    "incorrectCard": {
+      "name": "Narset Transcendent",
+      "scryfallId": "4816d092-e34b-4397-8599-43d8e85a8f39",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/4/8/4816d092-e34b-4397-8599-43d8e85a8f39.jpg?1783938571",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/4/8/4816d092-e34b-4397-8599-43d8e85a8f39.jpg?1783938571",
+      "sourceUrl": "https://scryfall.com/card/dtk/225/narset-transcendent",
+      "artist": "Magali Villeneuve"
+    },
+    "explanation": "Saheeli and Huatli are romantic partners. Narset is not Huatli's partner.",
+    "sourceUrl": "https://magic.wizards.com/en/news/magic-story/the-legends-of-reality-fracture"
+  },
+  {
+    "id": "lore-19",
+    "category": "lore",
+    "difficulty": 4,
+    "affirmation": "Urza's brother",
+    "correctCard": {
+      "name": "Mishra, Claimed by Gix",
+      "scryfallId": "a469d7ec-42de-45de-9d8f-469bb979de58",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/a/4/a469d7ec-42de-45de-9d8f-469bb979de58.jpg?1783920028",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/a/4/a469d7ec-42de-45de-9d8f-469bb979de58.jpg?1783920028",
+      "sourceUrl": "https://scryfall.com/card/bro/216/mishra-claimed-by-gix",
+      "artist": "Chris Rahn"
+    },
+    "incorrectCard": {
+      "name": "Tawnos, Urza's Apprentice",
+      "scryfallId": "a031a6c1-d7d1-4980-ac8e-30440ff4408f",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/a/0/a031a6c1-d7d1-4980-ac8e-30440ff4408f.jpg?1783934328",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/a/0/a031a6c1-d7d1-4980-ac8e-30440ff4408f.jpg?1783934328",
+      "sourceUrl": "https://scryfall.com/card/c18/45/tawnos-urzas-apprentice",
+      "artist": "Matt Stewart"
+    },
+    "explanation": "Mishra is Urza's younger brother. Tawnos was Urza's apprentice.",
+    "sourceUrl": "https://magic.wizards.com/en/news/magic-story/the-brothers-war-episode-3-sword-one"
+  },
+  {
+    "id": "lore-20",
+    "category": "lore",
+    "difficulty": 4,
+    "affirmation": "Vampire progenitor",
+    "correctCard": {
+      "name": "Edgar Markov",
+      "scryfallId": "8d94b8ec-ecda-43c8-a60e-1ba33e6a54a4",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/8/d/8d94b8ec-ecda-43c8-a60e-1ba33e6a54a4.jpg?1783935938",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/8/d/8d94b8ec-ecda-43c8-a60e-1ba33e6a54a4.jpg?1783935938",
+      "sourceUrl": "https://scryfall.com/card/c17/36/edgar-markov",
+      "artist": "Volkan Baǵa"
+    },
+    "incorrectCard": {
+      "name": "Sorin Markov",
+      "scryfallId": "29606aca-f23f-4dfe-b685-2065193109c8",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/2/9/29606aca-f23f-4dfe-b685-2065193109c8.jpg?1783942148",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/2/9/29606aca-f23f-4dfe-b685-2065193109c8.jpg?1783942148",
+      "sourceUrl": "https://scryfall.com/card/zen/111/sorin-markov",
+      "artist": "Michael Komarck"
+    },
+    "explanation": "Edgar Markov is Innistrad's first vampire and Sorin's grandfather. Sorin belongs to a later generation.",
+    "sourceUrl": "https://magic.wizards.com/en/news/making-magic/here-and-vow-part-1-2021-11-15"
+  },
+  {
+    "id": "mechanics-01",
+    "category": "mechanics",
+    "difficulty": 3,
+    "affirmation": "Cannot block",
+    "correctCard": {
+      "name": "Bloodghast",
+      "scryfallId": "63870c81-63bf-4a9a-aeb5-74c6eaded9f1",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/6/3/63870c81-63bf-4a9a-aeb5-74c6eaded9f1.jpg?1783942155",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/6/3/63870c81-63bf-4a9a-aeb5-74c6eaded9f1.jpg?1783942155",
+      "sourceUrl": "https://scryfall.com/card/zen/83/bloodghast",
+      "artist": "Daarken"
+    },
+    "incorrectCard": {
+      "name": "Vampire Nighthawk",
+      "scryfallId": "44f19fe3-7a17-4c45-adfa-590f73dfebfa",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/4/4/44f19fe3-7a17-4c45-adfa-590f73dfebfa.jpg?1783942148",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/4/4/44f19fe3-7a17-4c45-adfa-590f73dfebfa.jpg?1783942148",
+      "sourceUrl": "https://scryfall.com/card/zen/116/vampire-nighthawk",
+      "artist": "Jason Chan"
+    },
+    "explanation": "Bloodghast cannot block. Vampire Nighthawk can block and has flying, deathtouch and lifelink.",
+    "sourceUrl": "https://scryfall.com/card/zen/83/bloodghast"
+  },
+  {
+    "id": "mechanics-02",
+    "category": "mechanics",
+    "difficulty": 3,
+    "affirmation": "Has reach",
+    "correctCard": {
+      "name": "Cloudthresher",
+      "scryfallId": "c759c561-829d-483d-a433-fe1213f20236",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/c/7/c759c561-829d-483d-a433-fe1213f20236.jpg?1783942865",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/c/7/c759c561-829d-483d-a433-fe1213f20236.jpg?1783942865",
+      "sourceUrl": "https://scryfall.com/card/lrw/202/cloudthresher",
+      "artist": "Christopher Moeller"
+    },
+    "incorrectCard": {
+      "name": "Force of Nature",
+      "scryfallId": "21551cb6-3a53-42dd-9bbd-4bc56304d6d3",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/2/1/21551cb6-3a53-42dd-9bbd-4bc56304d6d3.jpg?1783948677",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/2/1/21551cb6-3a53-42dd-9bbd-4bc56304d6d3.jpg?1783948677",
+      "sourceUrl": "https://scryfall.com/card/lea/194/force-of-nature",
+      "artist": "Douglas Shuler"
+    },
+    "explanation": "Cloudthresher has reach. Force of Nature has trample but no reach.",
+    "sourceUrl": "https://scryfall.com/card/lrw/202/cloudthresher"
+  },
+  {
+    "id": "mechanics-03",
+    "category": "mechanics",
+    "difficulty": 3,
+    "affirmation": "Not flying",
+    "correctCard": {
+      "name": "Deathmist Raptor",
+      "scryfallId": "74c40df1-3f63-49e7-a869-1ce14f94a753",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/7/4/74c40df1-3f63-49e7-a869-1ce14f94a753.jpg?1783938581",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/7/4/74c40df1-3f63-49e7-a869-1ce14f94a753.jpg?1783938581",
+      "sourceUrl": "https://scryfall.com/card/dtk/180/deathmist-raptor",
+      "artist": "Filip Burburan"
+    },
+    "incorrectCard": {
+      "name": "Thunderbreak Regent",
+      "scryfallId": "a2b9cf2b-efe3-4815-be18-c3b69ee762f2",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/a/2/a2b9cf2b-efe3-4815-be18-c3b69ee762f2.jpg?1783938585",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/a/2/a2b9cf2b-efe3-4815-be18-c3b69ee762f2.jpg?1783938585",
+      "sourceUrl": "https://scryfall.com/card/dtk/162/thunderbreak-regent",
+      "artist": "Ryan Pancoast"
+    },
+    "explanation": "Deathmist Raptor has deathtouch and megamorph, but no flying. Thunderbreak Regent has flying.",
+    "sourceUrl": "https://scryfall.com/card/dtk/180/deathmist-raptor"
+  },
+  {
+    "id": "mechanics-04",
+    "category": "mechanics",
+    "difficulty": 3,
+    "affirmation": "Protection from Dragons",
+    "correctCard": {
+      "name": "Baneslayer Angel",
+      "scryfallId": "6764ea7b-ccb3-4f39-b8ba-654a186210b9",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/6/7/6764ea7b-ccb3-4f39-b8ba-654a186210b9.jpg?1783942404",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/6/7/6764ea7b-ccb3-4f39-b8ba-654a186210b9.jpg?1783942404",
+      "sourceUrl": "https://scryfall.com/card/m10/4/baneslayer-angel",
+      "artist": "Greg Staples"
+    },
+    "incorrectCard": {
+      "name": "Akroma, Angel of Wrath",
+      "scryfallId": "814245de-6105-43ef-acbf-d12d304b6331",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/8/1/814245de-6105-43ef-acbf-d12d304b6331.jpg?1783944932",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/8/1/814245de-6105-43ef-acbf-d12d304b6331.jpg?1783944932",
+      "sourceUrl": "https://scryfall.com/card/lgn/1/akroma-angel-of-wrath",
+      "artist": "Ron Spears"
+    },
+    "explanation": "Baneslayer Angel has protection from Demons and Dragons. Akroma, Angel of Wrath has protection from black and red instead.",
+    "sourceUrl": "https://scryfall.com/card/m10/4/baneslayer-angel"
+  },
+  {
+    "id": "mechanics-05",
+    "category": "mechanics",
+    "difficulty": 3,
+    "affirmation": "Protection from everything",
+    "correctCard": {
+      "name": "Progenitus",
+      "scryfallId": "bcc764b0-3046-4bde-b424-c0f4e1a6169b",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/b/c/bcc764b0-3046-4bde-b424-c0f4e1a6169b.jpg?1783942466",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/b/c/bcc764b0-3046-4bde-b424-c0f4e1a6169b.jpg?1783942466",
+      "sourceUrl": "https://scryfall.com/card/con/121/progenitus",
+      "artist": "Jaime Jones"
+    },
+    "incorrectCard": {
+      "name": "Emrakul, the Aeons Torn",
+      "scryfallId": "67600383-bbb8-411c-b8e6-2296650bc747",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/6/7/67600383-bbb8-411c-b8e6-2296650bc747.jpg?1783942013",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/6/7/67600383-bbb8-411c-b8e6-2296650bc747.jpg?1783942013",
+      "sourceUrl": "https://scryfall.com/card/roe/4/emrakul-the-aeons-torn",
+      "artist": "Mark Tedin"
+    },
+    "explanation": "Progenitus has protection from everything. This Emrakul has protection from spells that are one or more colors.",
+    "sourceUrl": "https://scryfall.com/card/con/121/progenitus"
+  },
+  {
+    "id": "mechanics-06",
+    "category": "mechanics",
+    "difficulty": 3,
+    "affirmation": "Reanimation penalty",
+    "correctCard": {
+      "name": "Phage the Untouchable",
+      "scryfallId": "a410b933-99d0-4383-b54b-4839a76eb6fe",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/a/4/a410b933-99d0-4383-b54b-4839a76eb6fe.jpg?1783944912",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/a/4/a410b933-99d0-4383-b54b-4839a76eb6fe.jpg?1783944912",
+      "sourceUrl": "https://scryfall.com/card/lgn/78/phage-the-untouchable",
+      "artist": "Ron Spears"
+    },
+    "incorrectCard": {
+      "name": "Platinum Angel",
+      "scryfallId": "59bb5aee-b334-4c24-875b-56751d4add02",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/5/9/59bb5aee-b334-4c24-875b-56751d4add02.jpg?1783944508",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/5/9/59bb5aee-b334-4c24-875b-56751d4add02.jpg?1783944508",
+      "sourceUrl": "https://scryfall.com/card/mrd/228/platinum-angel",
+      "artist": "Brom"
+    },
+    "explanation": "Reanimating Phage triggers a loss because she was not cast from your hand. Platinum Angel prevents its controller from losing.",
+    "sourceUrl": "https://scryfall.com/card/lgn/78/phage-the-untouchable"
+  },
+  {
+    "id": "mechanics-07",
+    "category": "mechanics",
+    "difficulty": 3,
+    "affirmation": "Cannot attack alone",
+    "correctCard": {
+      "name": "Mogg Flunkies",
+      "scryfallId": "1b1b384e-a7d5-4b5f-87d5-95ac1a6c6320",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/1/b/1b1b384e-a7d5-4b5f-87d5-95ac1a6c6320.jpg?1783946554",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/1/b/1b1b384e-a7d5-4b5f-87d5-95ac1a6c6320.jpg?1783946554",
+      "sourceUrl": "https://scryfall.com/card/sth/92/mogg-flunkies",
+      "artist": "Brom"
+    },
+    "incorrectCard": {
+      "name": "Mogg Fanatic",
+      "scryfallId": "ca2ecfd4-c874-4468-8601-87aa110d5a00",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/c/a/ca2ecfd4-c874-4468-8601-87aa110d5a00.jpg?1783946627",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/c/a/ca2ecfd4-c874-4468-8601-87aa110d5a00.jpg?1783946627",
+      "sourceUrl": "https://scryfall.com/card/tmp/190/mogg-fanatic",
+      "artist": "Brom"
+    },
+    "explanation": "Mogg Flunkies cannot attack or block alone. Mogg Fanatic has no such restriction.",
+    "sourceUrl": "https://scryfall.com/card/sth/92/mogg-flunkies"
+  },
+  {
+    "id": "mechanics-08",
+    "category": "mechanics",
+    "difficulty": 3,
+    "affirmation": "Cast from exile",
+    "correctCard": {
+      "name": "Squee, the Immortal",
+      "scryfallId": "a3974c62-a524-454e-9ce7-2c23b704e5cb",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/a/3/a3974c62-a524-454e-9ce7-2c23b704e5cb.jpg?1783934987",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/a/3/a3974c62-a524-454e-9ce7-2c23b704e5cb.jpg?1783934987",
+      "sourceUrl": "https://scryfall.com/card/dom/146/squee-the-immortal",
+      "artist": "Svetlin Velinov"
+    },
+    "incorrectCard": {
+      "name": "Squee, Goblin Nabob",
+      "scryfallId": "4ba8325a-1203-4125-9111-94d9e2b1f14b",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/4/b/4ba8325a-1203-4125-9111-94d9e2b1f14b.jpg?1783945933",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/4/b/4ba8325a-1203-4125-9111-94d9e2b1f14b.jpg?1783945933",
+      "sourceUrl": "https://scryfall.com/card/mmq/214/squee-goblin-nabob",
+      "artist": "David Monette"
+    },
+    "explanation": "Squee, the Immortal can be cast from your graveyard or from exile. Goblin Nabob only returns from the graveyard to your hand.",
+    "sourceUrl": "https://scryfall.com/card/dom/146/squee-the-immortal"
+  },
+  {
+    "id": "mechanics-09",
+    "category": "mechanics",
+    "difficulty": 3,
+    "affirmation": "No mana cost",
+    "correctCard": {
+      "name": "Ancestral Vision",
+      "scryfallId": "bccedc4d-38c7-4bf3-9ca7-4febd6c49d3d",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/b/c/bccedc4d-38c7-4bf3-9ca7-4febd6c49d3d.jpg?1783943248",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/b/c/bccedc4d-38c7-4bf3-9ca7-4febd6c49d3d.jpg?1783943248",
+      "sourceUrl": "https://scryfall.com/card/tsp/48/ancestral-vision",
+      "artist": "Mark Poole"
+    },
+    "incorrectCard": {
+      "name": "Ancestral Recall",
+      "scryfallId": "70e7ddf2-5604-41e7-bb9d-ddd03d3e9d0b",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/7/0/70e7ddf2-5604-41e7-bb9d-ddd03d3e9d0b.jpg?1783948708",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/7/0/70e7ddf2-5604-41e7-bb9d-ddd03d3e9d0b.jpg?1783948708",
+      "sourceUrl": "https://scryfall.com/card/lea/47/ancestral-recall",
+      "artist": "Mark Poole"
+    },
+    "explanation": "Ancestral Vision has no mana cost and uses suspend. Ancestral Recall costs one blue mana.",
+    "sourceUrl": "https://scryfall.com/card/tsp/48/ancestral-vision"
+  },
+  {
+    "id": "mechanics-10",
+    "category": "mechanics",
+    "difficulty": 3,
+    "affirmation": "Artifact creature",
+    "correctCard": {
+      "name": "Wurmcoil Engine",
+      "scryfallId": "33672990-4860-4aa6-ac1b-f9da66f5da59",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/3/3/33672990-4860-4aa6-ac1b-f9da66f5da59.jpg?1783941691",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/3/3/33672990-4860-4aa6-ac1b-f9da66f5da59.jpg?1783941691",
+      "sourceUrl": "https://scryfall.com/card/som/223/wurmcoil-engine",
+      "artist": "Raymond Swanland"
+    },
+    "incorrectCard": {
+      "name": "Worldspine Wurm",
+      "scryfallId": "543d55cb-3a6b-4620-af25-10ae74ed32c4",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/5/4/543d55cb-3a6b-4620-af25-10ae74ed32c4.jpg?1783940344",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/5/4/543d55cb-3a6b-4620-af25-10ae74ed32c4.jpg?1783940344",
+      "sourceUrl": "https://scryfall.com/card/rtr/140/worldspine-wurm",
+      "artist": "Richard Wright"
+    },
+    "explanation": "Wurmcoil Engine is an artifact creature. Worldspine Wurm is a green creature without the artifact type.",
+    "sourceUrl": "https://scryfall.com/card/som/223/wurmcoil-engine"
+  },
+  {
+    "id": "mechanics-11",
+    "category": "mechanics",
+    "difficulty": 3,
+    "affirmation": "Bypasses indestructible",
+    "correctCard": {
+      "name": "Toxic Deluge",
+      "scryfallId": "564caf57-4ba5-4993-a35e-945699c94eb7",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/5/6/564caf57-4ba5-4993-a35e-945699c94eb7.jpg?1783939672",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/5/6/564caf57-4ba5-4993-a35e-945699c94eb7.jpg?1783939672",
+      "sourceUrl": "https://scryfall.com/card/c13/96/toxic-deluge",
+      "artist": "Svetlin Velinov"
+    },
+    "incorrectCard": {
+      "name": "Damnation",
+      "scryfallId": "26c68473-70ca-40ba-b5c6-71ec30f88a2c",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/2/6/26c68473-70ca-40ba-b5c6-71ec30f88a2c.jpg?1783943151",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/2/6/26c68473-70ca-40ba-b5c6-71ec30f88a2c.jpg?1783943151",
+      "sourceUrl": "https://scryfall.com/card/plc/85/damnation",
+      "artist": "Kev Walker"
+    },
+    "explanation": "Toxic Deluge can reduce toughness to zero, which kills even indestructible creatures. Damnation destroys, so indestructible stops it.",
+    "sourceUrl": "https://scryfall.com/card/c13/96/toxic-deluge"
+  },
+  {
+    "id": "mechanics-12",
+    "category": "mechanics",
+    "difficulty": 3,
+    "affirmation": "Eligible commander",
+    "correctCard": {
+      "name": "Teferi, Temporal Archmage",
+      "scryfallId": "80eec0bd-9eb4-4360-b97b-9c7985a63343",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/8/0/80eec0bd-9eb4-4360-b97b-9c7985a63343.jpg?1783938870",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/8/0/80eec0bd-9eb4-4360-b97b-9c7985a63343.jpg?1783938870",
+      "sourceUrl": "https://scryfall.com/card/c14/19/teferi-temporal-archmage",
+      "artist": "Tyler Jacobson"
+    },
+    "incorrectCard": {
+      "name": "Teferi, Hero of Dominaria",
+      "scryfallId": "5d10b752-d9cb-419d-a5c4-d4ee1acb655e",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/5/d/5d10b752-d9cb-419d-a5c4-d4ee1acb655e.jpg?1783934963",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/5/d/5d10b752-d9cb-419d-a5c4-d4ee1acb655e.jpg?1783934963",
+      "sourceUrl": "https://scryfall.com/card/dom/207/teferi-hero-of-dominaria",
+      "artist": "Chris Rallis"
+    },
+    "explanation": "Temporal Archmage explicitly allows itself to be your commander. Hero of Dominaria has no such permission in normal Commander rules.",
+    "sourceUrl": "https://scryfall.com/card/c14/19/teferi-temporal-archmage"
+  },
+  {
+    "id": "mechanics-13",
+    "category": "mechanics",
+    "difficulty": 3,
+    "affirmation": "Changeling",
+    "correctCard": {
+      "name": "Mirror Entity",
+      "scryfallId": "adfff880-cbf6-4085-bc05-c72658b75f25",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/a/d/adfff880-cbf6-4085-bc05-c72658b75f25.jpg?1783942911",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/a/d/adfff880-cbf6-4085-bc05-c72658b75f25.jpg?1783942911",
+      "sourceUrl": "https://scryfall.com/card/lrw/31/mirror-entity",
+      "artist": "Zoltan Boros & Gabor Szikszai"
+    },
+    "incorrectCard": {
+      "name": "Clone",
+      "scryfallId": "f00d33dd-4eb2-4446-9813-1923d8e2d2f3",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/f/0/f00d33dd-4eb2-4446-9813-1923d8e2d2f3.jpg?1783948707",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/f/0/f00d33dd-4eb2-4446-9813-1923d8e2d2f3.jpg?1783948707",
+      "sourceUrl": "https://scryfall.com/card/lea/51/clone",
+      "artist": "Julie Baroh"
+    },
+    "explanation": "Mirror Entity has changeling, making it every creature type. Clone has no changeling ability of its own; its types depend on what it copies.",
+    "sourceUrl": "https://scryfall.com/card/lrw/31/mirror-entity"
+  },
+  {
+    "id": "mechanics-14",
+    "category": "mechanics",
+    "difficulty": 3,
+    "affirmation": "Any-colour mana",
+    "correctCard": {
+      "name": "Birds of Paradise",
+      "scryfallId": "55fe6449-1f23-43dc-adee-d144cd505b5c",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/5/5/55fe6449-1f23-43dc-adee-d144cd505b5c.jpg?1783948679",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/5/5/55fe6449-1f23-43dc-adee-d144cd505b5c.jpg?1783948679",
+      "sourceUrl": "https://scryfall.com/card/lea/186/birds-of-paradise",
+      "artist": "Mark Poole"
+    },
+    "incorrectCard": {
+      "name": "Noble Hierarch",
+      "scryfallId": "6adfe928-1305-444d-b709-1e714544daaf",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/6/a/6adfe928-1305-444d-b709-1e714544daaf.jpg?1783942473",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/6/a/6adfe928-1305-444d-b709-1e714544daaf.jpg?1783942473",
+      "sourceUrl": "https://scryfall.com/card/con/87/noble-hierarch",
+      "artist": "Mark Zug"
+    },
+    "explanation": "Birds of Paradise can produce one mana of any of the five colors. Noble Hierarch only produces green, white or blue.",
+    "sourceUrl": "https://scryfall.com/card/lea/186/birds-of-paradise"
+  },
+  {
+    "id": "mechanics-15",
+    "category": "mechanics",
+    "difficulty": 3,
+    "affirmation": "Actually a creature",
+    "correctCard": {
+      "name": "The Reality Chip",
+      "scryfallId": "d859de3a-0be1-4e66-b438-1c3d4ee756cd",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/d/8/d859de3a-0be1-4e66-b438-1c3d4ee756cd.jpg?1783923896",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/d/8/d859de3a-0be1-4e66-b438-1c3d4ee756cd.jpg?1783923896",
+      "sourceUrl": "https://scryfall.com/card/neo/74/the-reality-chip",
+      "artist": "Campbell White"
+    },
+    "incorrectCard": {
+      "name": "Shadowspear",
+      "scryfallId": "939c6e19-4b27-4023-bb9c-ae440f91e21c",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/9/3/939c6e19-4b27-4023-bb9c-ae440f91e21c.jpg?1783931515",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/9/3/939c6e19-4b27-4023-bb9c-ae440f91e21c.jpg?1783931515",
+      "sourceUrl": "https://scryfall.com/card/thb/236/shadowspear",
+      "artist": "Yeong-Hao Han"
+    },
+    "explanation": "The Reality Chip is a legendary artifact creature with reconfigure. Shadowspear is equipment and is not a creature.",
+    "sourceUrl": "https://scryfall.com/card/neo/74/the-reality-chip"
+  },
+  {
+    "id": "mechanics-16",
+    "category": "mechanics",
+    "difficulty": 3,
+    "affirmation": "Higher power",
+    "correctCard": {
+      "name": "Blightsteel Colossus",
+      "scryfallId": "7928bb14-7631-4830-a756-26d1ea832ba2",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/7/9/7928bb14-7631-4830-a756-26d1ea832ba2.jpg?1783941371",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/7/9/7928bb14-7631-4830-a756-26d1ea832ba2.jpg?1783941371",
+      "sourceUrl": "https://scryfall.com/card/mbs/99/blightsteel-colossus",
+      "artist": "Chris Rahn"
+    },
+    "incorrectCard": {
+      "name": "Platinum Emperion",
+      "scryfallId": "b7919474-db2b-441a-b368-9e430ddf70ab",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/b/7/b7919474-db2b-441a-b368-9e430ddf70ab.jpg?1783941699",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/b/7/b7919474-db2b-441a-b368-9e430ddf70ab.jpg?1783941699",
+      "sourceUrl": "https://scryfall.com/card/som/193/platinum-emperion",
+      "artist": "Chris Rahn"
+    },
+    "explanation": "Blightsteel Colossus has power 11; Platinum Emperion has 8.",
+    "sourceUrl": "https://scryfall.com/card/mbs/99/blightsteel-colossus"
+  },
+  {
+    "id": "mechanics-17",
+    "category": "mechanics",
+    "difficulty": 3,
+    "affirmation": "Higher mana value",
+    "correctCard": {
+      "name": "Ulamog, the Infinite Gyre",
+      "scryfallId": "225e3cc6-34d0-4f81-9f49-162d97e2ea59",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/2/2/225e3cc6-34d0-4f81-9f49-162d97e2ea59.jpg?1783942011",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/2/2/225e3cc6-34d0-4f81-9f49-162d97e2ea59.jpg?1783942011",
+      "sourceUrl": "https://scryfall.com/card/roe/12/ulamog-the-infinite-gyre",
+      "artist": "Aleksi Briclot"
+    },
+    "incorrectCard": {
+      "name": "Ulamog, the Ceaseless Hunger",
+      "scryfallId": "1192f7a9-102e-4b3a-b154-18c8eb332217",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/1/1/1192f7a9-102e-4b3a-b154-18c8eb332217.jpg?1783938222",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/1/1/1192f7a9-102e-4b3a-b154-18c8eb332217.jpg?1783938222",
+      "sourceUrl": "https://scryfall.com/card/bfz/15/ulamog-the-ceaseless-hunger",
+      "artist": "Michael Komarck"
+    },
+    "explanation": "Ulamog, the Infinite Gyre has mana value 11; Ulamog, the Ceaseless Hunger has 10.",
+    "sourceUrl": "https://scryfall.com/card/roe/12/ulamog-the-infinite-gyre"
+  },
+  {
+    "id": "mechanics-18",
+    "category": "mechanics",
+    "difficulty": 3,
+    "affirmation": "Has annihilator",
+    "correctCard": {
+      "name": "Emrakul, the Aeons Torn",
+      "scryfallId": "67600383-bbb8-411c-b8e6-2296650bc747",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/6/7/67600383-bbb8-411c-b8e6-2296650bc747.jpg?1783942013",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/6/7/67600383-bbb8-411c-b8e6-2296650bc747.jpg?1783942013",
+      "sourceUrl": "https://scryfall.com/card/roe/4/emrakul-the-aeons-torn",
+      "artist": "Mark Tedin"
+    },
+    "incorrectCard": {
+      "name": "Emrakul, the Promised End",
+      "scryfallId": "8d74a469-c71d-4773-99d3-5456b31df424",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/8/d/8d74a469-c71d-4773-99d3-5456b31df424.jpg?1783937526",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/8/d/8d74a469-c71d-4773-99d3-5456b31df424.jpg?1783937526",
+      "sourceUrl": "https://scryfall.com/card/emn/6/emrakul-the-promised-end",
+      "artist": "Jaime Jones"
+    },
+    "explanation": "Emrakul, the Aeons Torn has annihilator 6. The Promised End instead has a cast trigger that controls an opponent during their next turn.",
+    "sourceUrl": "https://scryfall.com/card/roe/4/emrakul-the-aeons-torn"
+  },
+  {
+    "id": "mechanics-19",
+    "category": "mechanics",
+    "difficulty": 3,
+    "affirmation": "Has infect",
+    "correctCard": {
+      "name": "Blightsteel Colossus",
+      "scryfallId": "7928bb14-7631-4830-a756-26d1ea832ba2",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/7/9/7928bb14-7631-4830-a756-26d1ea832ba2.jpg?1783941371",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/7/9/7928bb14-7631-4830-a756-26d1ea832ba2.jpg?1783941371",
+      "sourceUrl": "https://scryfall.com/card/mbs/99/blightsteel-colossus",
+      "artist": "Chris Rahn"
+    },
+    "incorrectCard": {
+      "name": "Darksteel Colossus",
+      "scryfallId": "cbc27b24-f085-48b0-8757-cd11fbf25b91",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/c/b/cbc27b24-f085-48b0-8757-cd11fbf25b91.jpg?1783944427",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/c/b/cbc27b24-f085-48b0-8757-cd11fbf25b91.jpg?1783944427",
+      "sourceUrl": "https://scryfall.com/card/dst/109/darksteel-colossus",
+      "artist": "Carl Critchlow"
+    },
+    "explanation": "Blightsteel Colossus has infect. Darksteel Colossus has trample and indestructible but no infect.",
+    "sourceUrl": "https://scryfall.com/card/mbs/99/blightsteel-colossus"
+  },
+  {
+    "id": "mechanics-20",
+    "category": "mechanics",
+    "difficulty": 3,
+    "affirmation": "Not legendary",
+    "correctCard": {
+      "name": "Platinum Angel",
+      "scryfallId": "59bb5aee-b334-4c24-875b-56751d4add02",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/5/9/59bb5aee-b334-4c24-875b-56751d4add02.jpg?1783944508",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/5/9/59bb5aee-b334-4c24-875b-56751d4add02.jpg?1783944508",
+      "sourceUrl": "https://scryfall.com/card/mrd/228/platinum-angel",
+      "artist": "Brom"
+    },
+    "incorrectCard": {
+      "name": "Memnarch",
+      "scryfallId": "57ae2417-b859-4254-a3a5-6bff159447ca",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/5/7/57ae2417-b859-4254-a3a5-6bff159447ca.jpg?1783944422",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/5/7/57ae2417-b859-4254-a3a5-6bff159447ca.jpg?1783944422",
+      "sourceUrl": "https://scryfall.com/card/dst/129/memnarch",
+      "artist": "Carl Critchlow"
+    },
+    "explanation": "Platinum Angel is not legendary. Memnarch is a legendary artifact creature.",
+    "sourceUrl": "https://scryfall.com/card/mrd/228/platinum-angel"
+  },
+  {
+    "id": "history-01",
+    "category": "history",
+    "difficulty": 3,
+    "affirmation": "Printed earlier",
+    "correctCard": {
+      "name": "Morphling",
+      "scryfallId": "812f4d5c-aacf-4bd8-849d-80a357a7804d",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/8/1/812f4d5c-aacf-4bd8-849d-80a357a7804d.jpg?1783946358",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/8/1/812f4d5c-aacf-4bd8-849d-80a357a7804d.jpg?1783946358",
+      "sourceUrl": "https://scryfall.com/card/usg/85/morphling",
+      "artist": "rk post"
+    },
+    "incorrectCard": {
+      "name": "Aetherling",
+      "scryfallId": "9c93313b-cf43-47e9-a911-717b4d14b0b5",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/9/c/9c93313b-cf43-47e9-a911-717b4d14b0b5.jpg?1783940042",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/9/c/9c93313b-cf43-47e9-a911-717b4d14b0b5.jpg?1783940042",
+      "sourceUrl": "https://scryfall.com/card/dgm/11/aetherling",
+      "artist": "Tyler Jacobson"
+    },
+    "explanation": "Morphling first appeared on 1998-10-12; Aetherling on 2013-05-03. Reprints do not change this order.",
+    "sourceUrl": "https://scryfall.com/card/usg/85/morphling"
+  },
+  {
+    "id": "history-02",
+    "category": "history",
+    "difficulty": 3,
+    "affirmation": "Printed earlier",
+    "correctCard": {
+      "name": "Akroma, Angel of Wrath",
+      "scryfallId": "814245de-6105-43ef-acbf-d12d304b6331",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/8/1/814245de-6105-43ef-acbf-d12d304b6331.jpg?1783944932",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/8/1/814245de-6105-43ef-acbf-d12d304b6331.jpg?1783944932",
+      "sourceUrl": "https://scryfall.com/card/lgn/1/akroma-angel-of-wrath",
+      "artist": "Ron Spears"
+    },
+    "incorrectCard": {
+      "name": "Akroma, Angel of Fury",
+      "scryfallId": "3815de82-5ba9-4fb6-9259-d5e50e046890",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/3/8/3815de82-5ba9-4fb6-9259-d5e50e046890.jpg?1783943150",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/3/8/3815de82-5ba9-4fb6-9259-d5e50e046890.jpg?1783943150",
+      "sourceUrl": "https://scryfall.com/card/plc/94/akroma-angel-of-fury",
+      "artist": "Daren Bader"
+    },
+    "explanation": "Akroma, Angel of Wrath first appeared on 2003-02-03; Akroma, Angel of Fury on 2007-02-02. Reprints do not change this order.",
+    "sourceUrl": "https://scryfall.com/card/lgn/1/akroma-angel-of-wrath"
+  },
+  {
+    "id": "history-03",
+    "category": "history",
+    "difficulty": 3,
+    "affirmation": "Printed earlier",
+    "correctCard": {
+      "name": "Mox Diamond",
+      "scryfallId": "28028830-83ed-45e2-b495-3b9ad9d3e988",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/2/8/28028830-83ed-45e2-b495-3b9ad9d3e988.jpg?1783946538",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/2/8/28028830-83ed-45e2-b495-3b9ad9d3e988.jpg?1783946538",
+      "sourceUrl": "https://scryfall.com/card/sth/138/mox-diamond",
+      "artist": "Dan Frazier"
+    },
+    "incorrectCard": {
+      "name": "Chrome Mox",
+      "scryfallId": "6a058e68-70af-4a64-859c-c881e5578368",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/6/a/6a058e68-70af-4a64-859c-c881e5578368.jpg?1783944526",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/6/a/6a058e68-70af-4a64-859c-c881e5578368.jpg?1783944526",
+      "sourceUrl": "https://scryfall.com/card/mrd/152/chrome-mox",
+      "artist": "Donato Giancola"
+    },
+    "explanation": "Mox Diamond first appeared on 1998-03-02; Chrome Mox on 2003-10-02. Reprints do not change this order.",
+    "sourceUrl": "https://scryfall.com/card/sth/138/mox-diamond"
+  },
+  {
+    "id": "history-04",
+    "category": "history",
+    "difficulty": 3,
+    "affirmation": "Printed earlier",
+    "correctCard": {
+      "name": "Force of Will",
+      "scryfallId": "9a879b60-4381-447d-8a5a-8e0b6a1d49ca",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/9/a/9a879b60-4381-447d-8a5a-8e0b6a1d49ca.jpg?1783947196",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/9/a/9a879b60-4381-447d-8a5a-8e0b6a1d49ca.jpg?1783947196",
+      "sourceUrl": "https://scryfall.com/card/all/28/force-of-will",
+      "artist": "Terese Nielsen"
+    },
+    "incorrectCard": {
+      "name": "Force of Negation",
+      "scryfallId": "e9be371c-c688-44ad-ab71-bd4c9f242d58",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/e/9/e9be371c-c688-44ad-ab71-bd4c9f242d58.jpg?1783933144",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/e/9/e9be371c-c688-44ad-ab71-bd4c9f242d58.jpg?1783933144",
+      "sourceUrl": "https://scryfall.com/card/mh1/52/force-of-negation",
+      "artist": "Paul Scott Canavan"
+    },
+    "explanation": "Force of Will first appeared on 1996-06-10; Force of Negation on 2019-06-14. Reprints do not change this order.",
+    "sourceUrl": "https://scryfall.com/card/all/28/force-of-will"
+  },
+  {
+    "id": "history-05",
+    "category": "history",
+    "difficulty": 3,
+    "affirmation": "Printed earlier",
+    "correctCard": {
+      "name": "Wrath of God",
+      "scryfallId": "a2788d69-6a3a-42f0-8736-cc6b57755ecd",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/a/2/a2788d69-6a3a-42f0-8736-cc6b57755ecd.jpg?1783948708",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/a/2/a2788d69-6a3a-42f0-8736-cc6b57755ecd.jpg?1783948708",
+      "sourceUrl": "https://scryfall.com/card/lea/45/wrath-of-god",
+      "artist": "Quinton Hoover"
+    },
+    "incorrectCard": {
+      "name": "Damnation",
+      "scryfallId": "26c68473-70ca-40ba-b5c6-71ec30f88a2c",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/2/6/26c68473-70ca-40ba-b5c6-71ec30f88a2c.jpg?1783943151",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/2/6/26c68473-70ca-40ba-b5c6-71ec30f88a2c.jpg?1783943151",
+      "sourceUrl": "https://scryfall.com/card/plc/85/damnation",
+      "artist": "Kev Walker"
+    },
+    "explanation": "Wrath of God first appeared on 1993-08-05; Damnation on 2007-02-02. Reprints do not change this order.",
+    "sourceUrl": "https://scryfall.com/card/lea/45/wrath-of-god"
+  },
+  {
+    "id": "history-06",
+    "category": "history",
+    "difficulty": 3,
+    "affirmation": "Original planeswalker",
+    "correctCard": {
+      "name": "Garruk Wildspeaker",
+      "scryfallId": "ca6f13a2-9243-4ce9-9f71-bed74355b781",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/c/a/ca6f13a2-9243-4ce9-9f71-bed74355b781.jpg?1783942863",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/c/a/ca6f13a2-9243-4ce9-9f71-bed74355b781.jpg?1783942863",
+      "sourceUrl": "https://scryfall.com/card/lrw/213/garruk-wildspeaker",
+      "artist": "Aleksi Briclot"
+    },
+    "incorrectCard": {
+      "name": "Elspeth, Knight-Errant",
+      "scryfallId": "44c52e52-2b1c-4ca8-ab6d-20d97a342704",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/4/4/44c52e52-2b1c-4ca8-ab6d-20d97a342704.jpg?1783942583",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/4/4/44c52e52-2b1c-4ca8-ab6d-20d97a342704.jpg?1783942583",
+      "sourceUrl": "https://scryfall.com/card/ala/9/elspeth-knight-errant",
+      "artist": "Volkan Baǵa"
+    },
+    "explanation": "Garruk Wildspeaker debuted with the first five planeswalker cards in Lorwyn (2007). Elspeth, Knight-Errant debuted in Shards of Alara (2008).",
+    "sourceUrl": "https://scryfall.com/card/lrw/213/garruk-wildspeaker"
+  },
+  {
+    "id": "history-07",
+    "category": "history",
+    "difficulty": 3,
+    "affirmation": "From Alpha",
+    "correctCard": {
+      "name": "Royal Assassin",
+      "scryfallId": "59590768-fa96-4869-8763-9d5ab6ac22ad",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/5/9/59590768-fa96-4869-8763-9d5ab6ac22ad.jpg?1783948692",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/5/9/59590768-fa96-4869-8763-9d5ab6ac22ad.jpg?1783948692",
+      "sourceUrl": "https://scryfall.com/card/lea/123/royal-assassin",
+      "artist": "Tom Wänerstrand"
+    },
+    "incorrectCard": {
+      "name": "Visara the Dreadful",
+      "scryfallId": "ce6adcfe-b0f7-4a96-bab2-f76c84ef5ca6",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/c/e/ce6adcfe-b0f7-4a96-bab2-f76c84ef5ca6.jpg?1783945061",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/c/e/ce6adcfe-b0f7-4a96-bab2-f76c84ef5ca6.jpg?1783945061",
+      "sourceUrl": "https://scryfall.com/card/ons/179/visara-the-dreadful",
+      "artist": "Kev Walker"
+    },
+    "explanation": "Royal Assassin appeared in Alpha in 1993. Visara the Dreadful debuted in Onslaught in 2002.",
+    "sourceUrl": "https://scryfall.com/card/lea/123/royal-assassin"
+  },
+  {
+    "id": "history-08",
+    "category": "history",
+    "difficulty": 3,
+    "affirmation": "Original Elder Dragon",
+    "correctCard": {
+      "name": "Chromium",
+      "scryfallId": "8cd7d7e1-f928-4429-9a59-ba0590a78e98",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/8/c/8cd7d7e1-f928-4429-9a59-ba0590a78e98.jpg?1783948040",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/8/c/8cd7d7e1-f928-4429-9a59-ba0590a78e98.jpg?1783948040",
+      "sourceUrl": "https://scryfall.com/card/leg/224/chromium",
+      "artist": "Edward P. Beard, Jr."
+    },
+    "incorrectCard": {
+      "name": "Ugin, the Spirit Dragon",
+      "scryfallId": "58c1e824-c8a9-4312-8e4c-a29a26d189a4",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/5/8/58c1e824-c8a9-4312-8e4c-a29a26d189a4.jpg?1783938716",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/5/8/58c1e824-c8a9-4312-8e4c-a29a26d189a4.jpg?1783938716",
+      "sourceUrl": "https://scryfall.com/card/frf/1/ugin-the-spirit-dragon",
+      "artist": "Raymond Swanland"
+    },
+    "explanation": "Chromium was one of the five Elder Dragons printed in Legends in 1994. Ugin received his first planeswalker card in Fate Reforged in 2015.",
+    "sourceUrl": "https://scryfall.com/card/leg/224/chromium"
+  },
+  {
+    "id": "history-09",
+    "category": "history",
+    "difficulty": 3,
+    "affirmation": "Reserved List",
+    "correctCard": {
+      "name": "Mox Diamond",
+      "scryfallId": "28028830-83ed-45e2-b495-3b9ad9d3e988",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/2/8/28028830-83ed-45e2-b495-3b9ad9d3e988.jpg?1783946538",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/2/8/28028830-83ed-45e2-b495-3b9ad9d3e988.jpg?1783946538",
+      "sourceUrl": "https://scryfall.com/card/sth/138/mox-diamond",
+      "artist": "Dan Frazier"
+    },
+    "incorrectCard": {
+      "name": "Chrome Mox",
+      "scryfallId": "6a058e68-70af-4a64-859c-c881e5578368",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/6/a/6a058e68-70af-4a64-859c-c881e5578368.jpg?1783944526",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/6/a/6a058e68-70af-4a64-859c-c881e5578368.jpg?1783944526",
+      "sourceUrl": "https://scryfall.com/card/mrd/152/chrome-mox",
+      "artist": "Donato Giancola"
+    },
+    "explanation": "Mox Diamond is on the Reserved List. Chrome Mox is not.",
+    "sourceUrl": "https://magic.wizards.com/en/news/announcements/official-reprint-policy"
+  },
+  {
+    "id": "history-10",
+    "category": "history",
+    "difficulty": 3,
+    "affirmation": "Reserved List",
+    "correctCard": {
+      "name": "Gaea's Cradle",
+      "scryfallId": "25b0b816-0583-44aa-9dc5-f3ff48993a51",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/2/5/25b0b816-0583-44aa-9dc5-f3ff48993a51.jpg?1783946299",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/2/5/25b0b816-0583-44aa-9dc5-f3ff48993a51.jpg?1783946299",
+      "sourceUrl": "https://scryfall.com/card/usg/321/gaeas-cradle",
+      "artist": "Mark Zug"
+    },
+    "incorrectCard": {
+      "name": "Nykthos, Shrine to Nyx",
+      "scryfallId": "834b27a0-dfd7-4f96-8cde-cacac4b24acc",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/8/3/834b27a0-dfd7-4f96-8cde-cacac4b24acc.jpg?1783939713",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/8/3/834b27a0-dfd7-4f96-8cde-cacac4b24acc.jpg?1783939713",
+      "sourceUrl": "https://scryfall.com/card/ths/223/nykthos-shrine-to-nyx",
+      "artist": "Jung Park"
+    },
+    "explanation": "Gaea's Cradle is on the Reserved List. Nykthos, Shrine to Nyx is not.",
+    "sourceUrl": "https://magic.wizards.com/en/news/announcements/official-reprint-policy"
+  },
+  {
+    "id": "history-11",
+    "category": "history",
+    "difficulty": 3,
+    "affirmation": "Power Nine",
+    "correctCard": {
+      "name": "Time Walk",
+      "scryfallId": "e0139f60-d48e-46fb-9f5a-1e3d7558c834",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/e/0/e0139f60-d48e-46fb-9f5a-1e3d7558c834.jpg?1783948701",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/e/0/e0139f60-d48e-46fb-9f5a-1e3d7558c834.jpg?1783948701",
+      "sourceUrl": "https://scryfall.com/card/lea/83/time-walk",
+      "artist": "Amy Weber"
+    },
+    "incorrectCard": {
+      "name": "Time Warp",
+      "scryfallId": "3447aeaf-3b26-442a-99d4-0a7ee76c8e76",
+      "artUrl": "https://cards.scryfall.io/art_crop/front/3/4/3447aeaf-3b26-442a-99d4-0a7ee76c8e76.jpg?1783946648",
+      "cardImageUrl": "https://cards.scryfall.io/normal/front/3/4/3447aeaf-3b26-442a-99d4-0a7ee76c8e76.jpg?1783946648",
+      "sourceUrl": "https://scryfall.com/card/tmp/97/time-warp",
+      "artist": "Pete Venters"
+    },
+    "explanation": "Time Walk is one of the original Power Nine. Time Warp is a later extra-turn spell from Tempest.",
+    "sourceUrl": "https://scryfall.com/card/lea/83/time-walk"
+  }
+]

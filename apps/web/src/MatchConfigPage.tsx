@@ -414,6 +414,10 @@ export function MatchConfigPage() {
             onChange={(change) => update({ deckName: change.target.value })}
           />
         </div>
+        <p className="text-muted mb-3 text-xs">{t('matchConfig.sandboxStartHint')}</p>
+        <Button variant="primary" block onClick={startGame}>
+          {t('matchConfig.startSandbox')}
+        </Button>
       </Panel>
 
       <p className="text-muted/70 text-xs">

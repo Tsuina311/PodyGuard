@@ -1,0 +1,1 @@
+ALTER TYPE "public"."limited_mode" ADD VALUE IF NOT EXISTS 'WINSTON_DRAFT';

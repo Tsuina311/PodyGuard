@@ -42,7 +42,7 @@ describe('limited create payloads', () => {
     expect(eventHasLimitedQueues({ limitedModeConfigs: configs })).toBe(false);
   });
 
-  it('defaults the host Limited form to Booster Draft only', () => {
+  it('defaults the host Limited form to Traditional Draft only', () => {
     const configs = defaultHostLimitedConfigs();
     expect(
       configs.filter((row) => row.enabled).map((row) => row.mode),
@@ -87,7 +87,7 @@ describe('event play surfaces by mode', () => {
     },
   );
 
-  it('duel-commander specifically must not look like Booster Draft', () => {
+  it('duel-commander specifically must not look like Traditional Draft', () => {
     // Regression: constructed creates used to send enabled: BOOSTER_DRAFT.
     const buggy = LIMITED_MODES.map((mode) => ({
       ...defaultLimitedEventModeConfig(mode),
