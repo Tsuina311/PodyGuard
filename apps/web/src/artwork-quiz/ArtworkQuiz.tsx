@@ -274,8 +274,8 @@ export function ArtworkQuestion({ question, selected, onAnswer, onFailure }: {
   useEffect(() => {
     const keydown = (event: KeyboardEvent) => {
       if (event.repeat || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-      const target = event.target as HTMLElement | null;
-      if (target?.closest('input, textarea, select, [contenteditable="true"]')) return;
+      const target = event.target;
+      if (target instanceof Element && target.closest('input, textarea, select, [contenteditable="true"]')) return;
       const position = ['ArrowLeft', '1'].includes(event.key) ? 0 : ['ArrowRight', '2'].includes(event.key) ? 1 : -1;
       if (position < 0) return;
       event.preventDefault(); chooseRef.current(position);
