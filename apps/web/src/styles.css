@@ -841,6 +841,22 @@ html[data-theme='sunset'] .bg-grid {
   isolation: isolate;
 }
 
+.app-topbar::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 -12px;
+  height: 32px;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--color-void) 45%, transparent);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  mask-image: linear-gradient(to bottom, transparent, black 35%, transparent);
+}
+
+.home-setup-card {
+  scroll-margin-top: calc(env(safe-area-inset-top) + 4.75rem);
+}
+
 .app-topbar__surface {
   filter: drop-shadow(0 6px 12px color-mix(in srgb, var(--color-void) 18%, transparent));
 }

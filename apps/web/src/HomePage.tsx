@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode, type Ref } from 'react';
 import { Link, useLocation, useNavigate, useNavigationType } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
@@ -97,6 +97,7 @@ export function HomePage() {
   const [resumeSetup] = useState(() => homeState?.resumeSetup === true && navigationType !== 'POP');
   const [tab, setTab] = useState<HomeTab | null>(() => resumeSetup ? homeState?.homeTab ?? 'play' : null);
   const [formatTab, setFormatTab] = useState<FormatTab | null>(() => resumeSetup ? homeState?.formatTab ?? 'constructed' : null);
+  const setupCard = useRef<HTMLDivElement>(null);
   const [steps, setSteps] = useState(() => ({
     rules: resumeSetup, mode: resumeSetup, seats: resumeSetup, limited: resumeSetup, style: resumeSetup,
   }));
@@ -325,6 +326,7 @@ export function HomePage() {
     setSteps(current => ({ ...current, rules: true, mode: false, seats: false }));
     const next = resolveConstructedMode(base, on);
     setTrackerSeats((seats) => seatCountForMode(next.gameMode, seats));
+    scrollToSetupCard();
   }
 
   function setHostCommanderToggle(on: boolean) {
@@ -333,6 +335,17 @@ export function HomePage() {
     }
     setHostCommander(on);
     setSteps(current => ({ ...current, rules: true, mode: false, style: false }));
+    scrollToSetupCard();
+  }
+
+  function scrollToSetupCard() {
+    const card = setupCard.current;
+    window.requestAnimationFrame(() => {
+      card?.scrollIntoView?.({
+        block: 'start',
+        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+      });
+    });
   }
 
   function startTracker() {
@@ -713,14 +726,7 @@ export function HomePage() {
       ) : null}
 
       {tab === 'play' && formatTab === 'constructed' ? (
-        <SlideReveal><Panel
-          title={
-            <span className="inline-flex items-center gap-2">
-              <Play size={18} aria-hidden />
-              {t('home.constructed')}
-            </span>
-          }
-        >
+        <SlideReveal elementRef={setupCard} className="home-setup-card"><Panel>
           <CommanderRulesSwitch
             value={steps.rules ? playCommander : null}
             onChange={setPlayCommanderToggle}
@@ -815,27 +821,7 @@ export function HomePage() {
       ) : null}
 
       {tab === 'play' && formatTab === 'limited' ? (
-        <SlideReveal><Panel
-          title={
-            <span className="inline-flex items-center gap-2">
-              <Play size={18} aria-hidden />
-              {t('home.limited')}
-            </span>
-          }
-        >
-          <p className="text-muted mb-3 text-sm">{t('home.limitedPlayHint')}</p>
-          {ongoingLimited ? (
-            <Button
-              type="button"
-              variant="neon"
-              size="lg"
-              block
-              className="mb-4"
-              onClick={() => void navigate('/limited')}
-            >
-              {t('home.resumeLimited')}
-            </Button>
-          ) : null}
+        <SlideReveal elementRef={setupCard} className="home-setup-card"><Panel>
           <fieldset className="mb-3">
             <legend className="text-muted mb-2 text-sm">
               {t('home.limitedFormat')}
@@ -847,6 +833,7 @@ export function HomePage() {
               onSelect={(mode) => {
                 updatePlayLimited({ mode });
                 setSteps(current => ({ ...current, limited: true }));
+                scrollToSetupCard();
               }}
             />
           </fieldset>
@@ -874,16 +861,7 @@ export function HomePage() {
       ) : null}
 
       {tab === 'host' && formatTab === 'constructed' ? (
-        <SlideReveal><Panel
-          title={
-            <span className="inline-flex items-center gap-2">
-              <Radio size={18} aria-hidden />
-              {t('home.hostEvent')}
-            </span>
-          }
-          aside={t('home.new')}
-          onSubmit={onCreate}
-        >
+        <SlideReveal elementRef={setupCard} className="home-setup-card"><Panel onSubmit={onCreate}>
           <fieldset className="mb-4">
             <legend className="text-muted mb-2 text-sm">{t('common.game')}</legend>
             <CommanderRulesSwitch
@@ -1347,17 +1325,7 @@ export function HomePage() {
       ) : null}
 
       {tab === 'host' && formatTab === 'limited' ? (
-        <SlideReveal><Panel
-          title={
-            <span className="inline-flex items-center gap-2">
-              <Radio size={18} aria-hidden />
-              {t('home.limited')}
-            </span>
-          }
-          aside={t('home.new')}
-          onSubmit={onCreate}
-        >
-          <p className="text-muted mb-4 text-sm">{t('home.limitedHostHint')}</p>
+        <SlideReveal elementRef={setupCard} className="home-setup-card"><Panel onSubmit={onCreate}>
           <fieldset className="mb-4">
             <legend className="text-muted mb-2 text-sm">
               {t('home.limitedFormat')}
@@ -1368,6 +1336,7 @@ export function HomePage() {
               selected={steps.limited ? hostLimited?.mode ?? 'BOOSTER_DRAFT' : null}
               onSelect={(mode) => {
                 setSteps(current => ({ ...current, limited: true }));
+                scrollToSetupCard();
                 setLimitedConfigs((current) =>
                   selectExclusiveHostLimitedMode(current, mode),
                 );
@@ -1610,6 +1579,10 @@ function ConstructedModeGrid({
   );
 }
 
-function SlideReveal({ children }: { children: ReactNode }) {
-  return <div className="home-slide"><div className="home-slide__content">{children}</div></div>;
+function SlideReveal({ children, className, elementRef }: {
+  children: ReactNode;
+  className?: string;
+  elementRef?: Ref<HTMLDivElement>;
+}) {
+  return <div ref={elementRef} className={cx('home-slide', className)}><div className="home-slide__content">{children}</div></div>;
 }

@@ -1,6 +1,62 @@
 import { expect, test } from './fixtures';
 import { openHome, openQuickPlaySetup } from './helpers';
 
+for (const tab of ['Quick game', 'Host event']) {
+  test(`${tab} scrolls the selected setup below the sticky bar`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 540 });
+    await openHome(page);
+    const card = page.locator('.home-setup-card');
+    const expectCardPosition = () => expect.poll(() => card.evaluate(element => {
+      const top = element.getBoundingClientRect().top;
+      const margin = parseFloat(getComputedStyle(element).scrollMarginTop);
+      const maxScroll = document.documentElement.scrollHeight - innerHeight;
+      const target = Math.min(maxScroll, scrollY + top - margin);
+      return scrollY > 0 && top >= margin - 2 && Math.abs(scrollY - target) < 2;
+    })).toBe(true);
+
+    const bar = page.locator('.app-topbar');
+    await expect(bar).toHaveCSS('position', 'sticky');
+    expect(await bar.evaluate(element => getComputedStyle(element, '::before').backdropFilter)).toMatch(/blur\(/);
+    await page.getByRole('tab', { name: tab, exact: true }).click();
+    await page.getByRole('tab', { name: 'Constructed', exact: true }).click();
+    await expect(card.getByRole('heading', { name: /Constructed|Host event/ })).toHaveCount(0);
+    await page.getByRole('button', { name: 'Classic', exact: true }).click();
+    await expectCardPosition();
+    await page.getByRole('button', { name: 'Commander', exact: true }).click();
+    await expectCardPosition();
+
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.getByRole('tab', { name: 'Limited', exact: true }).click();
+    await expect(card.getByRole('heading', { name: 'Limited', exact: true })).toHaveCount(0);
+    await expect(card.getByText(/Run a draft or sealed pod|Pick one Limited format/)).toHaveCount(0);
+    await page.locator('label').filter({ hasText: /^Booster Draft$/ }).click();
+    await expectCardPosition();
+  });
+}
+
+test('a saved Limited pod can be resumed from the navigation menu', async ({ page }) => {
+  await openHome(page);
+  const menuButton = page.getByRole('button', { name: 'Navigation menu' });
+  const resume = page.getByRole('link', { name: 'Resume limited pod', exact: true });
+  await menuButton.click();
+  await expect(resume).toHaveCount(0);
+  await page.keyboard.press('Escape');
+
+  await page.getByRole('tab', { name: 'Quick game', exact: true }).click();
+  await page.getByRole('tab', { name: 'Limited', exact: true }).click();
+  await page.locator('label').filter({ hasText: /^Booster Draft$/ }).click();
+  await page.getByRole('button', { name: 'Start limited pod', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Seat and start draft', exact: true })).toBeVisible();
+  await openHome(page);
+
+  await page.getByRole('tab', { name: 'Quick game', exact: true }).click();
+  await page.getByRole('tab', { name: 'Limited', exact: true }).click();
+  await expect(page.getByText('Resume limited pod', { exact: true })).toHaveCount(0);
+  await menuButton.click();
+  await resume.click();
+  await expect(page.getByRole('button', { name: 'Seat and start draft', exact: true })).toBeVisible();
+});
+
 for (const width of [320, 390, 768, 1280]) {
   test(`home controls stay reachable at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
