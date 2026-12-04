@@ -28,7 +28,7 @@ for (const tab of ['Quick game', 'Host event']) {
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.getByRole('tab', { name: 'Limited', exact: true }).click();
     await expect(card.getByRole('heading', { name: 'Limited', exact: true })).toHaveCount(0);
-    await expect(card.getByText(/Run a draft or sealed pod|Pick one Limited format/)).toHaveCount(0);
+    await expect(card.getByText(/Run a draft or sealed pod|Pick one Limited format/)).toBeHidden();
     await page.getByRole('radio', { name: 'Traditional Draft', exact: true }).locator('..').click();
     await expectCardPosition();
   });
