@@ -65,7 +65,15 @@ test.describe('artwork on touch screens', () => {
       await expect.poll(() => page.locator('.artwork-quiz-screen').evaluate(screen => {
         const canvas = screen as HTMLElement;
         const targets = [...canvas.querySelectorAll('.artwork-quiz-choices button, .artwork-quiz-header button')];
-        return canvas.clientWidth > canvas.clientHeight && canvas.scrollHeight <= canvas.clientHeight + 1
+        const [first, second] = [...canvas.querySelectorAll('.artwork-quiz-choices button')].map(button => button.getBoundingClientRect());
+        const prompt = canvas.querySelector('.artwork-quiz-prompt')?.getBoundingClientRect();
+        if (!first || !second || !prompt) return false;
+        const portrait = innerHeight > innerWidth;
+        const arranged = portrait
+          ? first.bottom <= prompt.top && prompt.bottom <= second.top
+          : first.right <= second.left && prompt.bottom <= first.top && prompt.bottom <= second.top;
+        return arranged && getComputedStyle(canvas).transform === 'none'
+          && canvas.scrollHeight <= canvas.clientHeight + 1
           && targets.every(target => {
             const box = target.getBoundingClientRect();
             return box.width > 0 && box.height > 0 && box.left >= -1 && box.top >= -1

@@ -42,21 +42,9 @@ export function ServerWakeScreen({ switchable = false, initiallyPlaying = false,
 
   function enterApplication() {
     if (!serverReady) return;
-    // Drop the rotated canvas immediately, including when a parent retains this screen.
     setPlaying(false);
     setRoundComplete(false);
     onGameOpen?.(false);
-    const orientation = window.screen.orientation as (ScreenOrientation & {
-      lock?: (orientation: 'portrait') => Promise<void>;
-    }) | undefined;
-    const unlock = () => {
-      try { orientation?.unlock?.(); } catch { /* The document may already be navigating. */ }
-    };
-    try {
-      if (orientation?.lock) void orientation.lock('portrait').catch(unlock);
-      else unlock();
-    } catch { unlock(); }
-    // Orientation support must never delay entry to the application.
     if (onEnter) onEnter();
     else navigate('/');
   }
