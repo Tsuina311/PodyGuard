@@ -92,6 +92,7 @@ export function MatchSandboxPage() {
         players={players}
         requeueOnFinish={false}
         promptRearrange={promptRearrange}
+        allowCommanderSelection
         onEditSetup={editSetup}
         setupNavigation={
           <GameSetupBreadcrumbs
