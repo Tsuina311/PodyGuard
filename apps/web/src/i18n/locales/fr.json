@@ -1256,6 +1256,7 @@
     "yesTheyLost": "Oui, éliminé",
     "noStillIn": "Non, toujours en jeu",
     "openCounters": "Ouvrir les compteurs pour {{name}}",
+    "selectCommanderFor": "Choisir le commandant de {{name}}",
     "commanderDamageOn": "Blessures de commandant sur {{name}}",
     "countersFor": "Compteurs pour {{name}}",
     "countersTitle": "Compteurs pour {{name}}",

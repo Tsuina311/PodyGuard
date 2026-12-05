@@ -208,6 +208,7 @@ export type TrackerAction =
       value: boolean;
     }
   | { type: 'commander'; commanderId: string; toId: string; delta: number }
+  | { type: 'selectCommanders'; playerId: string; commanders: CommanderSelection[] }
   | { type: 'dayNight'; value: 'day' | 'night' }
   | {
       type: 'enterDungeon';
@@ -523,6 +524,18 @@ export function applyTrackerAction(
     case 'designation': {
       const player = playerById(next, action.playerId);
       player[action.designation] = action.value;
+      break;
+    }
+    case 'selectCommanders': {
+      const player = next.players.find((seat) => seat.id === action.playerId);
+      if (next.rulesFormat !== 'commander' || !player || player.commanders.some((commander) => commander.cardId) || !action.commanders.length) {
+        return state;
+      }
+      player.commanders = seedCommanders({ ...player, commanders: action.commanders }).map((commander, index) => ({
+        ...commander,
+        // Damage already attributed to the unnamed primary commander stays with it.
+        id: index === 0 ? primaryCommanderId(player.id) : commander.id,
+      }));
       break;
     }
     case 'commander': {

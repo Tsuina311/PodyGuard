@@ -2,10 +2,7 @@ import { useLayoutEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { COMMANDER_POOLS, usesCommanderRules } from '@podyguard/shared';
 import { useTranslation } from 'react-i18next';
-import {
-  CommanderSeatPickers,
-  commandersCompleteForSeats,
-} from './CommanderSeatPickers';
+import { CommanderSeatPickers } from './CommanderSeatPickers';
 import { encodeDirectPlayPayload, isDirectPlayQrEncodable } from './direct-play-share';
 import {
   isLocalHostname,
@@ -55,10 +52,6 @@ export function MatchConfigPage() {
   const [shareOpen, setShareOpen] = useState(false);
   const players = matchPlayers(config);
   const commanderRules = usesCommanderRules(config.gameMode, config.rulesFormat);
-  const commandersReady = commandersCompleteForSeats(
-    config.seatCount,
-    config.commanders,
-  );
   const baseMode = baseModeFromGameMode(config.gameMode);
   const commanderOn = isCommanderEnabled(config.gameMode, config.rulesFormat);
   const isProduction = import.meta.env.PROD;
@@ -90,7 +83,6 @@ export function MatchConfigPage() {
     typeof window !== 'undefined' &&
     isLocalHostname(window.location.hostname) &&
     !lanHostFromBuild();
-  const canStart = !commanderRules || commandersReady;
 
   function update(patch: Partial<MatchConfig>) {
     setConfig((current) => {
@@ -312,7 +304,6 @@ export function MatchConfigPage() {
           <Button
             variant="neon"
             size="lg"
-            disabled={!canStart}
             onClick={startGame}
           >
             {t('matchConfig.startGame')}
@@ -320,7 +311,6 @@ export function MatchConfigPage() {
           <Button
             variant="glass"
             size="lg"
-            disabled={!canStart}
             onClick={() => setShareOpen((open) => !open)}
           >
             {t('matchConfig.useOtherDevice')}

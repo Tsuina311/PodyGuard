@@ -8,15 +8,6 @@ export function emptySeatCommanders(length = 8): CommanderSelection[][] {
   return Array.from({ length }, () => []);
 }
 
-export function commandersCompleteForSeats(
-  seatCount: number,
-  commanders: CommanderSelection[][],
-): boolean {
-  return Array.from({ length: seatCount }, (_, index) => index).every(
-    (index) => (commanders[index]?.length ?? 0) > 0,
-  );
-}
-
 export function CommanderSeatPickers({
   seatCount,
   commanders,

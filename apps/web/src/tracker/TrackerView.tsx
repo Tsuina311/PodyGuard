@@ -1,3 +1,4 @@
+import { CommanderPairPicker } from '../CommanderPairPicker';
 import { useTableShare } from '../table-view/useTableShare';
 import type { ControllerSession } from '../table-view/EventTrackerSession';
 import { TableShareControls } from '../table-view/TableShareControls';
@@ -55,6 +56,7 @@ import {
 } from 'lucide-react';
 import {
   OFFICIAL_COMMANDER_CHALLENGES,
+  commanderSearchProfile,
   treacheryIdentityById,
   usesCommanderRules,
   usesCommanderDamage,
@@ -216,6 +218,7 @@ type Props = {
   promptRearrange?: boolean;
   /** Opens match setup so commanders can be cleared or swapped before kickoff. */
   onEditSetup?: () => void;
+  allowCommanderSelection?: boolean;
   /** Optional navigation for local setup, hidden once the board is running. */
   setupNavigation?: ReactNode;
   /** Leaves the screen without ending or clearing the current game. */
@@ -468,6 +471,7 @@ export function TrackerView({
   onReplay,
   promptRearrange = false,
   onEditSetup,
+  allowCommanderSelection = false,
   setupNavigation,
   onQuit,
   onOpenDesk,
@@ -564,6 +568,10 @@ export function TrackerView({
   const [commanderPlayerId, setCommanderPlayerId] = useState<string | null>(
     null,
   );
+  const [commanderSelection, setCommanderSelection] = useState<{
+    playerId: string;
+    commanders: CommanderSelection[];
+  } | null>(null);
   const [counterPlayerId, setCounterPlayerId] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [controlsVisible, setControlsVisible] = useState(false);
@@ -763,6 +771,7 @@ export function TrackerView({
     setCommanderPlayerId(null);
     setCounterPlayerId(null);
     setDungeonPlayerId(null);
+    setCommanderSelection(null);
     setSchemeOpen(false);
   }, [state.winnerId]);
 
@@ -866,6 +875,7 @@ export function TrackerView({
     state.players.find((row) => row.id === dungeonPlayerId) ?? null;
   const commanderPlayer =
     state.players.find((row) => row.id === commanderPlayerId) ?? null;
+  const commanderSelectionPlayer = state.players.find((row) => row.id === commanderSelection?.playerId);
   const counterPlayer =
     state.players.find((row) => row.id === counterPlayerId) ?? null;
 
@@ -884,6 +894,7 @@ export function TrackerView({
     Boolean(lifeEntry) ||
     Boolean(dungeonPlayer) ||
     Boolean(commanderPlayer) ||
+    Boolean(commanderSelectionPlayer) ||
     Boolean(counterPlayer) ||
     assassinTargetsOpen ||
     Boolean(assassinVictimId) ||
@@ -917,6 +928,7 @@ export function TrackerView({
     if (
       !dungeonPlayer &&
       !commanderPlayer &&
+      !commanderSelectionPlayer &&
       !counterPlayer &&
       !menuOpen &&
       !challengesOpen &&
@@ -932,6 +944,7 @@ export function TrackerView({
     }
     function onKey(event: KeyboardEvent) {
       if (event.key === 'Escape') {
+        setCommanderSelection(null);
         setDungeonPlayerId(null);
         if (commanderPlayer) {
           closeCommanderSheet();
@@ -957,6 +970,7 @@ export function TrackerView({
     assassinTargetsOpen,
     assassinVictimId,
     commanderPlayer,
+    commanderSelectionPlayer,
     counterPlayer,
     dungeonPlayer,
     menuOpen,
@@ -2014,6 +2028,19 @@ export function TrackerView({
                   >
                     <Crown size={18} aria-hidden />
                   </IconButton>
+                  {allowCommanderSelection && commanderRules && !player.commanders.some((commander) => commander.cardId) ? (
+                    <IconButton
+                      title={t('tracker.selectCommanderFor', { name: player.name })}
+                      revealed={controlsVisible}
+                      disabled={Boolean(state.winnerId)}
+                      onClick={() => {
+                        hideSeatControls();
+                        setCommanderSelection({ playerId: player.id, commanders: [] });
+                      }}
+                    >
+                      <Shield size={18} aria-hidden />
+                    </IconButton>
+                  ) : null}
                   <DungeonButton
                     name={player.name}
                     completed={uniqueCompletedDungeonCount(
@@ -2330,6 +2357,31 @@ export function TrackerView({
             document.body,
           )
         : null}
+      {commanderSelection && commanderSelectionPlayer ? (
+        <PlayerDialog
+          label={t('tracker.selectCommanderFor', { name: commanderSelectionPlayer.name })}
+          facing={playerFacing.get(commanderSelectionPlayer.id) ?? 0}
+          onClose={() => setCommanderSelection(null)}
+        >
+          <div className="mx-auto w-full max-w-lg overflow-y-auto p-4">
+            <h2 className="mb-3 text-lg font-semibold">
+              {t('tracker.selectCommanderFor', { name: commanderSelectionPlayer.name })}
+            </h2>
+            <CommanderPairPicker
+              value={commanderSelection.commanders}
+              searchProfile={commanderSearchProfile(gameMode)}
+              onChange={(commanders) => setCommanderSelection({ ...commanderSelection, commanders })}
+            />
+            <div className="mt-4 flex gap-2">
+              <Button variant="neon" disabled={!commanderSelection.commanders.length} onClick={() => {
+                send({ type: 'action', action: { type: 'selectCommanders', ...commanderSelection } });
+                setCommanderSelection(null);
+              }}>{t('common.save')}</Button>
+              <Button variant="glass" onClick={() => setCommanderSelection(null)}>{t('common.cancel')}</Button>
+            </div>
+          </div>
+        </PlayerDialog>
+      ) : null}
       {commanderDamageRules && commanderPlayer ? (
         <PlayerDialog
           label={t('tracker.commanderDamageOn', { name: commanderPlayer.name })}
