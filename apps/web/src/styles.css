@@ -955,7 +955,7 @@ html[data-theme='light'] .brand-accent {
   flex: 1;
   min-height: 0;
   gap: 0.5rem;
-  grid-template: 'prompt prompt' auto 'first second' minmax(0, 1fr) / repeat(2, minmax(0, 1fr));
+  grid-template: 'prompt prompt' auto 'first second' minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr);
   padding: 0.25rem;
 }
 .artwork-quiz-choices > h1 { grid-area: prompt; }
@@ -963,6 +963,8 @@ html[data-theme='light'] .brand-accent {
 .artwork-quiz-choices > button:last-of-type { grid-area: second; }
 
 @media (orientation: portrait) {
+  .artwork-quiz-header { flex-direction: column; align-items: flex-start; gap: 0.25rem; }
+  .artwork-quiz-header > div:last-child { flex-wrap: wrap; }
   .artwork-quiz-choices {
     grid-template: 'first' minmax(0, 1fr) 'prompt' auto 'second' minmax(0, 1fr) / minmax(0, 1fr);
   }
