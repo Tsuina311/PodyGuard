@@ -36,7 +36,7 @@ it('reveals Enter application without replacing an active game when health becom
   expect(onEnter).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole('button', { name: 'Enter application' }));
   expect(onEnter).toHaveBeenCalledTimes(1);
-  expect(lock).toHaveBeenCalledWith('portrait');
+  expect(lock).not.toHaveBeenCalled();
   expect(screen.queryByTestId('quiz-session')).toBeNull();
   expect(document.querySelector('.artwork-quiz-screen')).toBeNull();
 });

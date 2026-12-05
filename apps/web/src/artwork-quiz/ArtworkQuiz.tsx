@@ -285,8 +285,8 @@ export function ArtworkQuestion({ question, selected, onAnswer, onFailure }: {
   }, []);
 
   return <section className="artwork-quiz-question" aria-label={t('artQuiz.question')}>
-    <h1 className="artwork-quiz-prompt font-display shrink-0 text-center font-bold text-ink">{loaded ? question.affirmation : '\u00a0'}</h1>
-    <div ref={cardArea} className="artwork-quiz-choices grid grid-cols-2 gap-3" aria-busy={!ready}>
+    <div ref={cardArea} className="artwork-quiz-choices" aria-busy={!ready}>
+      <h1 className="artwork-quiz-prompt font-display text-center font-bold text-ink">{loaded ? question.affirmation : '\u00a0'}</h1>
       {cards.map((card, position) => <button key={card.scryfallId} type="button"
         aria-label={t('artQuiz.artwork', { count: position + 1 })} disabled={!ready || selected !== null}
         onClick={() => choose(position)} className={cx(
