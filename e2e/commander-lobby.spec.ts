@@ -132,7 +132,7 @@ for (const changeBracket of [false, true]) {
         await expect(seat.getByText('39', { exact: true })).toBeVisible();
         const reveal = page.getByRole('button', { name: /^Show seat controls/ });
         if (await reveal.isVisible()) await reveal.click();
-        await page.getByRole('button', { name: /^Match menu\./ }).click();
+        await page.getByRole('button', { name: 'Match menu', exact: true }).click();
         await page.getByRole('button', { name: 'Undo', exact: true }).click();
         await page.getByRole('button', { name: 'Close match menu', exact: true }).click();
         await expect(page.getByText('40', { exact: true })).toHaveCount(4);
@@ -158,7 +158,7 @@ for (const changeBracket of [false, true]) {
       await test.step('Finish a game and verify playgroup history exactly once', async () => {
         const reveal = page.getByRole('button', { name: /^Show seat controls/ });
         if (await reveal.isVisible()) await reveal.click();
-        await page.getByRole('button', { name: /^Match menu\./ }).click();
+        await page.getByRole('button', { name: 'Match menu', exact: true }).click();
         await page.getByRole('button', { name: 'Game won by', exact: true }).click();
         await page.getByRole('button', { name: /, Seat 1$/ }).click();
         await page.getByRole('button', { name: 'Yes, they won', exact: true }).click();
@@ -197,7 +197,7 @@ for (const changeBracket of [false, true]) {
         }
         const controls = page.getByRole('button', { name: /^Show seat controls/ });
         if (await controls.isVisible()) await controls.click();
-        await page.getByRole('button', { name: /^Match menu\./ }).click();
+        await page.getByRole('button', { name: 'Match menu', exact: true }).click();
         await page.getByRole('button', { name: 'Game won by', exact: true }).click();
         await page.getByRole('button', { name: /, Seat 1$/ }).click();
         await page.getByRole('button', { name: 'Yes, they won', exact: true }).click();
