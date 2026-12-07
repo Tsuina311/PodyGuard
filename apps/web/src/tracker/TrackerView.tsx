@@ -1882,6 +1882,7 @@ export function TrackerView({
     <section
       className={cx(screenClass, podTurned && 'tracker-board--turned')}
       data-tracker-orientation={duelBoard ? undefined : podLandscape ? 'landscape' : 'portrait'}
+      data-controls-mode={controlsVisible}
       onPointerDownCapture={(event) => {
         dismissedSeatTap.current = false;
         if (!controlsVisible || lifeBlockedByOverlay) return;
@@ -1889,6 +1890,9 @@ export function TrackerView({
         if (target.closest('button:not([data-life-button]), a, input, select, textarea, [role="button"]')) return;
         // Consume the whole gesture: closing controls must never start a life tap or hold.
         dismissedSeatTap.current = true;
+        // Keep pointer-up and the browser-generated click on this non-button
+        // surface, so document-level button effects cannot reach a life button.
+        try { event.currentTarget.setPointerCapture(event.pointerId); } catch { /* Synthetic/cancelled pointer. */ }
         event.preventDefault();
         event.stopPropagation();
         hideSeatControls();

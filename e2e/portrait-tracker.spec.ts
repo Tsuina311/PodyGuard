@@ -180,7 +180,13 @@ for (const playerCount of [2, 3, 4, 5, 6]) {
     await expect(menuButton).toBeVisible();
     await expect(closeButton).toHaveCount(0);
     const dismissArea = first.getByRole('button', { name: /^Add 1 life/ });
-    await dismissArea.click();
+    const dismissAtLife = async () => {
+      const bounds = (await dismissArea.boundingBox())!;
+      await page.mouse.click(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+    };
+    await expect(dismissArea).toHaveCSS('pointer-events', 'none');
+    await dismissAtLife();
+    expect(await dismissArea.getAttribute('data-glass-press')).toBeNull();
     await expect(show).toBeVisible();
     await expect(first.getByText('20', { exact: true })).toBeVisible();
     await dismissArea.click();
@@ -203,7 +209,7 @@ for (const playerCount of [2, 3, 4, 5, 6]) {
     await expect(unusedCounter).toBeVisible();
     await makeMonarch.click();
     await expect(menuButton).toBeVisible();
-    await dismissArea.click();
+    await dismissAtLife();
     await expect(show).toBeVisible();
     const monarch = grid.getByRole('button', { name: /^.* is the monarch$/ });
     await expect(monarch).toBeVisible();
