@@ -2,18 +2,25 @@
 
 These permissions apply to all PodyGuard work, including future Codex sessions in Cursor and Cloud.
 
-- The owner preauthorizes writing and running commands needed for the requested work, including builds, type checks, unit/integration tests, and Playwright. Do not ask for separate permission to run them.
+- The owner preauthorizes writing and running commands needed for the requested work, including builds and type checks. Tests follow the explicit-request rule below.
 - The owner preauthorizes Git operations needed to prepare, implement, and publish work on task branches: inspect, fetch, pull, create/switch task branches, resolve conflicts while preserving unrelated work, stage, commit, and push task branches. Do not ask for per-command confirmation. Opening or updating the task's PR is also authorized.
 - For local commands and Git work, ask permission only before installing software, tools, or dependencies on the machine, or before an operation that would modify the project's main/default branch. Fetching and pulling are permitted, including for main. Keep implementation and commits on task branches; do not infer permission to change main from a general task request.
 - These instructions do not override security controls imposed by the Codex app or execution environment. If that environment requires an approval prompt, explain that it is an environment requirement rather than requesting the same project authorization again.
-- Run preauthorized test and task-branch Git commands normally; do not proactively request elevated execution. If the environment actually blocks a necessary command, follow the tool's required escalation process and identify the specific restriction.
+- Run preauthorized task-branch Git commands normally; do not proactively request elevated execution. If the environment actually blocks a necessary command, follow the tool's required escalation process and identify the specific restriction.
+
+## Tests only on explicit request
+
+- Do not run unit tests, integration tests, Playwright, or any other test suite while working unless the owner explicitly asks for tests in the current work session. Standing authorization to implement, commit, or push is not a request to test.
+- Do not automatically ask to run tests. Continue implementing and reviewing changes, and report that tests were not run when they were not requested.
+- Prevent Git hooks or other commands from launching tests indirectly. Use `HUSKY=0` for commits and pushes when tests have not been explicitly requested.
+- If the owner asks to stop tests, stop any running test processes and their test-server children.
 
 ## Review workflow
 
 These standing instructions apply repository-wide to Codex in Cursor and Cloud.
 
 - The owner authorizes task branches, commits, pushes to task branches, pulls, and fetches for requested changes. Use the same task branch for the current batch of fixes. Never push to main or the remote default branch, merge a PR, or enable auto-merge. The owner reviews and merges changes before they reach production.
-- Run relevant builds and tests, including Playwright, as part of the authorized work without asking for separate confirmation.
+- Run tests, including Playwright, only when the owner explicitly asks, as described above.
 - Discuss substantial product choices such as authentication, hosting, and external providers before implementing them. Prefer free alternatives; do not spend money, enable billing, or add paid commitments without explicit approval.
 
 ## Release versions
@@ -28,7 +35,7 @@ These standing instructions apply repository-wide to Codex in Cursor and Cloud.
 - Preserve all unrelated local changes, staged changes, and local commits. Do not discard, overwrite, or include them in the task commit. Use an isolated worktree when needed. If synchronizing or proceeding safely is blocked by conflicts or ambiguous branch intent, report the blocker and request only the clarification needed to proceed.
 ## GitHub handoff
 
-- At completion, run checks relevant to the change and inspect the final diff. When authorized to commit and push, stage only task changes, commit them, and push the task branch to origin using only the existing GitHub integration and authorized credentials. Do not obtain replacement credentials or bypass access controls.
+- At completion, inspect the final diff and run relevant non-test checks; run tests only when explicitly requested. When authorized to commit and push, stage only task changes, commit them, and push the task branch to origin using only the existing GitHub integration and authorized credentials. Do not obtain replacement credentials or bypass access controls.
 - Update the existing PR for the task branch, or open a draft PR against the repository's default branch when supported. Include a clear description of the change and validation results. Verify the remote branch or PR after pushing and report its URL.
 - Never push to the default branch, force-push, merge a PR, or enable auto-merge. The owner reviews and merges manually.
 - In the final handoff, report the branch, commit SHA, PR link (or remote branch URL if PR creation is unsupported or blocked), and checks with their outcomes. Explicitly report any permission, conflict, or push blocker, including any incomplete handoff steps; do not claim success for an unverified push or PR.

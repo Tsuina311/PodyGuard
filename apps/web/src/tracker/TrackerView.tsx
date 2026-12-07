@@ -2160,6 +2160,17 @@ export function TrackerView({
                 </div>
               )}
             >
+              {duelBoard && spotlight.kickoffReady && player.id === state.firstPlayerId ? (
+                <>
+                  <span aria-hidden className="pointer-events-none absolute inset-2 z-[5] rounded-xl border-4 border-action bg-action/10 shadow-[inset_0_0_32px_-8px_var(--color-action)]" />
+                  <div className="pointer-events-none absolute inset-x-3 top-[18%] z-20 flex justify-center" role="status">
+                    <span className="bg-action text-void inline-flex max-w-full items-center justify-center gap-2 rounded-full px-4 py-2 text-center text-sm font-bold shadow-lg tablet:text-lg">
+                      <Play size={18} fill="currentColor" aria-hidden />
+                      {t('eventTracker.first')}
+                    </span>
+                  </div>
+                </>
+              ) : null}
               {showPlayerName && !duelBoard ? (
                 <div className="pointer-events-none player-card__header absolute inset-x-0 top-2 z-20 text-center tablet:top-3">
                   <PlayerNameBadge name={player.name} />
