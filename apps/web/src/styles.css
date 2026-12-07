@@ -1012,7 +1012,7 @@ html[data-theme='light'] .brand-accent {
   color: var(--life-accent);
   -webkit-text-stroke: 0;
   text-shadow: none;
-  opacity: 0.5;
+  opacity: 0.85;
   pointer-events: none;
 }
 
