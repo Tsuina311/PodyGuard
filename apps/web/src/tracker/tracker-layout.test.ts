@@ -91,13 +91,14 @@ describe('tablet controls', () => {
 });
 
 describe('player card controls', () => {
-  it('uses the card face for sizing and keeps both icon states in one grid', () => {
+  it('uses the card face for sizing and keeps counter and action controls on separate sides', () => {
     const styles = readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
     const card = readFileSync(new URL('./PlayerCard.tsx', import.meta.url), 'utf8');
     expect(styles).toContain('container: player-card / size');
-    expect(styles).toContain('clamp(2.75rem, min(calc((100cqh - 1.5rem) / 3), 34cqw), 4.5rem)');
-    expect(styles).toContain('grid-template-columns: repeat(2, var(--seat-control-size))');
+    expect(styles).toContain('clamp(2.75rem, min(calc((100cqh - 1.5rem) / 4), 24cqw), 4.5rem)');
+    expect(styles).toContain('grid-template-columns: var(--seat-control-size)');
     expect(styles).toContain('prefers-reduced-motion: reduce');
-    expect(card.match(/className="player-card__controls"/g)).toHaveLength(1);
+    expect(card).toContain('player-card__controls--left');
+    expect(card).toContain('player-card__controls--right');
   });
 });

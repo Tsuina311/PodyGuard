@@ -7,12 +7,12 @@ type Props = {
   facing: PlayerFacing;
   className?: string;
   controlsVisible: boolean;
-  onControlsInteract?: () => void;
   artwork: ReactNode;
   life: ReactNode;
   badges: ReactNode;
   header: ReactNode;
   counters: ReactNode;
+  commanderPrompt?: ReactNode;
   actions: ReactNode;
   overlay: ReactNode;
   nameplate?: ReactNode;
@@ -24,12 +24,12 @@ export function PlayerCard({
   facing,
   className,
   controlsVisible,
-  onControlsInteract,
   artwork,
   life,
   badges,
   header,
   counters,
+  commanderPrompt,
   actions,
   overlay,
   nameplate,
@@ -58,12 +58,15 @@ export function PlayerCard({
             {badges}
           </div>
         </div>
-        <div className="player-card__controls"
-          onPointerDownCapture={() => { if (controlsVisible) onControlsInteract?.(); }}
-          onFocusCapture={() => { if (controlsVisible) onControlsInteract?.(); }}>
+        <div className="player-card__controls player-card__controls--left">
           {counters}
+        </div>
+        <div className="player-card__controls player-card__controls--right">
           {actions}
         </div>
+        {commanderPrompt && <div className="player-card__controls player-card__controls--commander">
+          {commanderPrompt}
+        </div>}
         {overlay}
       </div>
       {nameplate}

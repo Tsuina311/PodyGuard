@@ -129,7 +129,7 @@ test('counter artwork loads before the counter menu opens', async ({ page }) => 
 });
 
 for (const playerCount of [2, 3, 4, 5, 6]) {
-  test(`${playerCount}-player cards reveal larger controls along the edge`, async ({ page }) => {
+  test(`${playerCount}-player cards keep counters left and actions right when enlarged`, async ({ page }) => {
     if (playerCount === 2) {
       await startPortraitDuel(page);
     } else {
@@ -148,6 +148,9 @@ for (const playerCount of [2, 3, 4, 5, 6]) {
     const seats = page.locator('article[data-seat-id]');
     const show = page.getByTitle('Show seat controls', { exact: true });
     const first = seats.first();
+    const lifeTotal = first.locator('.life-total');
+    await expect(lifeTotal).toHaveCSS('color', 'rgba(0, 0, 0, 0)');
+    await expect.poll(() => lifeTotal.evaluate(total => parseFloat(getComputedStyle(total).webkitTextStrokeWidth))).toBeGreaterThan(0);
     const grid = first.locator('.player-card__controls');
     const unusedCounter = grid.getByRole('button', { name: /^Open counters for/ });
     const makeMonarch = grid.getByRole('button', { name: /^Make .* the monarch$/ });
@@ -175,22 +178,32 @@ for (const playerCount of [2, 3, 4, 5, 6]) {
     const closeButton = page.getByTitle('Close', { exact: true });
     await expect(show).toHaveCount(0);
     await expect(menuButton).toBeVisible();
-    await expect(closeButton).toBeVisible();
-    expect((await menuButton.boundingBox())!.y).toBeLessThan((await closeButton.boundingBox())!.y);
-    await closeButton.click();
+    await expect(closeButton).toHaveCount(0);
+    const dismissArea = first.getByRole('button', { name: /^Add 1 life/ });
+    await dismissArea.click();
     await expect(show).toBeVisible();
+    await expect(first.getByText('20', { exact: true })).toBeVisible();
+    await dismissArea.click();
+    await expect(first.getByText('21', { exact: true })).toBeVisible();
+    await first.getByRole('button', { name: /^Remove 1 life/ }).click();
     await show.click();
     await expect.poll(() => seats.evaluateAll(cards => cards.every(card => {
       const face = card.querySelector<HTMLElement>('.player-card__face')!;
-      const controls = card.querySelector<HTMLElement>('.player-card__controls')!;
-      const buttons = Array.from(controls.querySelectorAll('button'));
-      return Math.abs(controls.offsetLeft - face.clientWidth) <= 3
-        && Math.abs(controls.offsetTop - face.clientHeight / 2) <= 2
+      const left = card.querySelector<HTMLElement>('.player-card__controls--left')!;
+      const right = card.querySelector<HTMLElement>('.player-card__controls--right')!;
+      const buttons = Array.from(card.querySelectorAll('.player-card__controls button'));
+      const actions = Array.from(right.querySelectorAll('button'));
+      return left.offsetLeft <= 3
+        && Math.abs(right.offsetLeft - face.clientWidth) <= 3
+        && Math.abs(left.offsetTop - face.clientHeight / 2) <= 2
+        && Math.abs(right.offsetTop - face.clientHeight / 2) <= 2
+        && actions.every(button => Math.abs(button.offsetLeft - (actions[0]?.offsetLeft ?? 0)) <= 1)
         && buttons.every(button => Math.min(button.offsetWidth, button.offsetHeight) >= 44);
     }))).toBe(true);
     await expect(unusedCounter).toBeVisible();
     await makeMonarch.click();
-
+    await expect(menuButton).toBeVisible();
+    await dismissArea.click();
     await expect(show).toBeVisible();
     const monarch = grid.getByRole('button', { name: /^.* is the monarch$/ });
     await expect(monarch).toBeVisible();

@@ -491,16 +491,31 @@ it('keeps commander damage open past the idle timeout until explicitly closed', 
   renderTracker({ players: POD, storageKey: 'persistent-commander-damage', gameMode: 'commander', rulesFormat: 'commander' });
   await revealAndStart();
   vi.useFakeTimers();
-  // The clock reveals temporary seat controls, including commander damage.
+  // Seat controls stay open until dismissed, including after the former idle timeout.
   const dial = screen.getByTitle('Show seat controls');
   fireEvent.click(dial);
   expect(screen.getByTitle('Match menu')).toBeVisible();
   act(() => { vi.advanceTimersByTime(5000); });
-  expect(screen.getByTitle('Show seat controls')).toBeVisible();
-  fireEvent.click(screen.getByTitle('Show seat controls'));
+  expect(screen.getByTitle('Match menu')).toBeVisible();
   fireEvent.click(screen.getByRole('button', { name: 'No commander damage on Ada' }));
   act(() => { vi.advanceTimersByTime(12_000); });
   expect(screen.getByRole('button', { name: 'Close commander damage' })).toBeVisible();
   fireEvent.click(screen.getByRole('button', { name: 'Close commander damage' }));
   expect(screen.queryByRole('button', { name: 'Close commander damage' })).toBeNull();
+});
+
+it('consumes an outside life tap to dismiss controls, then accepts the next life tap', async () => {
+  renderTracker({ players: POD, storageKey: 'outside-control-dismiss', gameMode: 'commander', rulesFormat: 'commander' });
+  await revealAndStart();
+  fireEvent.click(screen.getByTitle('Show seat controls'));
+  const life = face('ada').querySelector('p.font-display')!;
+  const original = Number(life.textContent);
+  tapRemove('ada', 1);
+  expect(screen.getByTitle('Show seat controls')).toBeVisible();
+  expect(Number(life.textContent)).toBe(original);
+  tapRemove('ada', 1);
+  expect(Number(life.textContent)).toBe(original - 1);
+  fireEvent.click(screen.getByTitle('Show seat controls'));
+  fireEvent.keyDown(window, { key: 'Escape' });
+  expect(screen.getByTitle('Show seat controls')).toBeVisible();
 });
