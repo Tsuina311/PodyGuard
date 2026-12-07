@@ -1,5 +1,6 @@
 import { CommanderPairPicker } from '../CommanderPairPicker';
 import { NeonLifeTotal } from './NeonLifeTotal';
+import { useControlsDismiss } from './use-controls-dismiss';
 import { useTableShare } from '../table-view/useTableShare';
 import type { ControllerSession } from '../table-view/EventTrackerSession';
 import { TableShareControls } from '../table-view/TableShareControls';
@@ -577,7 +578,7 @@ export function TrackerView({
   const [counterPlayerId, setCounterPlayerId] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [controlsVisible, setControlsVisible] = useState(false);
-  const dismissedSeatTap = useRef(false);
+  const trackerSurface = useRef<HTMLElement>(null);
   const [diceToolsOpen, setDiceToolsOpen] = useState<
     false | 'coin' | 'dice'
   >(false);
@@ -909,6 +910,8 @@ export function TrackerView({
   }, [lifeBlockedByOverlay]);
   const lifeDisabled =
     Boolean(state.winnerId) || lifeBlockedByOverlay || lifeClickGuard;
+
+  useControlsDismiss({ surface: trackerSurface, active: controlsVisible, blocked: lifeBlockedByOverlay, onDismiss: hideSeatControls });
 
   useEffect(() => {
     if (
@@ -1880,35 +1883,10 @@ export function TrackerView({
       never scrolls, so the cards divide the full height.
     */
     <section
+      ref={trackerSurface}
       className={cx(screenClass, podTurned && 'tracker-board--turned')}
       data-tracker-orientation={duelBoard ? undefined : podLandscape ? 'landscape' : 'portrait'}
       data-controls-mode={controlsVisible}
-      onPointerDownCapture={(event) => {
-        dismissedSeatTap.current = false;
-        if (!controlsVisible || lifeBlockedByOverlay) return;
-        const target = event.target as Element;
-        if (target.closest('button:not([data-life-button]), a, input, select, textarea, [role="button"]')) return;
-        // Consume the whole gesture: closing controls must never start a life tap or hold.
-        dismissedSeatTap.current = true;
-        // Keep pointer-up and the browser-generated click on this non-button
-        // surface, so document-level button effects cannot reach a life button.
-        try { event.currentTarget.setPointerCapture(event.pointerId); } catch { /* Synthetic/cancelled pointer. */ }
-        event.preventDefault();
-        event.stopPropagation();
-        hideSeatControls();
-      }}
-      onPointerUpCapture={(event) => {
-        if (!dismissedSeatTap.current) return;
-        event.preventDefault();
-        event.stopPropagation();
-      }}
-      onPointerCancelCapture={() => { dismissedSeatTap.current = false; }}
-      onClickCapture={(event) => {
-        if (!dismissedSeatTap.current || event.detail === 0) return;
-        dismissedSeatTap.current = false;
-        event.preventDefault();
-        event.stopPropagation();
-      }}
     >
       {/* auto-rows-fr splits the leftover height evenly between the seats. */}
       <div
