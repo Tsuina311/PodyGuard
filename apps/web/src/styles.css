@@ -87,6 +87,89 @@
     --dungeon-choice-color: var(--color-gain);
   }
 
+  html[data-theme='plains'] {
+    color-scheme: light;
+    --color-void: #fffbea;
+    --color-abyss: #f0dfab;
+    --color-hull: #fffdf4;
+    --color-ink: #352e20;
+    --color-muted: #746447;
+    --color-beam: #c28a00;
+    --color-neon: #956400;
+    --color-action: #715318;
+    --button-glass-highlight: var(--color-action);
+    --color-plasma: #d3a528;
+    --color-danger: #ad3044;
+    --color-warning: #85520d;
+    --color-gain: #32713d;
+  }
+
+  html[data-theme='island'] {
+    color-scheme: dark;
+    --color-void: #001040;
+    --color-abyss: #002e87;
+    --color-hull: #062967;
+    --color-ink: #e7f5ff;
+    --color-muted: #9dcaff;
+    --color-beam: #007dff;
+    --color-neon: #35b8ff;
+    --color-action: #35b8ff;
+    --color-plasma: #173fff;
+    --color-danger: #ff9eae;
+    --color-warning: #f2d58c;
+    --color-gain: #84dfbd;
+  }
+
+  html[data-theme='swamp'] {
+    color-scheme: dark;
+    --color-void: #020202;
+    --color-abyss: #101010;
+    --color-hull: #191919;
+    --color-ink: #f4f0e7;
+    --color-muted: #abaaa4;
+    --color-beam: #646464;
+    --color-neon: #ddd5c5;
+    --color-action: #ddd5c5;
+    --color-plasma: #303030;
+    --color-danger: #f398b0;
+    --color-warning: #dfc58e;
+    --color-gain: #a7d6a1;
+  }
+
+  html[data-theme='mountain'] {
+    color-scheme: dark;
+    --color-void: #300000;
+    --color-abyss: #790707;
+    --color-hull: #6b1010;
+    --color-ink: #fff0ed;
+    --color-muted: #ffb6ac;
+    --color-beam: #ff241e;
+    --color-neon: #ff4b3e;
+    --color-action: #ff6557;
+    --color-plasma: #c90018;
+    --color-danger: #ffa2ad;
+    --color-warning: #f4d28d;
+    --color-gain: #b2dc9e;
+    --color-dungeon-progress: var(--color-gain);
+    --dungeon-choice-color: var(--color-gain);
+  }
+
+  html[data-theme='forest'] {
+    color-scheme: dark;
+    --color-void: #001c09;
+    --color-abyss: #00421c;
+    --color-hull: #064427;
+    --color-ink: #eef7e7;
+    --color-muted: #9cdbac;
+    --color-beam: #00c94b;
+    --color-neon: #42ee67;
+    --color-action: #42ee67;
+    --color-plasma: #00802c;
+    --color-danger: #ffa2a4;
+    --color-warning: #e7ce88;
+    --color-gain: #42ee67;
+  }
+
   body {
     margin: 0;
     min-height: 100vh;
@@ -655,7 +738,13 @@ html[data-theme='sunset'] .bg-grid {
   transform: translate(-50%, -50%) rotate(90deg);
 }
 
-/* Keep one grid mounted so its position, targets and icons animate together. */
+/* Keep counter controls on the player's left and designations on their right. */
+[data-controls-mode='true'] [data-life-button] {
+  /* Exclude life buttons from browser hit-testing, including native :active
+     styling, while the board captures the dismissing gesture. */
+  pointer-events: none;
+}
+
 .player-card__face {
   container: player-card / size;
   --seat-control-size: clamp(1.375rem, min(10cqw, 12cqh), 2rem);
@@ -673,29 +762,36 @@ html[data-theme='sunset'] .bg-grid {
   left: calc(100% - 0.125rem);
   transform: translate(-100%, 0);
   display: grid;
-  grid-template-columns: repeat(2, var(--seat-control-size));
+  grid-template-columns: var(--seat-control-size);
   gap: var(--seat-control-gap);
   width: max-content;
   max-width: calc(100% - 0.25rem);
   max-height: calc(100% - 0.25rem);
-  overflow: auto;
-  overscroll-behavior: contain;
+  overflow: visible;
   align-content: start;
   padding: 0.125rem;
   pointer-events: none;
-  scrollbar-width: thin;
   transition: top 220ms ease, left 220ms ease, transform 220ms ease, gap 220ms ease, grid-template-columns 220ms ease;
 }
 
 .player-card__face[data-controls-visible='true'] .player-card__controls {
-  --seat-control-size: clamp(2.75rem, min(calc((100cqh - 1.5rem) / 3), 34cqw), 4.5rem);
+  --seat-control-size: clamp(2.75rem, min(calc((100cqh - 1.5rem) / 4), 24cqw), 4.5rem);
   --seat-control-gap: 0.25rem;
   top: 50%;
   transform: translate(-100%, -50%);
-  /* The revealed grid is a scrollable touch surface, including on turned pods.
-     Only the collapsed chrome should pass taps through to the life buttons. */
+  /* Only the collapsed chrome passes taps through to the life buttons. */
   pointer-events: auto;
   touch-action: manipulation;
+}
+
+.player-card__controls--left {
+  left: 0.125rem;
+  transform: none;
+  grid-template-columns: var(--seat-control-size);
+}
+
+.player-card__face[data-controls-visible='true'] .player-card__controls--left {
+  transform: translateY(-50%);
 }
 
 .player-card__controls > button {
@@ -715,20 +811,10 @@ html[data-theme='sunset'] .bg-grid {
   transition: width 220ms ease, height 220ms ease;
 }
 
-/* Short, wide cards fit the same targets in fewer rows. */
-@container player-card (min-width: 156px) and (max-height: 168px) {
-  .player-card__controls {
-    grid-template-columns: repeat(3, var(--seat-control-size));
-  }
-
-  .player-card__face[data-controls-visible='true'] .player-card__controls {
-    --seat-control-size: clamp(2.75rem, min(calc((100cqh - 1.5rem) / 2), 30cqw), 4.5rem);
-  }
-}
-
-@container player-card (max-width: 100px) {
-  .player-card__controls {
-    grid-template-columns: var(--seat-control-size);
+/* Four 44px targets plus gaps need 12rem. Short seats use two columns. */
+@container player-card (max-height: 196px) {
+  .player-card__face[data-controls-visible='true'] .player-card__controls--right {
+    grid-template-columns: repeat(2, var(--seat-control-size));
   }
 }
 
@@ -916,7 +1002,8 @@ html[data-theme='sunset'] .bg-grid {
   }
 }
 
-html[data-theme='light'] .brand-accent {
+html[data-theme='light'] .brand-accent,
+html[data-theme='plains'] .brand-accent {
   color: #0e7490;
 }
 
@@ -986,3 +1073,26 @@ html[data-theme='light'] .brand-accent {
 .artwork-quiz-review-card > img { flex: 1; width: 100%; height: 0; min-height: 0; object-fit: contain; }
 .artwork-quiz-review-card > a { flex-shrink: 0; margin-top: 0.125rem; font-size: 0.625rem; }
 .artwork-quiz-review-explanation { min-height: 0; overflow-y: auto; }
+
+/* Outline styling is provided by neonLifeAppearance; preserve the original type metrics. */
+.life-total {
+  position: relative;
+  max-width: 100%;
+  flex-shrink: 0;
+  text-align: center;
+  line-height: 1;
+}
+
+.life-total__fog {
+  position: absolute;
+  inset: 0;
+  color: var(--life-accent);
+  -webkit-text-stroke: 0;
+  text-shadow: none;
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+.life-total__fog::before {
+  content: attr(data-value);
+}

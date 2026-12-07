@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { BookOpen, Menu, MessageSquare, Monitor, Play, Users } from 'lucide-react';
+import { BookOpen, Menu, MessageSquare, Monitor, Palette, Play, Users } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useDeveloperMode } from '../developer-mode';
 import { useFeedback } from '../feedback/FeedbackContext';
@@ -48,6 +48,7 @@ export function AppMenu({ feedbackContext, onActiveMatchChange }: {
     }} className="absolute -right-14 top-full mt-2 z-50 max-h-[calc(100dvh-5rem-env(safe-area-inset-top))] w-80 max-w-[calc(100vw-1.5rem)] overflow-y-auto overscroll-contain rounded-2xl border border-muted/30 bg-void p-2 shadow-xl">
       <Link to="/account" className={linkClass}><Users size={18} aria-hidden />{t('navigation.playgroups')}</Link>
       <Link to="/players" className={linkClass}><Users size={18} aria-hidden />{t('devicePlayers.title')}</Link>
+      <Link to="/themes" className={linkClass}><Palette size={18} aria-hidden />{t('theme.alternatives')}</Link>
       <Link to="/display" className={linkClass}><Monitor size={18} aria-hidden />{t('eventMonitor.title')}</Link>
       <SendToScreenButton destination={currentScreenDestination(location.pathname + location.search + location.hash)} />
       <Link to="/tools" state={{ returnTo: location.pathname + location.search }} className={linkClass}>

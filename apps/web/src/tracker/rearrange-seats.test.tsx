@@ -73,16 +73,7 @@ async function startMatch(
 }
 
 function lifeColor(label: HTMLElement): string {
-  return label.querySelector('p')?.style.color ?? '';
-}
-
-/** jsdom serializes inline hex colours as rgb(). */
-function asRgb(hex: string): string {
-  const value = hex.slice(1);
-  const channels = [0, 2, 4].map((start) =>
-    Number.parseInt(value.slice(start, start + 2), 16),
-  );
-  return `rgb(${channels.join(', ')})`;
+  return label.querySelector('p')?.style.getPropertyValue('--life-accent') ?? '';
 }
 
 describe('rearranging duel seats', () => {
@@ -130,22 +121,22 @@ describe('rearranging duel seats', () => {
     const bea = screen.getByRole('button', { name: 'Bea, Seat 2' });
     expect(ada).toHaveTextContent('Ada');
     expect(bea).toHaveTextContent('Bea');
-    expect(lifeColor(ada)).toBe(asRgb(SEAT_COLORS[0]));
-    expect(lifeColor(bea)).toBe(asRgb(SEAT_COLORS[1]));
+    expect(lifeColor(ada)).toBe(SEAT_COLORS[0]);
+    expect(lifeColor(bea)).toBe(SEAT_COLORS[1]);
 
     fireEvent.click(ada);
     fireEvent.click(bea);
 
     const movedAda = screen.getByRole('button', { name: 'Ada, Seat 2' });
     const movedBea = screen.getByRole('button', { name: 'Bea, Seat 1' });
-    expect(lifeColor(movedAda)).toBe(asRgb(SEAT_COLORS[0]));
-    expect(lifeColor(movedBea)).toBe(asRgb(SEAT_COLORS[1]));
+    expect(lifeColor(movedAda)).toBe(SEAT_COLORS[0]);
+    expect(lifeColor(movedBea)).toBe(SEAT_COLORS[1]);
 
     fireEvent.click(screen.getByRole('button', { name: 'Close' }));
     const adaSeat = document.querySelector('[data-seat-id="ada"]');
     const beaSeat = document.querySelector('[data-seat-id="bea"]');
-    expect(adaSeat?.querySelector('p')?.style.color).toBe(asRgb(SEAT_COLORS[0]));
-    expect(beaSeat?.querySelector('p')?.style.color).toBe(asRgb(SEAT_COLORS[1]));
+    expect(lifeColor(adaSeat as HTMLElement)).toBe(SEAT_COLORS[0]);
+    expect(lifeColor(beaSeat as HTMLElement)).toBe(SEAT_COLORS[1]);
   });
 });
 

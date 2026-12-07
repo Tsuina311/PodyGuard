@@ -1,4 +1,6 @@
 import { CommanderPairPicker } from '../CommanderPairPicker';
+import { NeonLifeTotal } from './NeonLifeTotal';
+import { useControlsDismiss } from './use-controls-dismiss';
 import { useTableShare } from '../table-view/useTableShare';
 import type { ControllerSession } from '../table-view/EventTrackerSession';
 import { TableShareControls } from '../table-view/TableShareControls';
@@ -42,6 +44,7 @@ import {
   Plus,
   Radiation,
   Shield,
+  ShieldQuestionMark,
   Shuffle,
   Sparkles,
   Skull,
@@ -169,7 +172,6 @@ import {
   tabletMenuStackButtonClass,
 } from './tracker-layout';
 import { useLandscape } from './orientation';
-import { SEAT_CONTROLS_HIDE_MS } from './use-idle-dismiss';
 import { useWakeLock } from './wake-lock';
 import { useTrackerFullscreen } from './fullscreen';
 import {
@@ -576,7 +578,7 @@ export function TrackerView({
   const [counterPlayerId, setCounterPlayerId] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [controlsVisible, setControlsVisible] = useState(false);
-  const controlsHideTimer = useRef<number | null>(null);
+  const trackerSurface = useRef<HTMLElement>(null);
   const [diceToolsOpen, setDiceToolsOpen] = useState<
     false | 'coin' | 'dice'
   >(false);
@@ -776,30 +778,16 @@ export function TrackerView({
     setSchemeOpen(false);
   }, [state.winnerId]);
 
-  function clearControlsHideTimer() {
-    if (controlsHideTimer.current !== null) {
-      window.clearTimeout(controlsHideTimer.current);
-      controlsHideTimer.current = null;
-    }
-  }
-
   function hideSeatControls() {
-    clearControlsHideTimer();
     setControlsVisible(false);
   }
 
   function revealSeatControls() {
     setControlsVisible(true);
-    clearControlsHideTimer();
-    controlsHideTimer.current = window.setTimeout(() => {
-      setControlsVisible(false);
-      controlsHideTimer.current = null;
-    }, SEAT_CONTROLS_HIDE_MS);
   }
 
-  /** Opens commander damage and freezes dial chrome until the sheet closes. */
+  /** Opens commander damage until the sheet is explicitly closed. */
   function openCommanderSheet(playerId: string) {
-    clearControlsHideTimer();
     setCommanderPlayerId(playerId);
   }
 
@@ -808,8 +796,6 @@ export function TrackerView({
     setCommanderPlayerId(null);
     hideSeatControls();
   }
-
-  useEffect(() => () => clearControlsHideTimer(), []);
 
   /*
     The snapshot is dropped on the way out: the next game at this table is a new
@@ -925,6 +911,8 @@ export function TrackerView({
   const lifeDisabled =
     Boolean(state.winnerId) || lifeBlockedByOverlay || lifeClickGuard;
 
+  useControlsDismiss({ surface: trackerSurface, active: controlsVisible, blocked: lifeBlockedByOverlay, onDismiss: hideSeatControls });
+
   useEffect(() => {
     if (
       !dungeonPlayer &&
@@ -939,12 +927,14 @@ export function TrackerView({
       !assassinTargetsOpen &&
       !assassinVictimId &&
       !treacheryRolesOpen &&
+      !controlsVisible &&
       !lifeEntry
     ) {
       return;
     }
     function onKey(event: KeyboardEvent) {
       if (event.key === 'Escape') {
+        hideSeatControls();
         setCommanderSelection(null);
         setDungeonPlayerId(null);
         if (commanderPlayer) {
@@ -979,6 +969,7 @@ export function TrackerView({
     magicRulesOpen,
     schemeOpen,
     treacheryRolesOpen,
+    controlsVisible,
     lifeEntry,
   ]);
 
@@ -1829,15 +1820,6 @@ export function TrackerView({
       >
         <Menu size={20} aria-hidden />
       </button>
-      <button
-        type="button"
-        title={t('common.close')}
-        aria-label={t('common.close')}
-        onClick={hideSeatControls}
-        className={cx(plate, 'flex size-11 items-center justify-center rounded-full border text-ink hover:border-neon/50')}
-      >
-        <X size={20} aria-hidden />
-      </button>
     </div>
   ) : (
     <button
@@ -1901,8 +1883,10 @@ export function TrackerView({
       never scrolls, so the cards divide the full height.
     */
     <section
+      ref={trackerSurface}
       className={cx(screenClass, podTurned && 'tracker-board--turned')}
       data-tracker-orientation={duelBoard ? undefined : podLandscape ? 'landscape' : 'portrait'}
+      data-controls-mode={controlsVisible}
     >
       {/* auto-rows-fr splits the leftover height evenly between the seats. */}
       <div
@@ -1919,13 +1903,13 @@ export function TrackerView({
         )}
       >
         {state.players.map((player, index) => {
+          const showPlayerName = !commanderRules || !player.commanders.some((commander) => commander.cardId);
           return (
             <PlayerCard
               key={player.id}
               playerId={player.id}
               facing={playerFacing.get(player.id) ?? 0}
               controlsVisible={controlsVisible}
-              onControlsInteract={revealSeatControls}
               className={cx(
                 duelBoard ? duelSeatPlaceClass(activeBoardLayout, index) : '',
                 duelBoard
@@ -1959,6 +1943,7 @@ export function TrackerView({
                   flashFading={lifeDeltas[player.id]?.fading ?? false}
                   color={seatColor(player.colorIndex)}
                   disabled={lifeDisabled}
+                  duel={duelBoard}
                   onStep={(delta) =>
                     send({
                       type: 'action',
@@ -2020,6 +2005,19 @@ export function TrackerView({
                   ) : null}
                 </>
               )}
+              commanderPrompt={allowCommanderSelection && commanderRules && !player.commanders.some((commander) => commander.cardId) ? (
+                <IconButton
+                  title={t('tracker.selectCommanderFor', { name: player.name })}
+                  revealed={controlsVisible}
+                  disabled={Boolean(state.winnerId)}
+                  onClick={() => {
+                    hideSeatControls();
+                    setCommanderSelection({ playerId: player.id, commanders: [] });
+                  }}
+                >
+                  <ShieldQuestionMark size={18} aria-hidden />
+                </IconButton>
+              ) : null}
               actions={(
                 <>
                   <IconButton
@@ -2040,19 +2038,6 @@ export function TrackerView({
                   >
                     <Crown size={18} aria-hidden />
                   </IconButton>
-                  {allowCommanderSelection && commanderRules && !player.commanders.some((commander) => commander.cardId) ? (
-                    <IconButton
-                      title={t('tracker.selectCommanderFor', { name: player.name })}
-                      revealed={controlsVisible}
-                      disabled={Boolean(state.winnerId)}
-                      onClick={() => {
-                        hideSeatControls();
-                        setCommanderSelection({ playerId: player.id, commanders: [] });
-                      }}
-                    >
-                      <Shield size={18} aria-hidden />
-                    </IconButton>
-                  ) : null}
                   <DungeonButton
                     name={player.name}
                     completed={uniqueCompletedDungeonCount(
@@ -2156,7 +2141,7 @@ export function TrackerView({
                   </div>
                 </div>
               )}
-              nameplate={!commanderRules && duelBoard && (
+              nameplate={showPlayerName && duelBoard && (
                   <div className={cx(
                     // Anchor the name to the physical seat seam.
                     'pointer-events-none absolute z-20 w-max max-w-[calc(100%-4rem)] text-center',
@@ -2175,7 +2160,18 @@ export function TrackerView({
                 </div>
               )}
             >
-              {!commanderRules && !duelBoard ? (
+              {duelBoard && spotlight.kickoffReady && player.id === state.firstPlayerId ? (
+                <>
+                  <span aria-hidden className="pointer-events-none absolute inset-2 z-[5] rounded-xl border-4 border-action bg-action/10 shadow-[inset_0_0_32px_-8px_var(--color-action)]" />
+                  <div className="pointer-events-none absolute inset-x-3 top-[18%] z-20 flex justify-center" role="status">
+                    <span className="bg-action text-void inline-flex max-w-full items-center justify-center gap-2 rounded-full px-4 py-2 text-center text-sm font-bold shadow-lg tablet:text-lg">
+                      <Play size={18} fill="currentColor" aria-hidden />
+                      {t('eventTracker.first')}
+                    </span>
+                  </div>
+                </>
+              ) : null}
+              {showPlayerName && !duelBoard ? (
                 <div className="pointer-events-none player-card__header absolute inset-x-0 top-2 z-20 text-center tablet:top-3">
                   <PlayerNameBadge name={player.name} />
                 </div>
@@ -4170,6 +4166,7 @@ function LifeRow({
   onStep,
   onEnter,
   compact = false,
+  duel = false,
   interactive = true,
   color,
   colors,
@@ -4182,6 +4179,7 @@ function LifeRow({
   onEnter?: (sign: 1 | -1) => void;
   /** Shared-life chrome: no spare vertical padding around the total. */
   compact?: boolean;
+  duel?: boolean;
   /** When false, only the life total is shown (seat pickers). */
   interactive?: boolean;
   /** Seat colour for a single life total. */
@@ -4193,17 +4191,6 @@ function LifeRow({
   // wide seat and a tall seat both fill without the total leaving the card.
   const digits = String(Math.abs(life)).length;
   const palette = colors?.length ? colors : color ? [color] : [];
-  const lifeStyle =
-    palette.length > 1
-      ? {
-          backgroundImage: `linear-gradient(90deg, ${palette.join(', ')})`,
-          WebkitBackgroundClip: 'text',
-          backgroundClip: 'text' as const,
-          color: 'transparent',
-        }
-      : palette[0]
-        ? { color: palette[0] }
-        : undefined;
   const lifeSize =
     digits >= 5
       ? 'text-[clamp(1.25rem,min(22cqw,28cqh),6rem)]'
@@ -4226,32 +4213,22 @@ function LifeRow({
           <LifeButton
             delta={1}
             disabled={disabled}
-            className="h-1/2 min-h-0 w-full shrink-0 items-start pt-3"
+            className={cx('h-1/2 min-h-0 w-full shrink-0 items-start', duel ? 'pt-[clamp(1.5rem,8cqh,3rem)]' : 'pt-3')}
             onClick={() => onStep?.(1)}
             onLongPress={() => onEnter?.(1)}
           />
           <LifeButton
             delta={-1}
             disabled={disabled}
-            className="h-1/2 min-h-0 w-full shrink-0 items-end pb-3"
+            className={cx('h-1/2 min-h-0 w-full shrink-0 items-end', duel ? 'pb-[clamp(1.5rem,8cqh,3rem)]' : 'pb-3')}
             onClick={() => onStep?.(-1)}
             onLongPress={() => onEnter?.(-1)}
           />
         </>
       ) : null}
       <div className="pointer-events-none absolute inset-0 z-[1] flex items-center justify-center">
-        <div className="relative flex flex-col items-center">
-          <p
-            className={cx(
-              'font-display w-full max-w-full shrink-0 text-center leading-none font-bold tabular-nums',
-              !lifeStyle && 'text-neon',
-              lifeSize,
-              onArt,
-            )}
-            style={lifeStyle}
-          >
-            {life}
-          </p>
+        <div className="relative flex max-w-full flex-col items-center">
+          <NeonLifeTotal value={life} colors={palette} className={lifeSize} />
           {flash && flash !== 0 ? (
             <p
               className={cx(
@@ -4298,6 +4275,7 @@ function LifeButton({
   return (
     <button
       type="button"
+      data-life-button
       disabled={disabled}
       aria-label={
         delta > 0 ? t('tracker.addLife') : t('tracker.removeLife')
