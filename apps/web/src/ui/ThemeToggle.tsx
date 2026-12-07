@@ -86,7 +86,7 @@ export function ThemeToggleCorner({ feedbackContext, onActiveMatchChange }: {
             <path d="M0 51.5H4.917A33.5 33.5 0 0 0 33.5 67.5H94.5A33.5 33.5 0 0 0 128 34" className="app-topbar__edge" />
           </svg>
         </div>
-        <Brand className="relative mt-4 min-w-0" />
+        <Brand showDeveloperMode className="relative mt-4 min-w-0" />
         <div className="relative flex h-16 shrink-0 items-center gap-1">
           <AppMenu feedbackContext={feedbackContext} onActiveMatchChange={onActiveMatchChange} />
           <ThemeToggle />

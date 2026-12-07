@@ -1,5 +1,6 @@
 import { ReleaseTime } from './ReleaseTime';
 import { useEffect, useId, useRef, useState } from 'react';
+import { useDeveloperMode } from '../developer-mode';
 import { cx } from './cx';
 
 function fineHoverDevice(): boolean {
@@ -11,7 +12,9 @@ function fineHoverDevice(): boolean {
 }
 
 /** Wordmark with a status light; version lives in a hover/tap tip on that light. */
-export function Brand({ className }: { className?: string }) {
+export function Brand({ className, showDeveloperMode = false }: { className?: string; showDeveloperMode?: boolean }) {
+  const [developerMode, setDeveloperMode] = useDeveloperMode();
+  const pinned = useRef(false);
   const tipId = useId();
   const rootRef = useRef<HTMLSpanElement>(null);
   const [showVersion, setShowVersion] = useState(false);
@@ -27,10 +30,12 @@ export function Brand({ className }: { className?: string }) {
       if (rootRef.current?.contains(event.target as Node)) {
         return;
       }
+      pinned.current = false;
       setShowVersion(false);
     }
     function onKeyDown(event: KeyboardEvent) {
       if (event.key === 'Escape') {
+        pinned.current = false;
         setShowVersion(false);
       }
     }
@@ -53,7 +58,7 @@ export function Brand({ className }: { className?: string }) {
           }
         }}
         onMouseLeave={() => {
-          if (fineHoverDevice()) {
+          if (fineHoverDevice() && !pinned.current) {
             setShowVersion(false);
           }
         }}
@@ -69,6 +74,7 @@ export function Brand({ className }: { className?: string }) {
           aria-expanded={showVersion}
           aria-controls={showVersion ? tipId : undefined}
           onFocus={() => {
+            if (showDeveloperMode) return;
             suppressToggle.current = true;
             setShowVersion(true);
             window.setTimeout(() => {
@@ -76,6 +82,11 @@ export function Brand({ className }: { className?: string }) {
             }, 0);
           }}
           onClick={() => {
+            if (showDeveloperMode) {
+              pinned.current = !pinned.current;
+              setShowVersion(pinned.current);
+              return;
+            }
             if (suppressToggle.current) {
               suppressToggle.current = false;
               return;
@@ -92,7 +103,8 @@ export function Brand({ className }: { className?: string }) {
           <span className="absolute top-full left-0 z-20 pt-2">
             <span
               id={tipId}
-              role="tooltip"
+              role={showDeveloperMode ? "group" : "tooltip"}
+              aria-label={showDeveloperMode ? "PodyGuard version and developer settings" : undefined}
               data-testid="app-version"
               className={cx(
                 'border-muted/25 bg-void/95 text-neon flex w-44 flex-col gap-2',
@@ -104,6 +116,17 @@ export function Brand({ className }: { className?: string }) {
                 <span>{import.meta.env.DEV ? 'Local development' : 'v' + __APP_VERSION__}</span>
                 <ReleaseTime />
               </span>
+              {showDeveloperMode && (
+                <button
+                  type="button"
+                  data-testid="developer-mode-toggle"
+                  aria-pressed={developerMode}
+                  className="min-h-11 rounded-md border border-muted/25 px-2 text-left text-ink hover:border-neon/50 focus-visible:outline-2 focus-visible:outline-neon"
+                  onClick={() => setDeveloperMode(!developerMode)}
+                >
+                  {developerMode ? 'Developer mode on' : 'Developer mode off'}
+                </button>
+              )}
             </span>
           </span>
         ) : null}

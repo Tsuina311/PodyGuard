@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { BookOpen, Menu, MessageSquare, Monitor, Palette, Play, Users } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { useDeveloperMode } from '../developer-mode';
 import { useFeedback } from '../feedback/FeedbackContext';
 import type { FeedbackContextDetails } from '../feedback/types';
 import { LanguageSwitcher } from './LanguageSwitcher';
@@ -18,7 +17,6 @@ export function AppMenu({ feedbackContext, onActiveMatchChange }: {
   feedbackContext?: FeedbackContextDetails;
   onActiveMatchChange?: () => void;
 }) {
-  const [developerMode, setDeveloperMode] = useDeveloperMode();
   const { openFeedback } = useFeedback();
   const { t } = useTranslation();
   const location = useLocation();
@@ -72,9 +70,6 @@ export function AppMenu({ feedbackContext, onActiveMatchChange }: {
         <RecentEvents />
       </>}
       <div className="mt-2 border-t border-muted/20 pt-2">
-        <button type="button" data-testid="developer-mode-toggle" className={linkClass + ' w-full text-left'} onClick={() => setDeveloperMode(!developerMode)}>
-          {developerMode ? 'Developer mode on' : 'Developer mode off'}
-        </button>
         <Link to="/wake" data-testid="wake-demo-link" className={linkClass}>Wake demo</Link>
         <div className="flex flex-wrap gap-x-2 px-3 py-2 font-mono text-xs text-muted">
           <span>{import.meta.env.DEV ? 'Local development' : 'v' + __APP_VERSION__}</span><ReleaseTime />
