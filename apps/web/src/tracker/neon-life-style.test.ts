@@ -6,6 +6,10 @@ it('draws an unfilled outline and glow using the seat color', () => {
   expect(className).toContain('font-display font-bold tabular-nums');
   expect(style.color).toBe('transparent');
   expect(style.WebkitTextStroke).toBe('max(2px, 0.02em) #22d3ee');
+  expect(style.fontVariantNumeric).toBe('lining-nums proportional-nums');
+  expect(style.textShadow).toMatch(/^0 0 0.035em color-mix/);
+  expect(style.textShadow).toContain('#22d3ee 90%');
+  expect(style.textShadow).toMatch(/rgba\(0,0,0,.8\)$/);
   expect(style.textShadow).toContain('#22d3ee 75%');
   expect(style.textShadow).toContain('#22d3ee 35%');
   expect(style.textShadow).toContain('rgba(0,0,0,.8)');
