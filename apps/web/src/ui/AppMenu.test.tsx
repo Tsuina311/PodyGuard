@@ -15,9 +15,5 @@ it('keeps profile and utility actions in the burger without a main-menu entry', 
   expect(within(menu).queryByRole('link', { name: 'Main menu' })).toBeNull();
   expect(within(menu).getByRole('link', { name: 'My playgroups' })).toHaveAttribute('href', '/account');
   expect(within(menu).getByTestId('wake-demo-link')).toHaveAttribute('href', '/wake');
-  const developer = within(menu).getByTestId('developer-mode-toggle');
-  const previous = developer.textContent;
-  fireEvent.click(developer);
-  expect(developer.textContent).not.toBe(previous);
-  fireEvent.click(developer);
+  expect(within(menu).queryByTestId('developer-mode-toggle')).toBeNull();
 });

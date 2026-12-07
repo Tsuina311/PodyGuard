@@ -17,6 +17,19 @@ describe('version tip', () => {
     expect(screen.queryByTestId('wake-demo-link')).toBeNull();
   });
 
+  it('keeps Developer mode off by default and exposes the toggle behind the title pulse', () => {
+    localStorage.removeItem('podyguard.developer-mode');
+    render(<Brand showDeveloperMode />);
+    expect(screen.queryByTestId('developer-mode-toggle')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /PodyGuard version/ }));
+    const toggle = screen.getByRole('button', { name: 'Developer mode off' });
+    expect(toggle).toHaveAttribute('aria-pressed', 'false');
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(toggle);
+    localStorage.removeItem('podyguard.developer-mode');
+  });
+
   it('stays open when a tap focuses the dot and then clicks it', () => {
     render(<Brand />);
     const dot = screen.getByRole('button', { name: /PodyGuard version/ });

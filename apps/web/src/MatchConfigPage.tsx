@@ -1,3 +1,4 @@
+import { useDeveloperMode } from './developer-mode';
 import { useLayoutEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { COMMANDER_POOLS, usesCommanderRules } from '@podyguard/shared';
@@ -48,6 +49,7 @@ export function MatchConfigPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [config, setConfig] = useState<MatchConfig>(() => loadMatchConfig());
+  const [developerMode] = useDeveloperMode();
   const [sandboxOpen, setSandboxOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
   const players = matchPlayers(config);
@@ -359,7 +361,7 @@ export function MatchConfigPage() {
         ) : null}
       </Panel>
 
-      <Panel
+      {(import.meta.env.DEV || developerMode) && <Panel
         title={
           <span className="inline-flex items-center gap-2">
             {t('matchConfig.sandboxTitle')}
@@ -408,7 +410,7 @@ export function MatchConfigPage() {
         <Button variant="primary" block onClick={startGame}>
           {t('matchConfig.startSandbox')}
         </Button>
-      </Panel>
+      </Panel>}
 
       <p className="text-muted/70 text-xs">
         <Link className="hover:text-ink" to="/">
