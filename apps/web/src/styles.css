@@ -691,8 +691,7 @@ html[data-theme='sunset'] .bg-grid {
   --seat-control-size: clamp(2.75rem, min(calc((100cqh - 1.5rem) / 3), 34cqw), 4.5rem);
   --seat-control-gap: 0.25rem;
   top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
+  transform: translate(-100%, -50%);
   /* The revealed grid is a scrollable touch surface, including on turned pods.
      Only the collapsed chrome should pass taps through to the life buttons. */
   pointer-events: auto;

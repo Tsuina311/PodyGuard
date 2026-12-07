@@ -129,7 +129,7 @@ test('counter artwork loads before the counter menu opens', async ({ page }) => 
 });
 
 for (const playerCount of [2, 3, 4, 5, 6]) {
-  test(`${playerCount}-player cards reveal larger controls in a centered grid`, async ({ page }) => {
+  test(`${playerCount}-player cards reveal larger controls along the edge`, async ({ page }) => {
     if (playerCount === 2) {
       await startPortraitDuel(page);
     } else {
@@ -171,13 +171,21 @@ for (const playerCount of [2, 3, 4, 5, 6]) {
     await expect(makeMonarch).toHaveCount(0);
 
     await show.click();
+    const menuButton = page.getByTitle('Match menu', { exact: true });
+    const closeButton = page.getByTitle('Close', { exact: true });
+    await expect(show).toHaveCount(0);
+    await expect(menuButton).toBeVisible();
+    await expect(closeButton).toBeVisible();
+    expect((await menuButton.boundingBox())!.y).toBeLessThan((await closeButton.boundingBox())!.y);
+    await closeButton.click();
+    await expect(show).toBeVisible();
+    await show.click();
     await expect.poll(() => seats.evaluateAll(cards => cards.every(card => {
-      const face = card.querySelector('.player-card__face')!.getBoundingClientRect();
-      const controls = card.querySelector('.player-card__controls')!;
-      const box = controls.getBoundingClientRect();
+      const face = card.querySelector<HTMLElement>('.player-card__face')!;
+      const controls = card.querySelector<HTMLElement>('.player-card__controls')!;
       const buttons = Array.from(controls.querySelectorAll('button'));
-      return Math.abs(box.x + box.width / 2 - face.x - face.width / 2) < 2
-        && Math.abs(box.y + box.height / 2 - face.y - face.height / 2) < 2
+      return Math.abs(controls.offsetLeft - face.clientWidth) <= 3
+        && Math.abs(controls.offsetTop - face.clientHeight / 2) <= 2
         && buttons.every(button => Math.min(button.offsetWidth, button.offsetHeight) >= 44);
     }))).toBe(true);
     await expect(unusedCounter).toBeVisible();
