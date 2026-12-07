@@ -29,6 +29,7 @@ import {
   Eye,
   Gauge,
   Minus,
+  Menu,
   MessageSquare,
   Moon,
   MoreHorizontal,
@@ -1797,8 +1798,8 @@ export function TrackerView({
     matchDialStackClass(),
     'top-1/2 left-1/2',
     dialCell,
-    duelClockFaceClass(duelBoard && activeBoardLayout === 'wide' && !landscape),
   );
+  const clockFace = duelClockFaceClass(duelBoard && activeBoardLayout === 'wide' && !landscape);
   const matchDial = spotlight.kickoffReady ? (
     <button
       type="button"
@@ -1809,36 +1810,47 @@ export function TrackerView({
       className={cx(
         'bg-action text-void hover:brightness-95 z-30 flex min-h-16 min-w-28 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full px-6 font-display text-lg font-bold shadow-[0_10px_30px_-8px_var(--color-void)] transition tablet:min-h-20 tablet:min-w-36 tablet:text-2xl',
         matchDialPosition,
+        clockFace,
       )}
     >
       {t('tracker.start')}
     </button>
+  ) : controlsVisible ? (
+    <div className={cx('flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-1', matchDialPosition)}>
+      <button
+        type="button"
+        title={t('tracker.matchMenu')}
+        aria-label={t('tracker.matchMenu')}
+        onClick={() => {
+          hideSeatControls();
+          setMenuOpen(true);
+        }}
+        className={cx(plate, 'flex size-11 items-center justify-center rounded-full border text-ink hover:border-neon/50')}
+      >
+        <Menu size={20} aria-hidden />
+      </button>
+      <button
+        type="button"
+        title={t('common.close')}
+        aria-label={t('common.close')}
+        onClick={hideSeatControls}
+        className={cx(plate, 'flex size-11 items-center justify-center rounded-full border text-ink hover:border-neon/50')}
+      >
+        <X size={20} aria-hidden />
+      </button>
+    </div>
   ) : (
     <button
       type="button"
-      title={
-        controlsVisible ? t('tracker.matchMenu') : t('tracker.showControls')
-      }
-      aria-label={
-        controlsVisible
-          ? `${t('tracker.matchMenuElapsed', { clock: formatClock(elapsed) })}${state.pausedAt ? t('tracker.matchMenuPaused') : ''}${state.dayNight ? t('tracker.matchMenuDayNight', { phase: t(state.dayNight === 'day' ? 'tracker.day' : 'tracker.night') }) : ''}`
-          : t('tracker.showControlsElapsed', { clock: formatClock(elapsed) })
-      }
-      aria-expanded={controlsVisible}
-      onClick={() => {
-        if (controlsVisible) {
-          clearControlsHideTimer();
-          setControlsVisible(false);
-          setMenuOpen(true);
-          return;
-        }
-        revealSeatControls();
-      }}
+      title={t('tracker.showControls')}
+      aria-label={t('tracker.showControlsElapsed', { clock: formatClock(elapsed) })}
+      onClick={revealSeatControls}
       className={cx(
         plate,
         'hover:border-neon/50 z-30 flex size-16 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center gap-0.5 overflow-hidden rounded-full border font-mono shadow-[0_10px_30px_-8px_var(--color-void)] transition',
         tabletDialClass(),
         matchDialPosition,
+        clockFace,
         state.pausedAt ? 'text-warning border-warning/50' : 'text-ink',
         state.pausedAt ? '' : dayNightRing(state.dayNight),
       )}
