@@ -1315,8 +1315,8 @@
     "originalsHint": "Use the theme shortcut at the top to return to dark, light, or sunset mode.",
     "plains": { "name": "Plains", "description": "White · warm ivory and antique gold" },
     "island": { "name": "Island", "description": "Blue · ocean depths and bright cyan" },
-    "swamp": { "name": "Swamp", "description": "Black · charcoal, bone, and violet" },
-    "mountain": { "name": "Mountain", "description": "Red · glowing embers and copper" },
+    "swamp": { "name": "Swamp", "description": "Black · jet black and pale bone" },
+    "mountain": { "name": "Mountain", "description": "Red · vivid scarlet and deep crimson" },
     "forest": { "name": "Forest", "description": "Green · deep woods and fresh emerald" }
   },
   "hostMetrics": {

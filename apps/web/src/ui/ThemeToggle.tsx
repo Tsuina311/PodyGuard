@@ -14,11 +14,11 @@ const SunsetHorizon = createLucideIcon('SunsetHorizon', [
 ]);
 
 export const MANA_THEMES = [
-  { id: 'plains', icon: Sun, switchLabel: 'theme.switchToPlains', colorScheme: 'light', browserColor: '#f5f0df', accent: '#80601e', surface: '#fffaf0', ink: '#352e20' },
-  { id: 'island', icon: Droplets, switchLabel: 'theme.switchToIsland', colorScheme: 'dark', browserColor: '#041426', accent: '#71d5ff', surface: '#102d48', ink: '#e7f5ff' },
-  { id: 'swamp', icon: Skull, switchLabel: 'theme.switchToSwamp', colorScheme: 'dark', browserColor: '#100e16', accent: '#cfabe8', surface: '#292132', ink: '#f3edf7' },
-  { id: 'mountain', icon: Flame, switchLabel: 'theme.switchToMountain', colorScheme: 'dark', browserColor: '#210c08', accent: '#ffac79', surface: '#452019', ink: '#fff0e4' },
-  { id: 'forest', icon: TreePine, switchLabel: 'theme.switchToForest', colorScheme: 'dark', browserColor: '#071a10', accent: '#a3e197', surface: '#183b28', ink: '#eef7e7' },
+  { id: 'plains', icon: Sun, switchLabel: 'theme.switchToPlains', colorScheme: 'light', browserColor: '#fffbea', accent: '#956400', surface: '#fffdf4', ink: '#352e20' },
+  { id: 'island', icon: Droplets, switchLabel: 'theme.switchToIsland', colorScheme: 'dark', browserColor: '#001040', accent: '#35b8ff', surface: '#062967', ink: '#e7f5ff' },
+  { id: 'swamp', icon: Skull, switchLabel: 'theme.switchToSwamp', colorScheme: 'dark', browserColor: '#020202', accent: '#ddd5c5', surface: '#191919', ink: '#f4f0e7' },
+  { id: 'mountain', icon: Flame, switchLabel: 'theme.switchToMountain', colorScheme: 'dark', browserColor: '#300000', accent: '#ff4b3e', surface: '#6b1010', ink: '#fff0ed' },
+  { id: 'forest', icon: TreePine, switchLabel: 'theme.switchToForest', colorScheme: 'dark', browserColor: '#001c09', accent: '#42ee67', surface: '#064427', ink: '#eef7e7' },
 ] as const;
 
 /** The quick toggle stays compact; the themes page offers the five mana palettes. */

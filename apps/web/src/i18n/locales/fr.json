@@ -1014,8 +1014,8 @@
     "originalsHint": "Utilisez le raccourci de thème en haut pour revenir au mode sombre, clair ou coucher de soleil.",
     "plains": { "name": "Plaine", "description": "Blanc · ivoire chaleureux et or ancien" },
     "island": { "name": "Île", "description": "Bleu · profondeurs océaniques et cyan lumineux" },
-    "swamp": { "name": "Marais", "description": "Noir · charbon, os et violet" },
-    "mountain": { "name": "Montagne", "description": "Rouge · braises ardentes et cuivre" },
+    "swamp": { "name": "Marais", "description": "Noir · noir de jais et os pâle" },
+    "mountain": { "name": "Montagne", "description": "Rouge · écarlate vif et cramoisi profond" },
     "forest": { "name": "Forêt", "description": "Vert · sous-bois profonds et émeraude" }
   },
   "hostMetrics": {
