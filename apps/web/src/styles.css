@@ -684,12 +684,10 @@ html[data-theme='sunset'] .bg-grid {
   width: max-content;
   max-width: calc(100% - 0.25rem);
   max-height: calc(100% - 0.25rem);
-  overflow: auto;
-  overscroll-behavior: contain;
+  overflow: visible;
   align-content: start;
   padding: 0.125rem;
   pointer-events: none;
-  scrollbar-width: thin;
   transition: top 220ms ease, left 220ms ease, transform 220ms ease, gap 220ms ease, grid-template-columns 220ms ease;
 }
 
@@ -698,8 +696,7 @@ html[data-theme='sunset'] .bg-grid {
   --seat-control-gap: 0.25rem;
   top: 50%;
   transform: translate(-100%, -50%);
-  /* The revealed grid is a scrollable touch surface, including on turned pods.
-     Only the collapsed chrome should pass taps through to the life buttons. */
+  /* Only the collapsed chrome passes taps through to the life buttons. */
   pointer-events: auto;
   touch-action: manipulation;
 }
@@ -711,17 +708,6 @@ html[data-theme='sunset'] .bg-grid {
 }
 
 .player-card__face[data-controls-visible='true'] .player-card__controls--left {
-  transform: translateY(-50%);
-}
-
-/* A missing commander gets its own inward column, separate from designations. */
-.player-card__controls--commander {
-  left: auto;
-  right: calc(var(--seat-control-size) + var(--seat-control-gap) + 0.375rem);
-  transform: none;
-}
-
-.player-card__face[data-controls-visible='true'] .player-card__controls--commander {
   transform: translateY(-50%);
 }
 
@@ -742,9 +728,10 @@ html[data-theme='sunset'] .bg-grid {
   transition: width 220ms ease, height 220ms ease;
 }
 
-@container player-card (max-width: 100px) {
-  .player-card__controls {
-    grid-template-columns: var(--seat-control-size);
+/* Four 44px targets plus gaps need 12rem. Short seats use two columns. */
+@container player-card (max-height: 196px) {
+  .player-card__face[data-controls-visible='true'] .player-card__controls--right {
+    grid-template-columns: repeat(2, var(--seat-control-size));
   }
 }
 

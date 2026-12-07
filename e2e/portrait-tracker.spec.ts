@@ -63,6 +63,7 @@ test('portrait tracker centers the dungeon cards and keeps the full cards visibl
   await expect(dungeon.locator('rect[role="button"]').first()).toHaveCSS('stroke', 'rgb(165, 232, 160)');
   await dungeon.getByRole('button', { name: 'Close dungeon', exact: true }).click();
   await expect(dungeon).toHaveCount(0);
+  await page.keyboard.press('Escape');
   await expect(page.getByTitle('Show seat controls', { exact: true })).toBeVisible();
   const dungeonButton = page.getByRole('button', { name: /^Dungeon and initiative for Ada/ });
   await expect(dungeonButton).toBeVisible();
@@ -70,6 +71,7 @@ test('portrait tracker centers the dungeon cards and keeps the full cards visibl
   await expect(dungeon.locator('[aria-current="step"]')).toBeVisible();
   await dungeon.getByRole('button', { name: 'Close dungeon', exact: true }).click();
 
+  await page.keyboard.press('Escape');
   await page.getByTitle('Show seat controls', { exact: true }).click();
   const beaMarker = page.getByRole('button', { name: /^Dungeon and initiative for Bea/ });
   await beaMarker.click();
@@ -77,6 +79,7 @@ test('portrait tracker centers the dungeon cards and keeps the full cards visibl
   await beaDungeon.getByRole('button', { name: 'Undercity', exact: true }).click();
   await beaDungeon.getByRole('button', { name: 'Take initiative & enter Undercity', exact: true }).click();
   await beaDungeon.getByRole('button', { name: 'Close dungeon', exact: true }).click();
+  await page.keyboard.press('Escape');
 
   await expect(beaMarker).toHaveAttribute('aria-pressed', 'true');
   await expect(dungeonButton).toHaveCSS('color', 'rgb(165, 232, 160)');
@@ -197,13 +200,14 @@ for (const playerCount of [2, 3, 4, 5, 6]) {
       const face = card.querySelector<HTMLElement>('.player-card__face')!;
       const left = card.querySelector<HTMLElement>('.player-card__controls--left')!;
       const right = card.querySelector<HTMLElement>('.player-card__controls--right')!;
-      const buttons = Array.from(card.querySelectorAll('.player-card__controls button'));
+      const buttons = Array.from(card.querySelectorAll<HTMLButtonElement>('.player-card__controls button'));
       const actions = Array.from(right.querySelectorAll('button'));
       return left.offsetLeft <= 3
         && Math.abs(right.offsetLeft - face.clientWidth) <= 3
         && Math.abs(left.offsetTop - face.clientHeight / 2) <= 2
         && Math.abs(right.offsetTop - face.clientHeight / 2) <= 2
-        && actions.every(button => Math.abs(button.offsetLeft - (actions[0]?.offsetLeft ?? 0)) <= 1)
+        && (face.clientHeight <= 196 || actions.every(button => Math.abs(button.offsetLeft - (actions[0]?.offsetLeft ?? 0)) <= 1))
+        && [left, right].every(grid => grid.scrollHeight <= grid.clientHeight && grid.scrollWidth <= grid.clientWidth)
         && buttons.every(button => Math.min(button.offsetWidth, button.offsetHeight) >= 44);
     }))).toBe(true);
     await expect(unusedCounter).toBeVisible();
@@ -230,5 +234,66 @@ for (const playerCount of [2, 3, 4, 5, 6]) {
       await expect(page.getByRole('dialog', { name: /^Counters for/ })).toBeVisible();
       await page.getByRole('button', { name: 'Close counters', exact: true }).click();
     }
+  });
+}
+
+for (const mode of ['Duel', 'Multiplayer']) {
+  test(`${mode} commander seats show names before selection and fit every revealed control`, async ({ page }, info) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width: 390, height: 660 });
+    await openQuickPlaySetup(page, { baseModeLabel: mode, commanderRules: true });
+    const names = mode === 'Duel' ? ['Ada', 'Bea'] : ['Ada', 'Bea', 'Cam', 'Dee'];
+    for (const [index, name] of names.entries()) {
+      await page.getByPlaceholder(`Player ${index + 1}`).fill(name);
+    }
+    await page.getByRole('button', { name: 'Start game', exact: true }).click();
+    await page.getByRole('button', { name: 'Reveal starting player' }).click();
+    await page.getByRole('button', { name: 'Start', exact: true }).click();
+    await page.evaluate(async () => {
+      if (document.fullscreenElement) await document.exitFullscreen();
+    });
+    const seats = page.locator('article[data-seat-id]');
+    await expect(seats).toHaveCount(names.length);
+    for (const [index, name] of names.entries()) {
+      await expect(seats.nth(index).getByText(name, { exact: true })).toBeVisible();
+    }
+    if (mode === 'Duel') {
+      for (const button of await seats.locator('[data-life-button]').all()) {
+        const padding = await button.evaluate(element => {
+          const style = getComputedStyle(element);
+          return Math.max(parseFloat(style.paddingTop), parseFloat(style.paddingBottom));
+        });
+        expect(padding).toBeGreaterThanOrEqual(24);
+      }
+    }
+    await page.getByTitle('Show seat controls', { exact: true }).click();
+    await page.getByTitle('Match menu', { exact: true }).click();
+    const menu = page.getByRole('dialog', { name: 'Match menu', exact: true });
+    await menu.getByRole('button', { name: 'Change layout', exact: true }).click();
+    await menu.getByRole('button', { name: /^Portrait/ }).click();
+    await menu.getByRole('button', { name: 'Close', exact: true }).click();
+    await page.getByTitle('Show seat controls', { exact: true }).click();
+    await expect.poll(() => seats.evaluateAll(cards => cards.every(card => {
+      const face = card.querySelector<HTMLElement>('.player-card__face')!;
+      const grids = Array.from(face.querySelectorAll<HTMLElement>('.player-card__controls'));
+      const buttons = grids.flatMap(grid => Array.from(grid.querySelectorAll('button')));
+      const bounds = face.getBoundingClientRect();
+      return grids.every(grid => grid.scrollHeight <= grid.clientHeight && grid.scrollWidth <= grid.clientWidth)
+        && buttons.every(button => {
+          const box = button.getBoundingClientRect();
+          return Math.min(box.width, box.height) >= 44
+            && box.left >= bounds.left - 1 && box.right <= bounds.right + 1
+            && box.top >= bounds.top - 1 && box.bottom <= bounds.bottom + 1
+            && buttons.every(other => {
+              if (other === button) return true;
+              const next = other.getBoundingClientRect();
+              return box.right <= next.left + 1 || box.left >= next.right - 1
+                || box.bottom <= next.top + 1 || box.top >= next.bottom - 1;
+            });
+        });
+    }))).toBe(true);
+    await page.screenshot({ path: info.outputPath('commander-controls.png') });
+    await seats.first().getByRole('button', { name: 'Select commander for Ada', exact: true }).click();
+    await expect(page.getByRole('dialog', { name: 'Select commander for Ada', exact: true })).toBeVisible();
   });
 }

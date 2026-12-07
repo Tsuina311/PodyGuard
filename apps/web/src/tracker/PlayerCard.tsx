@@ -60,13 +60,11 @@ export function PlayerCard({
         </div>
         <div className="player-card__controls player-card__controls--left">
           {counters}
+          {commanderPrompt}
         </div>
         <div className="player-card__controls player-card__controls--right">
           {actions}
         </div>
-        {commanderPrompt && <div className="player-card__controls player-card__controls--commander">
-          {commanderPrompt}
-        </div>}
         {overlay}
       </div>
       {nameplate}

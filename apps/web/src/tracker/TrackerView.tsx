@@ -1903,6 +1903,7 @@ export function TrackerView({
         )}
       >
         {state.players.map((player, index) => {
+          const showPlayerName = !commanderRules || !player.commanders.some((commander) => commander.cardId);
           return (
             <PlayerCard
               key={player.id}
@@ -1942,6 +1943,7 @@ export function TrackerView({
                   flashFading={lifeDeltas[player.id]?.fading ?? false}
                   color={seatColor(player.colorIndex)}
                   disabled={lifeDisabled}
+                  duel={duelBoard}
                   onStep={(delta) =>
                     send({
                       type: 'action',
@@ -2139,7 +2141,7 @@ export function TrackerView({
                   </div>
                 </div>
               )}
-              nameplate={!commanderRules && duelBoard && (
+              nameplate={showPlayerName && duelBoard && (
                   <div className={cx(
                     // Anchor the name to the physical seat seam.
                     'pointer-events-none absolute z-20 w-max max-w-[calc(100%-4rem)] text-center',
@@ -2158,7 +2160,7 @@ export function TrackerView({
                 </div>
               )}
             >
-              {!commanderRules && !duelBoard ? (
+              {showPlayerName && !duelBoard ? (
                 <div className="pointer-events-none player-card__header absolute inset-x-0 top-2 z-20 text-center tablet:top-3">
                   <PlayerNameBadge name={player.name} />
                 </div>
@@ -4153,6 +4155,7 @@ function LifeRow({
   onStep,
   onEnter,
   compact = false,
+  duel = false,
   interactive = true,
   color,
   colors,
@@ -4165,6 +4168,7 @@ function LifeRow({
   onEnter?: (sign: 1 | -1) => void;
   /** Shared-life chrome: no spare vertical padding around the total. */
   compact?: boolean;
+  duel?: boolean;
   /** When false, only the life total is shown (seat pickers). */
   interactive?: boolean;
   /** Seat colour for a single life total. */
@@ -4198,14 +4202,14 @@ function LifeRow({
           <LifeButton
             delta={1}
             disabled={disabled}
-            className="h-1/2 min-h-0 w-full shrink-0 items-start pt-3"
+            className={cx('h-1/2 min-h-0 w-full shrink-0 items-start', duel ? 'pt-[clamp(1.5rem,8cqh,3rem)]' : 'pt-3')}
             onClick={() => onStep?.(1)}
             onLongPress={() => onEnter?.(1)}
           />
           <LifeButton
             delta={-1}
             disabled={disabled}
-            className="h-1/2 min-h-0 w-full shrink-0 items-end pb-3"
+            className={cx('h-1/2 min-h-0 w-full shrink-0 items-end', duel ? 'pb-[clamp(1.5rem,8cqh,3rem)]' : 'pb-3')}
             onClick={() => onStep?.(-1)}
             onLongPress={() => onEnter?.(-1)}
           />

@@ -139,7 +139,7 @@ function seam(): Element | undefined {
 }
 
 function clock(): HTMLElement {
-  const dial = document.querySelector('button[aria-expanded]');
+  const dial = document.querySelector('button[title="Show seat controls"], button[title="Match menu"]');
   if (!(dial instanceof HTMLElement)) {
     throw new Error('clock missing');
   }
