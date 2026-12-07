@@ -999,8 +999,23 @@ html[data-theme='light'] .brand-accent {
 
 /* Outline styling is provided by neonLifeAppearance; preserve the original type metrics. */
 .life-total {
+  position: relative;
   max-width: 100%;
   flex-shrink: 0;
   text-align: center;
   line-height: 1;
+}
+
+.life-total__fog {
+  position: absolute;
+  inset: 0;
+  color: var(--life-accent);
+  -webkit-text-stroke: 0;
+  text-shadow: none;
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.life-total__fog::before {
+  content: attr(data-value);
 }

@@ -7,12 +7,9 @@ it('draws an unfilled outline and glow using the seat color', () => {
   expect(style.color).toBe('transparent');
   expect(style.WebkitTextStroke).toBe('max(2px, 0.02em) #22d3ee');
   expect(style.fontVariantNumeric).toBe('lining-nums proportional-nums');
-  expect(style.textShadow).toMatch(/^0 0 0.035em color-mix/);
-  expect(style.textShadow).toContain('#22d3ee 90%');
-  expect(style.textShadow).toMatch(/rgba\(0,0,0,.8\)$/);
-  expect(style.textShadow).toContain('#22d3ee 75%');
-  expect(style.textShadow).toContain('#22d3ee 35%');
-  expect(style.textShadow).toContain('rgba(0,0,0,.8)');
+  // Filled-text shadows would wash out the hollow center. Colored haze is
+  // rendered separately through an inset glyph mask instead.
+  expect(style.textShadow).toBe('0 0 0.05em rgba(0,0,0,.8)');
   expect(style.backgroundImage).toBeUndefined();
 });
 
