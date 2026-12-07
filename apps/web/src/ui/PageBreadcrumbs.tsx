@@ -13,6 +13,7 @@ export function PageBreadcrumbs() {
     account: t('navigation.playgroups'),
     playgroups: t('navigation.playgroups'),
     players: t('devicePlayers.title'),
+    themes: t('theme.alternatives'),
     tools: t('tracker.magicRules.title'),
     display: t('eventMonitor.title'),
     connectivity: t('connectivity.title'),

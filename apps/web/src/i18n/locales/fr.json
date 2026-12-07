@@ -1000,7 +1000,23 @@
   "theme": {
     "switchToLight": "Passer en mode clair",
     "switchToDark": "Passer en mode sombre",
-    "switchToSunset": "Passer en mode coucher de soleil"
+    "switchToSunset": "Passer en mode coucher de soleil",
+    "switchToPlains": "Passer au thème Plaine",
+    "switchToIsland": "Passer au thème Île",
+    "switchToSwamp": "Passer au thème Marais",
+    "switchToMountain": "Passer au thème Montagne",
+    "switchToForest": "Passer au thème Forêt",
+    "alternatives": "Thèmes alternatifs",
+    "fiveColors": "Les cinq couleurs de Magic",
+    "description": "Choisissez une palette inspirée de votre couleur de mana préférée. Elle s’applique immédiatement et reste enregistrée sur cet appareil.",
+    "apply": "Utiliser ce thème",
+    "selected": "Sélectionné",
+    "originalsHint": "Utilisez le raccourci de thème en haut pour revenir au mode sombre, clair ou coucher de soleil.",
+    "plains": { "name": "Plaine", "description": "Blanc · ivoire chaleureux et or ancien" },
+    "island": { "name": "Île", "description": "Bleu · profondeurs océaniques et cyan lumineux" },
+    "swamp": { "name": "Marais", "description": "Noir · charbon, os et violet" },
+    "mountain": { "name": "Montagne", "description": "Rouge · braises ardentes et cuivre" },
+    "forest": { "name": "Forêt", "description": "Vert · sous-bois profonds et émeraude" }
   },
   "hostMetrics": {
     "title": "Bilan de l'événement",

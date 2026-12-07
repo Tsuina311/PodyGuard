@@ -20,7 +20,7 @@ import {
   type TournamentFormat,
   type TreacheryPodSize,
 } from '@podyguard/shared';
-import { Check, Play, QrCode, Radio } from 'lucide-react';
+import { Check, Palette, Play, QrCode, Radio } from 'lucide-react';
 import {
   ApiError,
   createEvent,
@@ -657,6 +657,9 @@ export function HomePage() {
       </header>
 
       <SavedPlayersShortcut />
+      <Link to="/themes" className="border-muted/25 bg-hull/40 text-ink hover:border-neon/50 flex min-h-11 items-center justify-center gap-2 rounded-xl border px-4 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-neon">
+        <Palette size={18} aria-hidden />{t('theme.alternatives')}
+      </Link>
 
       <div
         role="tablist"

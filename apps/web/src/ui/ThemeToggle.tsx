@@ -1,6 +1,6 @@
 import { Brand } from './Brand';
 import { useEffect, useState, type CSSProperties } from 'react';
-import { createLucideIcon, Moon, Sun } from 'lucide-react';
+import { createLucideIcon, Droplets, Flame, Moon, Skull, Sun, TreePine } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { readStored, writeStored } from '../device-storage';
 import type { FeedbackContextDetails } from '../feedback/types';
@@ -13,11 +13,24 @@ const SunsetHorizon = createLucideIcon('SunsetHorizon', [
   }],
 ]);
 
-/** Add a theme here and its palette in styles.css; the control arranges itself. */
-export const APP_THEMES = [
+export const MANA_THEMES = [
+  { id: 'plains', icon: Sun, switchLabel: 'theme.switchToPlains', colorScheme: 'light', browserColor: '#f5f0df', accent: '#80601e', surface: '#fffaf0', ink: '#352e20' },
+  { id: 'island', icon: Droplets, switchLabel: 'theme.switchToIsland', colorScheme: 'dark', browserColor: '#041426', accent: '#71d5ff', surface: '#102d48', ink: '#e7f5ff' },
+  { id: 'swamp', icon: Skull, switchLabel: 'theme.switchToSwamp', colorScheme: 'dark', browserColor: '#100e16', accent: '#cfabe8', surface: '#292132', ink: '#f3edf7' },
+  { id: 'mountain', icon: Flame, switchLabel: 'theme.switchToMountain', colorScheme: 'dark', browserColor: '#210c08', accent: '#ffac79', surface: '#452019', ink: '#fff0e4' },
+  { id: 'forest', icon: TreePine, switchLabel: 'theme.switchToForest', colorScheme: 'dark', browserColor: '#071a10', accent: '#a3e197', surface: '#183b28', ink: '#eef7e7' },
+] as const;
+
+/** The quick toggle stays compact; the themes page offers the five mana palettes. */
+const QUICK_THEMES = [
   { id: 'dark', icon: Moon, switchLabel: 'theme.switchToDark', colorScheme: 'dark', browserColor: '#03060e' },
   { id: 'light', icon: Sun, switchLabel: 'theme.switchToLight', colorScheme: 'light', browserColor: '#f7f9fc' },
   { id: 'sunset', icon: SunsetHorizon, switchLabel: 'theme.switchToSunset', colorScheme: 'dark', browserColor: '#180709' },
+] as const;
+
+export const APP_THEMES = [
+  ...QUICK_THEMES,
+  ...MANA_THEMES,
 ] as const;
 
 export type Theme = (typeof APP_THEMES)[number]['id'];
@@ -83,8 +96,7 @@ export function ThemeToggleCorner({ feedbackContext, onActiveMatchChange }: {
   );
 }
 
-export function ThemeToggle() {
-  const { t } = useTranslation();
+export function useAppTheme() {
   const [theme, setTheme] = useState<Theme>(() => preferredTheme());
 
   useEffect(() => {
@@ -109,12 +121,19 @@ export function ThemeToggle() {
     };
   }, []);
 
-  const activeIndex = APP_THEMES.findIndex(({ id }) => id === theme);
-  const nextTheme = APP_THEMES[(activeIndex + 1) % APP_THEMES.length]!;
+  return theme;
+}
+
+export function ThemeToggle() {
+  const { t } = useTranslation();
+  const theme = useAppTheme();
+  const activeIndex = QUICK_THEMES.findIndex(({ id }) => id === theme);
+  const nextTheme = QUICK_THEMES[(activeIndex + 1) % QUICK_THEMES.length]!;
+  const ActiveIcon = APP_THEMES.find(({ id }) => id === theme)!.icon;
   const switchLabel = t(nextTheme.switchLabel);
   // Equally spaced vertices: a triangle today, a polygon for future themes.
-  const positions = APP_THEMES.map((_, index) => {
-    const angle = -Math.PI / 2 + (index * 2 * Math.PI) / APP_THEMES.length;
+  const positions = QUICK_THEMES.map((_, index) => {
+    const angle = -Math.PI / 2 + (index * 2 * Math.PI) / QUICK_THEMES.length;
     return {
       left: `${50 + Math.cos(angle) * 25}%`,
       top: `${50 + Math.sin(angle) * 25}%`,
@@ -128,10 +147,12 @@ export function ThemeToggle() {
       aria-label={switchLabel}
       title={switchLabel}
       onClick={() => setAppTheme(nextTheme.id)}
-      style={{ '--theme-count': APP_THEMES.length } as CSSProperties}
+      style={{ '--theme-count': QUICK_THEMES.length } as CSSProperties}
     >
-      <span aria-hidden className="theme-toggle__thumb" style={positions[activeIndex]} />
-      {APP_THEMES.map(({ id, icon: Icon }, index) => (
+      <span aria-hidden className="theme-toggle__thumb text-void flex items-center justify-center" style={positions[activeIndex] ?? { left: '50%', top: '50%' }}>
+        {activeIndex < 0 ? <ActiveIcon size={13} /> : null}
+      </span>
+      {QUICK_THEMES.map(({ id, icon: Icon }, index) => (
         <span key={id} aria-hidden className="theme-toggle__icon" data-active={id === theme} style={positions[index]}>
           <Icon size={13} />
         </span>

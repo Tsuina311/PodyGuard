@@ -50,7 +50,7 @@
               ? 'light'
               : 'dark';
         document.documentElement.dataset.theme = theme;
-        document.documentElement.style.colorScheme = theme === 'light' ? 'light' : 'dark';
+        document.documentElement.style.colorScheme = theme === 'light' || theme === 'plains' ? 'light' : 'dark';
       })();
     </script>
     <title>PodyGuard</title>

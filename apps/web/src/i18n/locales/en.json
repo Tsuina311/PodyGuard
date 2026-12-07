@@ -1301,7 +1301,23 @@
   "theme": {
     "switchToLight": "Switch to light mode",
     "switchToDark": "Switch to dark mode",
-    "switchToSunset": "Switch to sunset mode"
+    "switchToSunset": "Switch to sunset mode",
+    "switchToPlains": "Switch to Plains theme",
+    "switchToIsland": "Switch to Island theme",
+    "switchToSwamp": "Switch to Swamp theme",
+    "switchToMountain": "Switch to Mountain theme",
+    "switchToForest": "Switch to Forest theme",
+    "alternatives": "Alternative themes",
+    "fiveColors": "Five colors of Magic",
+    "description": "Choose a palette inspired by your favorite mana color. Your choice applies immediately and is saved on this device.",
+    "apply": "Use this theme",
+    "selected": "Selected",
+    "originalsHint": "Use the theme shortcut at the top to return to dark, light, or sunset mode.",
+    "plains": { "name": "Plains", "description": "White · warm ivory and antique gold" },
+    "island": { "name": "Island", "description": "Blue · ocean depths and bright cyan" },
+    "swamp": { "name": "Swamp", "description": "Black · charcoal, bone, and violet" },
+    "mountain": { "name": "Mountain", "description": "Red · glowing embers and copper" },
+    "forest": { "name": "Forest", "description": "Green · deep woods and fresh emerald" }
   },
   "hostMetrics": {
     "title": "Event recap",
