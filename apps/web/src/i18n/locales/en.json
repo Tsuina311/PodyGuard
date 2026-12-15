@@ -1350,6 +1350,84 @@
     "addAcceptedDeck": "Add accepted deck",
     "hint": "Same-pool pods only. Extra decks let matching flex you into another bracket."
   },
+  "bracketPicker": {
+    "label": "Commander bracket",
+    "start": "Not sure? Take the bracket questionnaire",
+    "progress": "Question {{current}} of {{total}}",
+    "back": "Back",
+    "cancel": "Cancel",
+    "apply": "Use {{bracket}}",
+    "recommendation": "Suggested bracket: {{bracket}} · {{name}}",
+    "gameChangerList": "Look up the current Game Changers",
+    "officialGuide": "Official Commander bracket guide",
+    "tableConversation": "Use this estimate to start the pregame conversation with your table.",
+    "names": {
+      "1": "Exhibition",
+      "2": "Core",
+      "3": "Upgraded",
+      "4": "Optimized",
+      "5": "cEDH"
+    },
+    "results": {
+      "1": "A theme or creative idea comes first, with a slower game and none of the restricted mechanics covered here.",
+      "2": "A straightforward deck for lower-pressure games, with room for each deck to show its plan.",
+      "3": "An upgraded deck fits here by pace, tuning or cards such as up to three Game Changers or a late two-card combo.",
+      "4": "The deck’s speed, optimization or card choices call for an Optimized table.",
+      "5": "The deck is built to compete in the cEDH metagame."
+    },
+    "questions": {
+      "intent": {
+        "title": "What kind of game is this deck built for?",
+        "options": {
+          "0": "Exhibit a theme or creative idea, even at the expense of power",
+          "1": "Play a straightforward, unoptimized game where everyone can develop their plan",
+          "2": "Play a tuned, synergistic game with strong cards and interaction",
+          "3": "Win as efficiently and consistently as possible in high-power Commander",
+          "4": "Compete in the cEDH metagame"
+        }
+      },
+      "pace": {
+        "title": "When can this deck normally threaten to win if opponents let it develop?",
+        "options": {
+          "0": "Turn 9 or later",
+          "1": "Turn 8",
+          "2": "Turns 6–7",
+          "3": "Turn 5 or earlier"
+        }
+      },
+      "gameChangers": {
+        "title": "How many cards on the current Game Changers list are in the deck, including commanders?",
+        "options": {
+          "0": "None",
+          "1": "1–3",
+          "2": "4 or more"
+        }
+      },
+      "combos": {
+        "title": "Does the deck have a two-card infinite or game-ending combo?",
+        "options": {
+          "0": "No",
+          "1": "Yes, but it takes enough resources or setup that it normally happens late",
+          "2": "Yes, it can come together in the early game"
+        }
+      },
+      "landDenial": {
+        "title": "Does the deck use mass land denial, such as Armageddon, Blood Moon or Winter Orb?",
+        "options": {
+          "0": "No",
+          "1": "Yes"
+        }
+      },
+      "extraTurns": {
+        "title": "How does the deck use extra turns?",
+        "options": {
+          "0": "It has no extra-turn cards",
+          "1": "It runs a few and plays them individually",
+          "2": "It runs many, chains them together or loops them"
+        }
+      }
+    }
+  },
   "commanderPicker": {
     "searchCommander": "Search commander",
     "searchPartner": "Commander that can pair with {{name}}",
