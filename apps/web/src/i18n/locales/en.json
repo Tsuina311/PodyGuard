@@ -1358,22 +1358,21 @@
     "cancel": "Cancel",
     "apply": "Use {{bracket}}",
     "recommendation": "Suggested bracket: {{bracket}} · {{name}}",
-    "gameChangerList": "Look up the current Game Changers",
     "officialGuide": "Official Commander bracket guide",
     "tableConversation": "Use this estimate to start the pregame conversation with your table.",
     "names": {
       "1": "Exhibition",
-      "2": "Core",
-      "3": "Upgraded",
-      "4": "Optimized",
-      "5": "cEDH"
+      "2": "Battlecruiser",
+      "3": "Clash",
+      "4": "High-Power",
+      "5": "Unlimited"
     },
     "results": {
-      "1": "A theme or creative idea comes first, with a slower game and none of the restricted mechanics covered here.",
-      "2": "A straightforward deck for lower-pressure games, with room for each deck to show its plan.",
-      "3": "An upgraded deck fits here by pace, tuning or cards such as up to three Game Changers or a late two-card combo.",
-      "4": "The deck’s speed, optimization or card choices call for an Optimized table.",
-      "5": "The deck is built to compete in the cEDH metagame."
+      "1": "Your answers fit a theme-first game with time to develop and show off the deck.",
+      "2": "Your answers fit a lower-pressure game with straightforward, visible threats.",
+      "3": "Clash allows up to three Game Changers, with none from Permanent Fast Mana. Expect tuned decks and regular interaction.",
+      "4": "High-Power allows intentional two-card combos and up to six Game Changers, including up to three Permanent Fast Mana cards.",
+      "5": "Unlimited includes cEDH and allows any number of Game Changers, mass land denial, and wins on any turn, within normal Commander legality."
     },
     "questions": {
       "intent": {
@@ -1383,7 +1382,7 @@
           "1": "Play a straightforward, unoptimized game where everyone can develop their plan",
           "2": "Play a tuned, synergistic game with strong cards and interaction",
           "3": "Win as efficiently and consistently as possible in high-power Commander",
-          "4": "Compete in the cEDH metagame"
+          "4": "Play in an unrestricted, win-first field, including cEDH"
         }
       },
       "pace": {
@@ -1391,24 +1390,19 @@
         "options": {
           "0": "Turn 9 or later",
           "1": "Turn 8",
-          "2": "Turns 6–7",
-          "3": "Turn 5 or earlier"
+          "2": "Turn 7",
+          "3": "Turns 5–6",
+          "4": "Turn 4 or earlier"
         }
       },
       "gameChangers": {
-        "title": "How many cards on the current Game Changers list are in the deck, including commanders?",
-        "options": {
-          "0": "None",
-          "1": "1–3",
-          "2": "4 or more"
-        }
+        "title": "Which Game Changers are in your deck? Select all that apply, including commanders."
       },
       "combos": {
-        "title": "Does the deck have a two-card infinite or game-ending combo?",
+        "title": "Is the deck built to use a two-card combo that loops, locks the game, or wins?",
         "options": {
           "0": "No",
-          "1": "Yes, but it takes enough resources or setup that it normally happens late",
-          "2": "Yes, it can come together in the early game"
+          "1": "Yes"
         }
       },
       "landDenial": {
@@ -1419,14 +1413,24 @@
         }
       },
       "extraTurns": {
-        "title": "How does the deck use extra turns?",
+        "title": "Does the deck include multiple extra-turn cards or plan to take more than one extra turn?",
         "options": {
-          "0": "It has no extra-turn cards",
-          "1": "It runs a few and plays them individually",
-          "2": "It runs many, chains them together or loops them"
+          "0": "No",
+          "1": "Yes"
         }
       }
-    }
+    },
+    "searchCards": "Search Game Changers",
+    "noCards": "No cards match your search.",
+    "cardCount": "{{total}} selected · {{fast}} Permanent Fast Mana",
+    "categories": {
+      "disruption": "Disruption",
+      "tutors": "Tutors",
+      "resourceAdvantage": "Resource Advantage",
+      "permanentFastMana": "Permanent Fast Mana",
+      "comboPieces": "Combo Pieces"
+    },
+    "continue": "Continue"
   },
   "commanderPicker": {
     "searchCommander": "Search commander",
