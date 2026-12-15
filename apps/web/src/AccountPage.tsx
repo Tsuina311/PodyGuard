@@ -1,8 +1,10 @@
+import { CommanderBracketPicker } from './CommanderBracketPicker';
 import { GameNightsPanel } from './game-nights/GameNights';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
-  COMMANDER_POOLS,
+  bracketFromPoolId,
+  poolIdFromBracket,
   isLimitedMode,
   poolShortLabel,
   type DerivedStats,
@@ -793,7 +795,7 @@ function PlaygroupGuestCard({
   const [addingDeck, setAddingDeck] = useState(false);
   const [pickedCommanders, setPickedCommanders] = useState<CommanderSelection[]>([]);
   const [deckName, setDeckName] = useState('');
-  const [bracket, setBracket] = useState<number>(3);
+  const [poolId, setPoolId] = useState('b3');
   const [preferred, setPreferred] = useState(false);
   const [savingDeck, setSavingDeck] = useState(false);
 
@@ -823,13 +825,13 @@ function PlaygroupGuestCard({
           pickedCommanders[0]?.oracleId || pickedCommanders[0]?.cardId,
         commanders: pickedCommanders,
         deckName: deckName.trim() || undefined,
-        bracket,
-        poolId: `b${bracket}`,
+        bracket: bracketFromPoolId(poolId),
+        poolId,
         preferred: preferred || savedDecks.length === 0,
       });
       setPickedCommanders([]);
       setDeckName('');
-      setBracket(3);
+      setPoolId('b3');
       setPreferred(false);
       setAddingDeck(false);
       await onRefresh();
@@ -849,7 +851,7 @@ function PlaygroupGuestCard({
     try {
       await updateSavedDeckProfile(token, playgroupId, guest.id, deck.id, {
         bracket: nextBracket,
-        poolId: `b${nextBracket}`,
+        poolId: poolIdFromBracket(nextBracket),
       });
       await onRefresh();
     } catch (caught) {
@@ -1082,31 +1084,11 @@ function PlaygroupGuestCard({
                     placeholder="e.g. Graveyard Value"
                   />
                 </div>
-                <div>
-                  <label className="text-muted mb-1 block text-xs">
-                    Bracket
-                  </label>
-                  <div className="flex flex-wrap gap-1.5">
-                    {COMMANDER_POOLS.map((pool, idx) => {
-                      const bNum = idx + 1;
-                      return (
-                        <button
-                          key={pool.id}
-                          type="button"
-                          onClick={() => setBracket(bNum)}
-                          className={cx(
-                            'rounded-lg border px-2.5 py-1 font-mono text-xs font-semibold transition',
-                            bracket === bNum
-                              ? 'border-neon bg-neon/15 text-neon'
-                              : 'border-muted/20 text-muted hover:border-muted/40',
-                          )}
-                        >
-                          {pool.label} ({pool.short})
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
+                <CommanderBracketPicker
+                  poolId={poolId}
+                  disabled={savingDeck}
+                  onChange={setPoolId}
+                />
                 <div className="flex gap-2">
                   <Button
                     type="submit"
@@ -1285,21 +1267,6 @@ function SavedDeckRowEditor({
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5">
-          {[1, 2, 3, 4].map((b) => (
-            <button
-              key={b}
-              type="button"
-              onClick={() => onChangeBracket(b)}
-              className={cx(
-                'rounded-md border px-2 py-0.5 font-mono text-xs transition',
-                deck.bracket === b
-                  ? 'border-neon bg-neon/15 text-neon'
-                  : 'border-muted/20 text-muted hover:border-muted/40',
-              )}
-            >
-              B{b}
-            </button>
-          ))}
           <button
             type="button"
             onClick={onMarkPreferred}
@@ -1345,6 +1312,14 @@ function SavedDeckRowEditor({
           </button>
         </div>
       </div>
+      <CommanderBracketPicker
+        poolId={deck.bracket === undefined ? deck.poolId : poolIdFromBracket(deck.bracket)}
+        showQuestionnaire={deck.format === undefined || deck.format === 'commander'}
+        onChange={(poolId) => {
+          const bracket = bracketFromPoolId(poolId);
+          if (bracket !== undefined) onChangeBracket(bracket);
+        }}
+      />
 
       {editingCommanders ? (
         <form onSubmit={event => void onSaveCommanders(event)} className="space-y-3">
