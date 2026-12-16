@@ -1,3 +1,4 @@
+import { MythicHistoryImport } from "./MythicHistoryImport";
 import { GameNightsPanel } from './game-nights/GameNights';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
@@ -523,6 +524,9 @@ export function AccountPage() {
           onError={setError}
         />
       ) : null}
+
+      <MythicHistoryImport key={session.account.id} token={session.token}
+        refresh={() => refreshDashboard(session.token, selectedPlaygroupId)} />
 
       {personalStats && personalStats.gamesPlayed > 0 ? (
         <Panel
@@ -1446,6 +1450,7 @@ function GameHistoryList({ records }: { records: GameRecord[] }) {
           <div className="mb-1 flex items-center justify-between gap-2 text-xs">
             <span className="text-neon font-semibold uppercase">
               {isLimitedMode(record.gameMode) ? LIMITED_MODE_LABELS[record.gameMode] : record.gameMode}
+              {record.source === "MYTHIC_TOOLS" ? " · Mythic Tools" : ""}
               {record.poolId ? ` · ${poolShortLabel(record.poolId)}` : ''}
             </span>
             <span className="text-muted">

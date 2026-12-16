@@ -71,6 +71,14 @@ export const playgroupRoutes: FastifyPluginAsync = async (app) => {
     }
   });
 
+  app.post('/account/history/mythic', async (request, reply) => {
+    try {
+      return await app.events.importMythicHistory(bearerToken(request.headers.authorization), request.body);
+    } catch (error) {
+      return sendEventError(reply, error);
+    }
+  });
+
   app.get('/account/me', async (request, reply) => {
     try {
       return await app.events.getMyAccount(
