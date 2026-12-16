@@ -1,3 +1,4 @@
+import { importMythicGames } from './mythic-history.js';
 import {
   buildTableAreas,
   limitedTableGroups,
@@ -4321,6 +4322,11 @@ export class EventService {
     // compatibility shortcut is exclusive to development until JWT verification exists.
     if (!this.options.isDev) throw new InvalidAccountSessionError();
     return loginWithNeonAuthFlow(this.store, this.identity, input);
+  }
+
+  async importMythicHistory(token: string, body: unknown) {
+    const account = await requireAuthenticatedAccount(this.store, this.identity, token);
+    return importMythicGames(this.store, account.id, body);
   }
 
   async getMyAccount(accountToken: string): Promise<{

@@ -1568,3 +1568,11 @@ export function recordLocalPlaygroupGame(
   );
 }
 
+
+export function submitMythicGames(token: string, games: import('@podyguard/shared').MythicGame[], confirm: boolean) {
+  return request<{ accepted: string[] }>('/account/history/mythic', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ games, confirm }),
+  });
+}
