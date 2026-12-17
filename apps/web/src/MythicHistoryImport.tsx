@@ -1,3 +1,4 @@
+import { MythicRecordingImport } from './MythicRecordingImport';
 import { MythicStatsPaste } from './MythicStatsPaste';
 import { useState } from 'react';
 import { readMythicHistory, type MythicGame, type DerivedStats } from '@podyguard/shared';
@@ -56,7 +57,11 @@ export function MythicHistoryImport({ token, refresh, stats }: { token: string; 
     <details className="rounded-xl border border-muted/20 bg-void/50 p-4 text-sm">
       <summary className="cursor-pointer font-semibold text-neon">Import Mythic Tools history</summary>
       <div className="mt-3 space-y-3">
-        <MythicStatsPaste token={token} refresh={refresh} stats={stats} />
+        <MythicRecordingImport token={token} refresh={refresh} stats={stats} />
+        <details>
+          <summary className="cursor-pointer py-2 font-semibold">Paste deck stats or manage saved totals</summary>
+          <MythicStatsPaste token={token} refresh={refresh} stats={stats} />
+        </details>
         <details>
           <summary className="cursor-pointer py-2 font-semibold">Import individual games from JSON</summary>
           {stats?.mythicTotals?.some(row => row.format === 'commander') && (
