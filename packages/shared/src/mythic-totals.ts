@@ -33,3 +33,12 @@ export function parseMythicStats(text: string) {
 export function commanderFromDeckLine(text: string) {
   return /^\s*1\s+(.+?)\s+\([a-z0-9]+\)\s+\S+\s*$/i.exec(text)?.[1]?.trim();
 }
+
+export type PreviousResults = Pick<MythicTotals, 'wins' | 'losses' | 'draws'> & { gamesPlayed: number };
+
+export function validPreviousResults(input: unknown): input is PreviousResults {
+  if (!input || typeof input !== 'object') return false;
+  const { gamesPlayed, wins, losses, draws } = input as PreviousResults;
+  return [gamesPlayed, wins, losses, draws].every(value => Number.isSafeInteger(value) && value >= 0)
+    && gamesPlayed > 0 && gamesPlayed <= 1000000 && gamesPlayed === wins + losses + draws;
+}

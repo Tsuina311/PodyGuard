@@ -71,6 +71,23 @@ export const playgroupRoutes: FastifyPluginAsync = async (app) => {
     }
   });
 
+  app.put('/account/history/previous', async (request, reply) => {
+    try {
+      const body = request.body as { results?: unknown } | undefined;
+      return await app.events.savePreviousResults(bearerToken(request.headers.authorization), body?.results);
+    } catch (error) {
+      return sendEventError(reply, error);
+    }
+  });
+
+  app.delete('/account/history/mythic', async (request, reply) => {
+    try {
+      return await app.events.removeMythicGames(bearerToken(request.headers.authorization));
+    } catch (error) {
+      return sendEventError(reply, error);
+    }
+  });
+
   app.put('/account/history/mythic/totals', async (request, reply) => {
     try {
       return await app.events.saveMythicTotals(bearerToken(request.headers.authorization), request.body);

@@ -160,7 +160,14 @@ export class SavedDeckNotFoundError extends Error {
   }
 }
 
+export type AccountPatch = {
+  displayName?: string;
+  previousResults?: import('@podyguard/shared').PreviousResults | null;
+  mythic?: { key: string; value: import('@podyguard/shared').MythicTotals | null };
+};
+
 export type StoredUserAccount = {
+  previousResults?: import('@podyguard/shared').PreviousResults | null;
   mythicTotals?: Record<string, import('@podyguard/shared').MythicTotals>;
   id: string;
   authUserId: string;
@@ -903,7 +910,7 @@ export interface EventStore {
   findUserAccountByEmail(email: string): Promise<StoredUserAccount | undefined>;
   updateUserAccount(
     id: string,
-    patch: { displayName?: string; mythic?: { key: string; value: import('@podyguard/shared').MythicTotals | null } },
+    patch: AccountPatch,
   ): Promise<StoredUserAccount>;
   deleteUserAccount(id: string): Promise<void>;
 
@@ -993,6 +1000,7 @@ export interface EventStore {
   ): Promise<StoredSavedDeckProfile>;
   deleteSavedDeckProfile(id: string): Promise<void>;
 
+  removeMythicGames(accountId: string): Promise<void>;
   upsertGameRecord(
     input: UpsertStoredGameRecordInput,
   ): Promise<StoredGameRecord>;

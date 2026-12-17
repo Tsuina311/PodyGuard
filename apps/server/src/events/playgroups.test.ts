@@ -92,6 +92,31 @@ describe('persistent identity, playgroups, saved guests, and game history', () =
     }>();
   }
 
+  it('uses the previous record once and restores deck details when it is cleared', async () => {
+    const host = await loginHost('previous@example.com', 'Alex');
+    const headers = { authorization: `Bearer ${host.token}` };
+    const previous = { gamesPlayed: 40, wins: 21, losses: 19, draws: 0 };
+    const save = (results: typeof previous | null) => app.inject({
+      method: 'PUT', url: '/account/history/previous', headers, payload: { results },
+    });
+    const dashboard = async () => (await app.inject({ method: 'GET', url: '/account/me', headers })).json();
+    expect((await save({ ...previous, wins: 22 })).statusCode).toBe(400);
+    expect((await save(previous)).statusCode).toBe(200);
+    const deck = await app.inject({
+      method: 'PUT', url: '/account/history/mythic/totals', headers,
+      payload: { commander: 'Kibo', format: 'duel-commander', wins: 1, losses: 2, draws: 1 },
+    });
+    expect(deck.statusCode).toBe(200);
+    const account = await dashboard();
+    expect(account.stats).toMatchObject({
+      ...previous, winRate: 21 / 40,
+      historyBySource: { previous, podyguard: { gamesPlayed: 0 } },
+    });
+    expect(account.recentGames).toEqual([]);
+    expect((await save(null)).statusCode).toBe(200);
+    expect((await dashboard()).stats).toMatchObject({ gamesPlayed: 4, wins: 1, losses: 2, draws: 1 });
+  });
+
   describe('TESTS — AUTH', () => {
     it('user can access own playgroup and cannot access another user playgroup', async () => {
       const hostA = await loginHost('host-a@example.com', 'Host A');

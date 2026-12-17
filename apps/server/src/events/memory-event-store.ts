@@ -1,3 +1,4 @@
+import type { AccountPatch } from './event-store.js';
 import { randomUUID } from 'node:crypto';
 import type {
   ChallengePack,
@@ -1649,12 +1650,13 @@ export class MemoryEventStore implements EventStore {
 
   async updateUserAccount(
     id: string,
-    patch: { displayName?: string; mythic?: { key: string; value: import('@podyguard/shared').MythicTotals | null } },
+    patch: AccountPatch,
   ): Promise<StoredUserAccount> {
     const user = this.userAccounts.get(id);
     if (!user) {
       throw new Error('User account not found.');
     }
+    if (patch.previousResults !== undefined) user.previousResults = patch.previousResults;
     if (patch.mythic) {
       const { key, value } = patch.mythic;
       user.mythicTotals ??= {};
@@ -2111,6 +2113,13 @@ export class MemoryEventStore implements EventStore {
           participant.savedDeckProfileId = null;
         }
       }
+    }
+  }
+
+  async removeMythicGames(accountId: string) {
+    for (const [id, game] of this.gameRecords) {
+      if (game.source === 'MYTHIC_TOOLS' && game.sourceType === 'MANUAL' &&
+          game.sourceId.startsWith(accountId + ':')) this.gameRecords.delete(id);
     }
   }
 

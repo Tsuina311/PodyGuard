@@ -364,6 +364,28 @@ export async function buildPlaygroupOverview(
   };
 }
 
+function applyDeckHistory(stats: DerivedStats, decks: NonNullable<DerivedStats['mythicTotals']>) {
+  for (const row of decks) {
+    const games = row.wins + row.losses + row.draws;
+    stats.gamesPlayed += games;
+    stats.wins += row.wins;
+    stats.losses += row.losses;
+    stats.draws += row.draws;
+    stats.gamesByFormat[row.format] = (stats.gamesByFormat[row.format] ?? 0) + games;
+    const commander = stats.mostUsedCommanders.find(entry =>
+      entry.commanderName.toLowerCase() === row.commander.toLowerCase());
+    if (commander) {
+      commander.games += games;
+      commander.wins += row.wins;
+    } else {
+      stats.mostUsedCommanders.push({ commanderName: row.commander, games, wins: row.wins });
+    }
+  }
+  const total = stats.wins + stats.losses + stats.draws;
+  stats.winRate = total ? stats.wins / total : null;
+  stats.mostUsedCommanders.sort((a, b) => b.games - a.games || b.wins - a.wins);
+}
+
 export async function buildAccountDashboard(
   store: EventStore,
   account: StoredUserAccount,
@@ -386,35 +408,31 @@ export async function buildAccountDashboard(
   });
   const publicRecords = records.map(toPublicGameRecord);
   const limitedSessions = await findHistoryLimitedSessions(store, publicRecords);
-  const stats = deriveStatsForIdentity(publicRecords, {
-    userAccountIds: [account.id],
-    guestProfileIds: linkedGuestIds,
-  }, undefined, limitedSessions);
-
+  const target = { userAccountIds: [account.id], guestProfileIds: linkedGuestIds };
+  const stats = deriveStatsForIdentity(publicRecords, target, undefined, limitedSessions);
+  const imports = publicRecords.filter(row => row.source !== 'PODYGUARD');
   stats.mythicTotals = Object.values(account.mythicTotals ?? {});
-  stats.hasMythicGames = records.some(record => record.source === 'MYTHIC_TOOLS');
-  // Individual Mythic games lack a reliable deck/format mapping to aggregates.
-  // Prefer those records when present, retaining pasted totals for review.
-  for (const row of stats.mythicTotals) {
-    if (stats.hasMythicGames && row.format === 'commander') continue;
-    const games = row.wins + row.losses + row.draws;
-    stats.gamesPlayed += games;
-    stats.wins += row.wins;
-    stats.losses += row.losses;
-    stats.draws += row.draws;
-    stats.gamesByFormat[row.format] = (stats.gamesByFormat[row.format] ?? 0) + games;
-    const commander = stats.mostUsedCommanders.find(entry =>
-      entry.commanderName.toLowerCase() === row.commander.toLowerCase());
-    if (commander) {
-      commander.games += games;
-      commander.wins += row.wins;
-    } else {
-      stats.mostUsedCommanders.push({ commanderName: row.commander, games, wins: row.wins });
+  stats.hasMythicGames = imports.some(record => record.source === 'MYTHIC_TOOLS');
+  if (account.previousResults || imports.length || stats.mythicTotals.length) {
+    const previous = deriveStatsForIdentity(imports, target);
+    const podyguard = deriveStatsForIdentity(
+      publicRecords.filter(row => row.source === 'PODYGUARD'), target, undefined, limitedSessions,
+    );
+    const decks = stats.mythicTotals.filter(row => !stats.hasMythicGames || row.format !== 'commander');
+    applyDeckHistory(previous, decks);
+    applyDeckHistory(stats, decks);
+    if (account.previousResults) {
+      // The player's overall record already includes any file and deck details.
+      stats.previousResults = account.previousResults;
+      Object.assign(previous, account.previousResults, { completedNoWinner: 0 });
+      previous.winRate = previous.wins / previous.gamesPlayed;
+      for (const field of ['gamesPlayed', 'wins', 'losses', 'draws', 'completedNoWinner'] as const) {
+        stats[field] = podyguard[field] + previous[field];
+      }
+      stats.winRate = stats.wins / (stats.wins + stats.losses + stats.draws);
     }
+    stats.historyBySource = { previous, podyguard };
   }
-  const total = stats.wins + stats.losses + stats.draws;
-  stats.winRate = total ? stats.wins / total : null;
-  stats.mostUsedCommanders.sort((a, b) => b.games - a.games || b.wins - a.wins);
 
   // Find unlinked guests in user's own playgroups with matching displayName so user can optionally claim them
   const claimableGuests: Array<{ guest: GuestProfile; playgroupName: string }> =

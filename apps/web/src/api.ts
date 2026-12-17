@@ -1584,3 +1584,18 @@ export function saveMythicTotals(token: string, totals: import('@podyguard/share
     body: JSON.stringify({ ...totals, remove }),
   });
 }
+
+export function savePreviousResults(token: string, results: import('@podyguard/shared').PreviousResults | null) {
+  return request<{ ok: boolean }>('/account/history/previous', {
+    method: 'PUT',
+    headers: { Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ results }),
+  });
+}
+
+export function removeMythicGames(token: string) {
+  return request<{ ok: boolean }>('/account/history/mythic', {
+    method: 'DELETE',
+    headers: { Authorization: `Bearer ${token}` },
+  });
+}

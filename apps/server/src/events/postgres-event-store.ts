@@ -1,3 +1,4 @@
+import type { AccountPatch } from './event-store.js';
 import { and, asc, desc, eq, inArray, isNull, like, or, sql } from 'drizzle-orm';
 import { getDb } from '../db/client.js';
 import {
@@ -2733,11 +2734,12 @@ export class PostgresEventStore implements EventStore {
 
   async updateUserAccount(
     id: string,
-    patch: { displayName?: string; mythic?: { key: string; value: import('@podyguard/shared').MythicTotals | null } },
+    patch: AccountPatch,
   ): Promise<StoredUserAccount> {
     const [row] = await getDb()
       .update(userAccounts)
       .set({
+        previousResults: patch.previousResults,
         mythicTotals: patch.mythic && (patch.mythic.value
           ? sql`${userAccounts.mythicTotals} || ${JSON.stringify({ [patch.mythic.key]: patch.mythic.value })}::jsonb`
           : sql`${userAccounts.mythicTotals} - ${patch.mythic.key}::text`),
@@ -3194,6 +3196,14 @@ export class PostgresEventStore implements EventStore {
 
   async deleteSavedDeckProfile(id: string): Promise<void> {
     await getDb().delete(savedDeckProfiles).where(eq(savedDeckProfiles.id, id));
+  }
+
+  async removeMythicGames(accountId: string) {
+    await getDb().delete(gameRecords).where(and(
+      eq(gameRecords.source, 'MYTHIC_TOOLS'),
+      eq(gameRecords.sourceType, 'MANUAL'),
+      like(gameRecords.sourceId, accountId + ':%'),
+    ));
   }
 
   async upsertGameRecord(
@@ -3709,6 +3719,7 @@ function mapUserAccount(
   return {
     id: row.id,
     authUserId: row.authUserId,
+    previousResults: row.previousResults,
     mythicTotals: row.mythicTotals,
     email: row.email ?? null,
     displayName: row.displayName,

@@ -1,4 +1,4 @@
-import { mythicKey, type MythicTotals } from '@podyguard/shared';
+import { validPreviousResults, mythicKey, type MythicTotals } from '@podyguard/shared';
 import { importMythicGames } from './mythic-history.js';
 import {
   buildTableAreas,
@@ -4323,6 +4323,24 @@ export class EventService {
     // compatibility shortcut is exclusive to development until JWT verification exists.
     if (!this.options.isDev) throw new InvalidAccountSessionError();
     return loginWithNeonAuthFlow(this.store, this.identity, input);
+  }
+
+  async savePreviousResults(token: string, input: unknown) {
+    const account = await requireAuthenticatedAccount(this.store, this.identity, token);
+    if (input === null) {
+      await this.store.updateUserAccount(account.id, { previousResults: null });
+    } else {
+      if (!validPreviousResults(input)) throw new InvalidEventInputError('Check your game and result counts.');
+      const { gamesPlayed, wins, losses, draws } = input;
+      await this.store.updateUserAccount(account.id, { previousResults: { gamesPlayed, wins, losses, draws } });
+    }
+    return { ok: true };
+  }
+
+  async removeMythicGames(token: string) {
+    const account = await requireAuthenticatedAccount(this.store, this.identity, token);
+    await this.store.removeMythicGames(account.id);
+    return { ok: true };
   }
 
   async saveMythicTotals(token: string, body: unknown) {

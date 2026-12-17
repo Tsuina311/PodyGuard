@@ -538,15 +538,7 @@ export function AccountPage() {
           }
           aside={`${personalStats.gamesPlayed} games`}
         >
-          <StatsSummaryGrid stats={personalStats} />
-          {personalGames.length > 0 ? (
-            <div className="mt-4">
-              <p className="text-muted mb-2 text-xs font-medium tracking-wider uppercase">
-                Recent Games
-              </p>
-              <GameHistoryList records={personalGames.slice(0, 8)} />
-            </div>
-          ) : null}
+          <PersonalHistory stats={personalStats} records={personalGames} />
         </Panel>
       ) : null}
 
@@ -1377,6 +1369,47 @@ function SavedDeckRowEditor({
         </form>
       ) : null}
     </div>
+  );
+}
+
+function PersonalHistory({ stats, records }: { stats: DerivedStats; records: GameRecord[] }) {
+  const [filter, setFilter] = useState<'lifetime' | 'previous' | 'podyguard'>('lifetime');
+  const sources = stats.historyBySource;
+  const active = sources ? filter : 'lifetime';
+  const visible = records.filter(record => active === 'lifetime' ||
+    (active === 'podyguard' ? record.source === 'PODYGUARD' : record.source !== 'PODYGUARD'));
+  const selected = sources && active !== 'lifetime' ? sources[active] : stats;
+  const labels = { lifetime: 'Lifetime', previous: 'Previous history', podyguard: 'PodyGuard' };
+
+  return (
+    <>
+      {sources && (
+        <div className="mb-4 space-y-1 text-xs" role="group" aria-label="Filter personal statistics">
+          <div className="grid grid-cols-[2fr_1fr_1fr_1fr] px-2 text-right text-muted">
+            <span className="text-left">Source</span><span>Games</span><span>Wins</span><span>Win rate</span>
+          </div>
+          {(['previous', 'podyguard', 'lifetime'] as const).map(key => {
+            const row = key === 'lifetime' ? stats : sources[key];
+            return (
+              <button key={key} type="button" aria-pressed={active === key} onClick={() => setFilter(key)}
+                className={cx('grid min-h-11 w-full grid-cols-[2fr_1fr_1fr_1fr] items-center rounded-lg border px-2 text-right tabular-nums',
+                  active === key ? 'border-neon/60 bg-neon/10 text-neon' : 'border-muted/20 hover:border-muted/50')}>
+                <span className="text-left font-semibold">{labels[key]}</span>
+                <span>{row.gamesPlayed}</span><span>{row.wins}</span>
+                <span>{row.winRate === null ? '—' : Math.round(row.winRate * 100) + '%'}</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+      <StatsSummaryGrid stats={selected} />
+      {visible.length > 0 && (
+        <div className="mt-4">
+          <p className="text-muted mb-2 text-xs font-medium tracking-wider uppercase">Recent Games</p>
+          <GameHistoryList records={visible.slice(0, 8)} />
+        </div>
+      )}
+    </>
   );
 }
 
