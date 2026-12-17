@@ -391,6 +391,31 @@ export async function buildAccountDashboard(
     guestProfileIds: linkedGuestIds,
   }, undefined, limitedSessions);
 
+  stats.mythicTotals = Object.values(account.mythicTotals ?? {});
+  stats.hasMythicGames = records.some(record => record.source === 'MYTHIC_TOOLS');
+  // Individual Mythic games lack a reliable deck/format mapping to aggregates.
+  // Prefer those records when present, retaining pasted totals for review.
+  for (const row of stats.mythicTotals) {
+    if (stats.hasMythicGames && row.format === 'commander') continue;
+    const games = row.wins + row.losses + row.draws;
+    stats.gamesPlayed += games;
+    stats.wins += row.wins;
+    stats.losses += row.losses;
+    stats.draws += row.draws;
+    stats.gamesByFormat[row.format] = (stats.gamesByFormat[row.format] ?? 0) + games;
+    const commander = stats.mostUsedCommanders.find(entry =>
+      entry.commanderName.toLowerCase() === row.commander.toLowerCase());
+    if (commander) {
+      commander.games += games;
+      commander.wins += row.wins;
+    } else {
+      stats.mostUsedCommanders.push({ commanderName: row.commander, games, wins: row.wins });
+    }
+  }
+  const total = stats.wins + stats.losses + stats.draws;
+  stats.winRate = total ? stats.wins / total : null;
+  stats.mostUsedCommanders.sort((a, b) => b.games - a.games || b.wins - a.wins);
+
   // Find unlinked guests in user's own playgroups with matching displayName so user can optionally claim them
   const claimableGuests: Array<{ guest: GuestProfile; playgroupName: string }> =
     [];

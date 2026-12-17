@@ -1576,3 +1576,11 @@ export function submitMythicGames(token: string, games: import('@podyguard/share
     body: JSON.stringify({ games, confirm }),
   });
 }
+
+export function saveMythicTotals(token: string, totals: import('@podyguard/shared').MythicTotals, remove: boolean) {
+  return request<{ ok: boolean }>('/account/history/mythic/totals', {
+    method: 'PUT',
+    headers: { Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ ...totals, remove }),
+  });
+}

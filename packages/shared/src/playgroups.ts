@@ -188,6 +188,8 @@ export type LimitedDeckSession = Pick<LimitedDeckStat, 'mode' | 'eventName' | 's
 };
 
 export type DerivedStats = {
+  mythicTotals?: import('./mythic-totals').MythicTotals[];
+  hasMythicGames?: boolean;
   gamesPlayed: number;
   wins: number;
   losses: number;

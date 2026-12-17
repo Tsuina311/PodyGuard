@@ -1,3 +1,4 @@
+import { mythicKey, type MythicTotals } from '@podyguard/shared';
 import { importMythicGames } from './mythic-history.js';
 import {
   buildTableAreas,
@@ -4322,6 +4323,26 @@ export class EventService {
     // compatibility shortcut is exclusive to development until JWT verification exists.
     if (!this.options.isDev) throw new InvalidAccountSessionError();
     return loginWithNeonAuthFlow(this.store, this.identity, input);
+  }
+
+  async saveMythicTotals(token: string, body: unknown) {
+    const account = await requireAuthenticatedAccount(this.store, this.identity, token);
+    const input = (body ?? {}) as Partial<MythicTotals> & { remove?: boolean };
+    const { commander, format, wins, losses, draws } = input;
+    if (typeof commander !== 'string' || !commander.trim() || commander.length > 150 ||
+        /[\x00-\x1f]/.test(commander) ||
+        (format !== 'commander' && format !== 'duel-commander') ||
+        typeof wins !== 'number' || typeof losses !== 'number' || typeof draws !== 'number' ||
+        ![wins, losses, draws].every(n => Number.isInteger(n) && n >= 0) ||
+        wins + losses + draws < 1 || wins + losses + draws > 1000000) {
+      throw new InvalidEventInputError('Invalid deck totals.');
+    }
+    const row = { commander: commander.trim(), format, wins, losses, draws } satisfies MythicTotals;
+    const key = mythicKey(row);
+    await this.store.updateUserAccount(account.id, {
+      mythic: { key, value: input.remove === true ? null : row },
+    });
+    return { ok: true };
   }
 
   async importMythicHistory(token: string, body: unknown) {

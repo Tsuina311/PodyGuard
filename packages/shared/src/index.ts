@@ -365,3 +365,4 @@ export * from './event-tracker';
 export * from './table-layout';
 export * from './link-transfer';
 export { readMythicHistory, type MythicGame } from './mythic-history';
+export * from './mythic-totals';

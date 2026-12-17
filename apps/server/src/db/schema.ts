@@ -151,6 +151,7 @@ export const userAccounts = pgTable(
   {
     id: uuid('id').defaultRandom().primaryKey(),
     authUserId: text('auth_user_id').notNull().unique(),
+    mythicTotals: jsonb('mythic_totals').$type<Record<string, import('@podyguard/shared').MythicTotals>>().notNull().default({}),
     email: text('email'),
     displayName: text('display_name').notNull(),
     createdAt: timestamp('created_at', { withTimezone: true })

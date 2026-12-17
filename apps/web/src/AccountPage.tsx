@@ -525,7 +525,7 @@ export function AccountPage() {
         />
       ) : null}
 
-      <MythicHistoryImport key={session.account.id} token={session.token}
+      <MythicHistoryImport key={session.account.id} token={session.token} stats={personalStats}
         refresh={() => refreshDashboard(session.token, selectedPlaygroupId)} />
 
       {personalStats && personalStats.gamesPlayed > 0 ? (

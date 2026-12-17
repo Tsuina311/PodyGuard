@@ -2733,11 +2733,14 @@ export class PostgresEventStore implements EventStore {
 
   async updateUserAccount(
     id: string,
-    patch: { displayName?: string },
+    patch: { displayName?: string; mythic?: { key: string; value: import('@podyguard/shared').MythicTotals | null } },
   ): Promise<StoredUserAccount> {
     const [row] = await getDb()
       .update(userAccounts)
       .set({
+        mythicTotals: patch.mythic && (patch.mythic.value
+          ? sql`${userAccounts.mythicTotals} || ${JSON.stringify({ [patch.mythic.key]: patch.mythic.value })}::jsonb`
+          : sql`${userAccounts.mythicTotals} - ${patch.mythic.key}::text`),
         ...(patch.displayName === undefined
           ? {}
           : { displayName: patch.displayName.trim() }),
@@ -3706,6 +3709,7 @@ function mapUserAccount(
   return {
     id: row.id,
     authUserId: row.authUserId,
+    mythicTotals: row.mythicTotals,
     email: row.email ?? null,
     displayName: row.displayName,
     createdAt: row.createdAt,

@@ -1649,11 +1649,17 @@ export class MemoryEventStore implements EventStore {
 
   async updateUserAccount(
     id: string,
-    patch: { displayName?: string },
+    patch: { displayName?: string; mythic?: { key: string; value: import('@podyguard/shared').MythicTotals | null } },
   ): Promise<StoredUserAccount> {
     const user = this.userAccounts.get(id);
     if (!user) {
       throw new Error('User account not found.');
+    }
+    if (patch.mythic) {
+      const { key, value } = patch.mythic;
+      user.mythicTotals ??= {};
+      if (value) user.mythicTotals[key] = value;
+      else delete user.mythicTotals[key];
     }
     if (patch.displayName !== undefined) {
       user.displayName = patch.displayName.trim();

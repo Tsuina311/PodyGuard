@@ -161,6 +161,7 @@ export class SavedDeckNotFoundError extends Error {
 }
 
 export type StoredUserAccount = {
+  mythicTotals?: Record<string, import('@podyguard/shared').MythicTotals>;
   id: string;
   authUserId: string;
   email: string | null;
@@ -902,7 +903,7 @@ export interface EventStore {
   findUserAccountByEmail(email: string): Promise<StoredUserAccount | undefined>;
   updateUserAccount(
     id: string,
-    patch: { displayName?: string },
+    patch: { displayName?: string; mythic?: { key: string; value: import('@podyguard/shared').MythicTotals | null } },
   ): Promise<StoredUserAccount>;
   deleteUserAccount(id: string): Promise<void>;
 

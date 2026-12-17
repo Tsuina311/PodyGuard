@@ -1,11 +1,12 @@
+import { MythicStatsPaste } from './MythicStatsPaste';
 import { useState } from 'react';
-import { readMythicHistory, type MythicGame } from '@podyguard/shared';
+import { readMythicHistory, type MythicGame, type DerivedStats } from '@podyguard/shared';
 import { submitMythicGames } from './api';
 import { Button } from './ui/Button';
 
 type Preview = ReturnType<typeof readMythicHistory>;
 
-export function MythicHistoryImport({ token, refresh }: { token: string; refresh: () => Promise<void> }) {
+export function MythicHistoryImport({ token, refresh, stats }: { token: string; stats: DerivedStats | null; refresh: () => Promise<void> }) {
   const [preview, setPreview] = useState<Preview>();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
@@ -55,6 +56,12 @@ export function MythicHistoryImport({ token, refresh }: { token: string; refresh
     <details className="rounded-xl border border-muted/20 bg-void/50 p-4 text-sm">
       <summary className="cursor-pointer font-semibold text-neon">Import Mythic Tools history</summary>
       <div className="mt-3 space-y-3">
+        <MythicStatsPaste token={token} refresh={refresh} stats={stats} />
+        <details>
+          <summary className="cursor-pointer py-2 font-semibold">Import individual games from JSON</summary>
+          {stats?.mythicTotals?.some(row => row.format === 'commander') && (
+            <p>Importing games will exclude all pasted Commander totals from your stats.</p>
+          )}
         <p>Choose a Mythic Tools game history JSON file with your profile and completed Commander games.
           Collection CSVs only contain cards.</p>
         <a className="block text-neon underline" href={import.meta.env.BASE_URL + "mythic-example.json"} download>Download example JSON</a>
@@ -90,6 +97,7 @@ export function MythicHistoryImport({ token, refresh }: { token: string; refresh
             </div>
           </>
         )}
+        </details>
       </div>
     </details>
   );
