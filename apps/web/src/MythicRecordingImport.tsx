@@ -83,8 +83,8 @@ export function MythicRecordingImport({ token, stats, refresh }: {
 
   return (
     <section className="space-y-3">
-      <h3 className="font-semibold">Scan a screen recording</h3>
-      <p>Record the Mythic Tools app. Open each deck’s Stats screen and pause for 2–3 seconds with the name and results visible. Use clips up to five minutes long.</p>
+      <h3 className="font-semibold">Import a saved screen recording</h3>
+      <p>Use your phone’s screen recorder in the Mythic Tools app. Pause on each deck’s Stats screen for 2–3 seconds with the name and results visible. Stop recording, then choose the saved video here. Clips can be up to five minutes long.</p>
       <p className="text-xs text-muted">The video stays on this device. Only confirmed totals are saved. Include games played before you started tracking in PodyGuard.</p>
       {!('TextDetector' in window) && (
         <p>This browser can extract frames for manual review. Automatic text recognition is unavailable.</p>
@@ -124,7 +124,7 @@ export function MythicRecordingImport({ token, stats, refresh }: {
             <summary className="cursor-pointer text-neon">Check original frame</summary>
             <img className="mx-auto max-w-full" src={row.thumbnail} alt="Recorded deck stats" />
           </details>
-          <label className="block">Commander
+          <label className="block">Commander at {row.second}s
             <input className={fieldClass} value={row.commander} maxLength={150}
               onChange={event => edit(index, { commander: event.target.value })} />
           </label>

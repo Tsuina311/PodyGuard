@@ -47,7 +47,7 @@ export function MythicStatsPaste({ token, stats, refresh }: {
     <div className="space-y-3">
       <p>Copy one deck’s Winrate and results from Mythic Tools. Include only games played before you started tracking in PodyGuard.</p>
       <fieldset disabled={busy} className="min-w-0 space-y-3">
-        <label className="block">Commander
+        <label className="block">Commander for pasted stats
           <input value={name} onChange={event => setName(event.target.value)} maxLength={150}
             placeholder="Name or one exported card line"
             className="mt-1 h-11 w-full rounded-lg border border-muted/30 bg-void px-3 text-base" />
