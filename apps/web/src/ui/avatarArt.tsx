@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react';
-import type { AvatarId } from '@podyguard/shared';
+import type { NEON_AVATARS } from '@podyguard/shared';
 
 // Each portrait shares the 48 × 48 hexagonal frame in PlayerAvatar.
 export const avatarArt = {
@@ -112,4 +112,4 @@ export const avatarArt = {
       <path d="M24 34 26 37 24 40 22 37Z" fill="#21cafa" />
     </g>
   ),
-} satisfies Record<Exclude<AvatarId, 'initial'>, ReactElement>;
+} satisfies Record<Exclude<(typeof NEON_AVATARS)[number], 'initial'>, ReactElement>;

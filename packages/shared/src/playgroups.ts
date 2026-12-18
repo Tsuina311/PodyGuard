@@ -41,10 +41,17 @@ export const GAME_RESULT_TYPES = [
 
 export type GameResultType = (typeof GAME_RESULT_TYPES)[number];
 
-export const PLAYER_AVATARS = [
+export const NEON_AVATARS = [
   'initial', 'fox', 'sentinel', 'specter', 'owl', 'goblin',
   'elf', 'merfolk', 'skeleton', 'vampire', 'dragon', 'angel',
 ] as const;
+export const PAINTED_AVATARS = [
+  'archivist', 'instigator', 'pactmaker', 'tidekeeper',
+  'opportunist', 'cultivator', 'timekeeper', 'guardian',
+  'elegist', 'stitcher', 'socialite', 'hoarder',
+  'swarmmaster', 'countermage', 'duelist', 'captain',
+] as const;
+export const PLAYER_AVATARS = [...NEON_AVATARS, ...PAINTED_AVATARS] as const;
 export type AvatarId = (typeof PLAYER_AVATARS)[number];
 
 export type UserAccount = {
