@@ -130,6 +130,7 @@ export type GameRecordParticipant = {
   savedDeckProfileId?: string;
   deckNameSnapshot?: string;
   commanderNameSnapshot?: string;
+  commandersSnapshot?: Pick<CommanderSelection, 'name' | 'artCropUri'>[];
   commanderScryfallIdSnapshot?: string;
   bracketSnapshot?: number;
   resultType?: GameResultType;

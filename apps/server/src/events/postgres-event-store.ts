@@ -3281,6 +3281,7 @@ export class PostgresEventStore implements EventStore {
                   savedDeckProfileId: p.savedDeckProfileId ?? null,
                   deckNameSnapshot: p.deckNameSnapshot ?? null,
                   commanderNameSnapshot: p.commanderNameSnapshot ?? null,
+                  commandersSnapshot: p.commandersSnapshot ?? undefined,
                   commanderScryfallIdSnapshot:
                     p.commanderScryfallIdSnapshot ?? null,
                   bracketSnapshot: p.bracketSnapshot ?? null,
@@ -3864,6 +3865,7 @@ function mapGameRecord(
       savedDeckProfileId: p.savedDeckProfileId ?? null,
       deckNameSnapshot: p.deckNameSnapshot ?? null,
       commanderNameSnapshot: p.commanderNameSnapshot ?? null,
+      commandersSnapshot: p.commandersSnapshot ?? undefined,
       commanderScryfallIdSnapshot: p.commanderScryfallIdSnapshot ?? null,
       bracketSnapshot: p.bracketSnapshot ?? null,
       resultType: (p.resultType as StoredGameRecord['participants'][number]['resultType']) ?? null,

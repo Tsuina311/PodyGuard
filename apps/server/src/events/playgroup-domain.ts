@@ -838,6 +838,7 @@ export async function recordPodCompletionToHistory(
       savedDeckProfileId: person?.savedDeckProfileId ?? null,
       deckNameSnapshot:
         seatDeck?.deckName ?? fallbackDeck?.name ?? null,
+      commandersSnapshot: commanders.map(({ name, artCropUri }) => ({ name, artCropUri })),
       commanderNameSnapshot: primaryCommander?.name ?? null,
       commanderScryfallIdSnapshot:
         primaryCommander?.oracleId || primaryCommander?.cardId || null,
@@ -930,6 +931,7 @@ export async function recordRoundAssignmentToHistory(
       displayNameSnapshot: person?.displayName ?? 'Player',
       savedDeckProfileId: person?.savedDeckProfileId ?? null,
       deckNameSnapshot: preferredDeck?.name ?? null,
+      commandersSnapshot: preferredDeck?.commanders.map(({ name, artCropUri }) => ({ name, artCropUri })),
       commanderNameSnapshot: primaryCommander?.name ?? null,
       commanderScryfallIdSnapshot:
         primaryCommander?.oracleId || primaryCommander?.cardId || null,
@@ -1153,6 +1155,7 @@ export function toPublicGameRecord(row: StoredGameRecord): GameRecord {
         ? { savedDeckProfileId: p.savedDeckProfileId }
         : {}),
       ...(p.deckNameSnapshot ? { deckNameSnapshot: p.deckNameSnapshot } : {}),
+      ...(p.commandersSnapshot?.length ? { commandersSnapshot: p.commandersSnapshot } : {}),
       ...(p.commanderNameSnapshot
         ? { commanderNameSnapshot: p.commanderNameSnapshot }
         : {}),

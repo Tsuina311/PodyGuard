@@ -57,7 +57,7 @@ import { Panel } from './ui/Panel';
 import { ThemeToggleCorner } from './ui/ThemeToggle';
 import { cx } from './ui/cx';
 import { GoogleSignInButton } from './GoogleSignInButton';
-import { LIMITED_MODE_LABELS } from './limited/limited-view';
+import { GameHistoryList } from './history/GameHistoryList';
 
 const inputClass =
   'h-10 w-full rounded-lg border border-muted/20 bg-void/70 px-3 text-sm outline-none placeholder:text-muted/50 focus:border-neon/70';
@@ -1472,54 +1472,5 @@ function StatsSummaryGrid({ stats }: { stats: DerivedStats }) {
         </section>
       ) : null}
     </>
-  );
-}
-
-function GameHistoryList({ records }: { records: GameRecord[] }) {
-  return (
-    <ul className="divide-y divide-ink/5 text-sm">
-      {records.map((record) => (
-        <li key={record.id} className="py-2.5">
-          <div className="mb-1 flex items-center justify-between gap-2 text-xs">
-            <span className="text-neon font-semibold uppercase">
-              {isLimitedMode(record.gameMode) ? LIMITED_MODE_LABELS[record.gameMode] : record.gameMode}
-              {record.source === "MYTHIC_TOOLS" ? " · Mythic Tools" : ""}
-              {record.poolId ? ` · ${poolShortLabel(record.poolId)}` : ''}
-            </span>
-            <span className="text-muted">
-              {record.endedAt
-                ? new Date(record.endedAt).toLocaleDateString(undefined, {
-                    month: 'short',
-                    day: 'numeric',
-                    hour: 'numeric',
-                    minute: '2-digit',
-                  })
-                : ''}
-            </span>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            {record.participants.map((p) => (
-              <span
-                key={p.id}
-                className={cx(
-                  'rounded-lg border px-2 py-1 text-xs',
-                  p.resultType === 'WIN'
-                    ? 'border-neon/50 bg-neon/10 text-neon font-semibold'
-                    : 'border-muted/20 text-muted',
-                )}
-              >
-                {p.displayNameSnapshot}
-                {p.commanderNameSnapshot ? ` (${p.commanderNameSnapshot})` : ''}
-                {p.resultType === 'WIN'
-                  ? ' ★'
-                  : p.resultType === 'DRAW'
-                    ? ' (Draw)'
-                    : ''}
-              </span>
-            ))}
-          </div>
-        </li>
-      ))}
-    </ul>
   );
 }

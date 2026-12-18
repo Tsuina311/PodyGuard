@@ -990,6 +990,7 @@ export const gameRecordParticipants = pgTable(
     ),
     deckNameSnapshot: text('deck_name_snapshot'),
     commanderNameSnapshot: text('commander_name_snapshot'),
+    commandersSnapshot: jsonb('commanders_snapshot').$type<Array<{ name: string; artCropUri: string }>>(),
     commanderScryfallIdSnapshot: text('commander_scryfall_id_snapshot'),
     bracketSnapshot: integer('bracket_snapshot'),
     resultType: text('result_type'),

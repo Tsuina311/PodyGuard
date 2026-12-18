@@ -252,6 +252,7 @@ export type StoredGameRecordParticipant = {
   savedDeckProfileId: string | null;
   deckNameSnapshot: string | null;
   commanderNameSnapshot: string | null;
+  commandersSnapshot?: import('@podyguard/shared').GameRecordParticipant['commandersSnapshot'];
   commanderScryfallIdSnapshot: string | null;
   bracketSnapshot: number | null;
   resultType: GameResultType | null;
@@ -298,6 +299,7 @@ export type UpsertStoredGameRecordInput = {
     savedDeckProfileId?: string | null;
     deckNameSnapshot?: string | null;
     commanderNameSnapshot?: string | null;
+    commandersSnapshot?: StoredGameRecordParticipant['commandersSnapshot'];
     commanderScryfallIdSnapshot?: string | null;
     bracketSnapshot?: number | null;
     resultType?: GameResultType | null;

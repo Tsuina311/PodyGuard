@@ -2144,6 +2144,7 @@ export class MemoryEventStore implements EventStore {
       savedDeckProfileId: p.savedDeckProfileId ?? null,
       deckNameSnapshot: p.deckNameSnapshot ?? null,
       commanderNameSnapshot: p.commanderNameSnapshot ?? null,
+      commandersSnapshot: p.commandersSnapshot ?? undefined,
       commanderScryfallIdSnapshot: p.commanderScryfallIdSnapshot ?? null,
       bracketSnapshot: p.bracketSnapshot ?? null,
       resultType: p.resultType ?? null,
