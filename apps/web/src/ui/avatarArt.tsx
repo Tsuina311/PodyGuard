@@ -46,12 +46,12 @@ export const avatarArt = {
   ),
   goblin: (
     <g strokeLinejoin="round">
-      <path d="M7 17 15 20 18 15 26 13 32 17 33 20 41 17 36 27 32 28 31 34 24 38 16 34 15 28 11 27Z" fill="#68c631" stroke="#beff54" strokeWidth="1.5" />
-      <path d="M10 20 15 22 14 26ZM38 20 33 22 34 26Z" fill="#326620" />
-      <path d="M16 19 21 11 22 15 30 9 28 16 32 14 30 19Z" fill="#ff6321" />
-      <path d="M15 21 22 23 21 26 17 25ZM33 21 26 23 27 26 31 25Z" fill="#182211" />
-      <path d="M24 22 27 28 21 27Z" fill="#368629" />
-      <path d="M16 28Q24 32 32 28 25 40 16 28" fill="#152221" />
+      <path d="M7 17 15 20 18 15 26 13 32 17 33 20 41 17 36 27 32 28 31 34 24 38 16 34 15 28 11 27Z" fill="#eb251e" stroke="#ff6851" strokeWidth="1.5" />
+      <path d="M10 20 15 22 14 26ZM38 20 33 22 34 26Z" fill="#831329" />
+      <path d="M16 19 21 11 22 15 30 9 28 16 32 14 30 19Z" fill="#ffb527" />
+      <path d="M15 21 22 23 21 26 17 25ZM33 21 26 23 27 26 31 25Z" fill="#fff388" />
+      <path d="M24 22 27 28 21 27Z" fill="#991424" />
+      <path d="M16 28Q24 32 32 28 25 40 16 28" fill="#330d22" />
       <path d="M17 27 21 31 18 32ZM31 27 27 31 30 32Z" fill="#ffffcd" />
     </g>
   ),
@@ -101,11 +101,15 @@ export const avatarArt = {
   ),
   angel: (
     <g strokeLinejoin="round">
-      <ellipse cx="24" cy="12" rx="9" ry="3" stroke="#ffe555" strokeWidth="2.5" fill="none" />
-      <path d="M14 23 18 17 30 17 34 23 31 34 24 39 17 34Z" fill="#ffbc51" />
-      <path d="M16 24 24 19 32 24 29 31 24 36 19 31Z" fill="#ffead2" />
-      <path d="M16 24 22 26 20 28 17 27ZM32 24 26 26 28 28 31 27Z" fill="#4f3279" />
-      <path d="M8 16 17 24 17 34 8 26 13 27 9 22 13 23ZM40 16 31 24 31 34 40 26 35 27 39 22 35 23Z" fill="white" stroke="#78e5ff" />
+      <ellipse cx="24" cy="11" rx="8" ry="2.5" stroke="#ffe555" strokeWidth="2.2" fill="none" />
+      <path d="M7 16 19 24 17 34 8 26 13 27 9 22 13 23ZM41 16 29 24 31 34 40 26 35 27 39 22 35 23Z" fill="white" stroke="#78e5ff" />
+      <path d="M24 15C11 15 16 30 11 34L19 38 24 34 29 38 37 34C32 30 37 15 24 15Z" fill="#db771f" />
+      <path d="M16 23Q24 12 32 23L31 29Q24 40 17 29Z" fill="#ffdabd" />
+      <path d="M25 15Q14 14 14 27L12 34Q18 32 17 24Q22 23 25 19Q28 23 31 24Q30 32 36 34L34 26Q34 16 25 15Z" fill="#ffdf68" />
+      <path d="M17 24 22 25Q21 29 18 27ZM31 24 26 25Q27 29 30 27Z" fill="#34204c" />
+      <path d="M21 30Q24 29 27 30Q24 34 21 30Z" fill="#c82555" />
+      <path d="M17 37 21 34 24 36 27 34 31 37 24 41Z" fill="white" />
+      <path d="M24 34 26 37 24 40 22 37Z" fill="#21cafa" />
     </g>
   ),
 } satisfies Record<Exclude<AvatarId, 'initial'>, ReactElement>;
