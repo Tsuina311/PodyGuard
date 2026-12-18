@@ -3,6 +3,23 @@ import { cx } from './cx';
 
 function Character({ avatar }: { avatar: Exclude<AvatarId, 'initial'> }) {
   switch (avatar) {
+    case 'owl':
+      return (
+        <g strokeLinejoin="round">
+          <path d="M10 12 19 16Q24 13 29 16L38 12 36 22Q39 33 24 39 9 33 12 22Z"
+            fill="#11234a" stroke="#61ffdf" strokeWidth="1.5" />
+          <path d="M11 13 24 20 37 13 32 21 24 25 16 21Z" fill="#33eaca" />
+          <path d="M14 29 21 31 24 36 27 31 34 29 24 38Z" fill="#43a7cf" />
+          {[18, 30].map(x => (
+            <g key={x}>
+              <circle cx={x} cy="24" r="5.6" fill="#ffda54" />
+              <circle cx={x} cy="24" r="3.3" fill="#081432" />
+              <circle cx={x - 1} cy="23" r="1.2" fill="white" />
+            </g>
+          ))}
+          <path d="M21 28 24 26 27 28 24 33Z" fill="#ff982e" />
+        </g>
+      );
     case 'fox':
       return (
         <g strokeLinejoin="round" strokeWidth="1.5">
@@ -62,12 +79,12 @@ export function AvatarPicker({ name, value, onChange }: {
   return (
     <fieldset className="my-4">
       <legend className="mb-2 text-sm font-medium">Player avatar</legend>
-      <div className="grid max-w-sm grid-cols-4 gap-1.5">
+      <div className="grid max-w-sm grid-cols-5 gap-1.5">
         {PLAYER_AVATARS.map(id => (
           <label key={id} className="cursor-pointer">
             <input type="radio" name="avatar" value={id} checked={value === id}
               onChange={() => onChange(id)} className="peer sr-only" />
-            <span className="flex flex-col items-center rounded-xl border border-muted/25 bg-void/60 py-2 text-[11px] capitalize peer-checked:border-neon peer-checked:bg-neon/10 peer-checked:text-neon peer-focus-visible:outline-2">
+            <span className="flex flex-col items-center rounded-xl border border-muted/25 bg-void/60 py-2 text-[clamp(9px,2.7vw,11px)] capitalize peer-checked:border-neon peer-checked:bg-neon/10 peer-checked:text-neon peer-focus-visible:outline-2">
               <span aria-hidden className="w-full max-w-14"><PlayerAvatar name={name} avatar={id} className="w-full" /></span>
               {id}
             </span>

@@ -59,7 +59,7 @@ import { ThemeToggleCorner } from './ui/ThemeToggle';
 import { cx } from './ui/cx';
 import { GoogleSignInButton } from './GoogleSignInButton';
 import { AvatarPicker, PlayerAvatar } from './ui/PlayerAvatar';
-import { GameHistoryList } from './history/GameHistoryList';
+import { GameHistoryList, type HistoryViewer } from './history/GameHistoryList';
 
 const inputClass =
   'h-10 w-full rounded-lg border border-muted/20 bg-void/70 px-3 text-sm outline-none placeholder:text-muted/50 focus:border-neon/70';
@@ -77,6 +77,7 @@ export function AccountPage() {
   );
   const [overview, setOverview] = useState<PlaygroupOverview | null>(null);
   const [personalStats, setPersonalStats] = useState<DerivedStats | null>(null);
+  const [linkedGuests, setLinkedGuests] = useState<GuestProfile[]>([]);
   const [personalGames, setPersonalGames] = useState<GameRecord[]>([]);
   const [claimableGuests, setClaimableGuests] = useState<
     Array<{ guest: GuestProfile; playgroupName: string }>
@@ -128,6 +129,7 @@ export function AccountPage() {
         setPlaygroups(me.playgroups);
         setPersonalStats(me.stats);
         setPersonalGames(me.recentGames);
+        setLinkedGuests(me.linkedGuests ?? []);
         setClaimableGuests(me.claimableGuests);
 
         const targetPgId =
@@ -338,6 +340,11 @@ export function AccountPage() {
     );
   }
 
+  const viewer: HistoryViewer = {
+    accountId: account.id,
+    guestIds: new Set(linkedGuests.filter(g => g.linkedUserAccountId === account.id).map(g => g.id)),
+  };
+
   return (
     <>
       <ThemeToggleCorner />
@@ -516,6 +523,7 @@ export function AccountPage() {
 
       {overview ? (
         <PlaygroupDetailSection
+          viewer={viewer}
           token={session.token}
           overview={overview}
           newGuestName={newGuestName}
@@ -547,7 +555,7 @@ export function AccountPage() {
           }
           aside={`${personalStats.gamesPlayed} games`}
         >
-          <PersonalHistory stats={personalStats} records={personalGames} />
+          <PersonalHistory viewer={viewer} stats={personalStats} records={personalGames} />
         </Panel>
       ) : null}
 
@@ -563,6 +571,7 @@ export function AccountPage() {
 }
 
 function PlaygroupDetailSection({
+  viewer,
   token,
   overview,
   newGuestName,
@@ -577,6 +586,7 @@ function PlaygroupDetailSection({
   onError,
 }: {
   token: string;
+  viewer: HistoryViewer;
   overview: PlaygroupOverview;
   newGuestName: string;
   setNewGuestName: (value: string) => void;
@@ -768,7 +778,7 @@ function PlaygroupDetailSection({
           }
           aside={`${overview.recordedGamesCount} total`}
         >
-          <GameHistoryList records={overview.recentGames.slice(0, 15)} />
+          <GameHistoryList viewer={viewer} records={overview.recentGames.slice(0, 15)} />
         </Panel>
       ) : null}
     </>
@@ -1381,7 +1391,7 @@ function SavedDeckRowEditor({
   );
 }
 
-function PersonalHistory({ stats, records }: { stats: DerivedStats; records: GameRecord[] }) {
+function PersonalHistory({ stats, records, viewer }: { viewer: HistoryViewer; stats: DerivedStats; records: GameRecord[] }) {
   const [filter, setFilter] = useState<'lifetime' | 'previous' | 'podyguard'>('lifetime');
   const sources = stats.historyBySource;
   const active = sources ? filter : 'lifetime';
@@ -1415,7 +1425,7 @@ function PersonalHistory({ stats, records }: { stats: DerivedStats; records: Gam
       {visible.length > 0 && (
         <div className="mt-4">
           <p className="text-muted mb-2 text-xs font-medium tracking-wider uppercase">Recent Games</p>
-          <GameHistoryList records={visible.slice(0, 8)} />
+          <GameHistoryList viewer={viewer} records={visible.slice(0, 8)} />
         </div>
       )}
     </>
