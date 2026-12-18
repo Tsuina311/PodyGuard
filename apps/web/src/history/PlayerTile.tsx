@@ -18,7 +18,7 @@ export function gameOutcome(result?: GameResultType) {
 export function ResultDot({ result }: { result?: GameResultType }) {
   const { label, color } = gameOutcome(result);
   return (
-    <span role="img" aria-label={label} title={label}
+    <span role="img" aria-label={label}
       className={cx('relative block size-2 rounded-full bg-current ring-1 ring-void shadow-[0_0_8px_2px_currentColor]', color)}>
       {(result === 'WIN' || result === 'LOSS' || result === 'DRAW') && (
         <span className="absolute inset-0 rounded-full bg-current opacity-50 motion-safe:animate-ping [animation-duration:2s]" />
@@ -52,21 +52,20 @@ export function PlayerTile({ player, showCommanders }: {
 }) {
   const cards = showCommanders ? recordedCommanders(player) : [];
   const name = player.displayNameSnapshot;
-  const title = [name, ...cards.map(card => card.name), gameOutcome(player.resultType).label].join(' · ');
   return (
-    <div role="img" aria-label={title} title={title} className="relative aspect-square min-w-0 overflow-hidden rounded-lg bg-linear-to-br from-neon/15 via-abyss to-plasma/20 ring-1 ring-inset ring-neon/20">
+    <span className="relative aspect-square min-w-0 overflow-hidden rounded-lg bg-linear-to-br from-neon/15 via-abyss to-plasma/20 ring-1 ring-inset ring-neon/20">
       <PlayerAvatar name={name} avatar={player.avatar} className="absolute inset-1 size-[calc(100%-0.5rem)]" />
       {cards.length > 0 && (
-        <div className="absolute inset-0 flex group has-[img]:bg-abyss">
+        <span className="absolute inset-0 flex group has-[img]:bg-abyss">
           {cards.map(card => <CommanderPortrait key={card.artCropUri || card.name} commander={card} />)}
           <PlayerAvatar name={name} avatar={player.avatar}
             className="absolute bottom-0.5 left-0.5 hidden size-[50%] group-has-[img]:block" />
-        </div>
+        </span>
       )}
       <span className="absolute right-1.5 bottom-1.5">
         <ResultDot result={player.resultType} />
       </span>
-    </div>
+    </span>
   );
 }
 
@@ -75,11 +74,11 @@ export function PlayerGrid({ players, showCommanders }: {
   showCommanders: boolean;
 }) {
   return (
-    <div className={cx('grid gap-1.5 rounded-xl border border-neon/35 bg-void/80 p-1 shadow-lg shadow-neon/10',
+    <span className={cx('grid gap-1.5 rounded-xl border border-neon/35 bg-void/80 p-1 shadow-lg shadow-neon/10',
       players.length === 1 ? 'grid-cols-1' : 'grid-cols-2')}>
       {players.map(player => (
         <PlayerTile key={player.id} player={player} showCommanders={showCommanders} />
       ))}
-    </div>
+    </span>
   );
 }
