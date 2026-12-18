@@ -329,6 +329,7 @@ export {
   GUEST_IDENTITY_VERIFICATION_MODES,
   LARGE_PLAYGROUP_SEARCH_LIMIT,
   SMALL_PLAYGROUP_SUGGESTION_LIMIT,
+  PLAYER_AVATARS,
   bracketFromPoolId,
   buildFallbackCommanderSelection,
   deriveStatsForIdentity,
@@ -352,6 +353,7 @@ export type {
   JoinSavedDeckSuggestion,
   PlayedWithStat,
   Playgroup,
+  AvatarId,
   PlaygroupGuestOverview,
   PlaygroupOverview,
   RecentPlaygroupEventConfig,
@@ -365,3 +367,4 @@ export * from './event-tracker';
 export * from './table-layout';
 export * from './link-transfer';
 export { readMythicHistory, type MythicGame } from './mythic-history';
+export * from './mythic-totals';

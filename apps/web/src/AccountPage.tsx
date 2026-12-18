@@ -3,6 +3,7 @@ import { GameNightsPanel } from './game-nights/GameNights';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
+  type AvatarId,
   COMMANDER_POOLS,
   isLimitedMode,
   poolShortLabel,
@@ -57,7 +58,8 @@ import { Panel } from './ui/Panel';
 import { ThemeToggleCorner } from './ui/ThemeToggle';
 import { cx } from './ui/cx';
 import { GoogleSignInButton } from './GoogleSignInButton';
-import { LIMITED_MODE_LABELS } from './limited/limited-view';
+import { AvatarPicker, PlayerAvatar } from './ui/PlayerAvatar';
+import { GameHistoryList, type HistoryViewer } from './history/GameHistoryList';
 
 const inputClass =
   'h-10 w-full rounded-lg border border-muted/20 bg-void/70 px-3 text-sm outline-none placeholder:text-muted/50 focus:border-neon/70';
@@ -75,6 +77,7 @@ export function AccountPage() {
   );
   const [overview, setOverview] = useState<PlaygroupOverview | null>(null);
   const [personalStats, setPersonalStats] = useState<DerivedStats | null>(null);
+  const [linkedGuests, setLinkedGuests] = useState<GuestProfile[]>([]);
   const [personalGames, setPersonalGames] = useState<GameRecord[]>([]);
   const [claimableGuests, setClaimableGuests] = useState<
     Array<{ guest: GuestProfile; playgroupName: string }>
@@ -89,6 +92,7 @@ export function AccountPage() {
   );
   const [expandedGuestId, setExpandedGuestId] = useState<string | null>(null);
   const [editingAccountName, setEditingAccountName] = useState(false);
+  const [avatarDraft, setAvatarDraft] = useState<AvatarId>('initial');
   const [accountNameDraft, setAccountNameDraft] = useState('');
   const [deleteAccountArmed, setDeleteAccountArmed] = useState(false);
 
@@ -125,6 +129,7 @@ export function AccountPage() {
         setPlaygroups(me.playgroups);
         setPersonalStats(me.stats);
         setPersonalGames(me.recentGames);
+        setLinkedGuests(me.linkedGuests ?? []);
         setClaimableGuests(me.claimableGuests);
 
         const targetPgId =
@@ -258,15 +263,16 @@ export function AccountPage() {
     setBusy(true);
     setError(null);
     try {
-      const res = await updateMyAccount(session.token, accountNameDraft.trim());
+      const res = await updateMyAccount(session.token, accountNameDraft.trim(), avatarDraft);
       setAccount(res.account);
       saveAccountSession({ token: session.token, account: res.account });
       setEditingAccountName(false);
+      await refreshDashboard(session.token, selectedPlaygroupId);
     } catch (caught) {
       setError(
         caught instanceof ApiError
           ? caught.message
-          : 'Could not update display name.',
+          : 'Could not update profile.',
       );
     } finally {
       setBusy(false);
@@ -334,18 +340,26 @@ export function AccountPage() {
     );
   }
 
+  const viewer: HistoryViewer = {
+    accountId: account.id,
+    guestIds: new Set(linkedGuests.filter(g => g.linkedUserAccountId === account.id).map(g => g.id)),
+  };
+
   return (
     <>
       <ThemeToggleCorner />
       <header>
         <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h1 className="font-display text-3xl font-bold tracking-tight">
-              {account.displayName}
-            </h1>
-            {account.email ? (
-              <p className="text-muted text-xs">{account.email}</p>
-            ) : null}
+          <div className="flex min-w-0 items-center gap-2">
+            <PlayerAvatar name={account.displayName} avatar={account.avatar} className="size-14 shrink-0" />
+            <div className="min-w-0 [overflow-wrap:anywhere]">
+              <h1 className="font-display text-3xl font-bold tracking-tight">
+                {account.displayName}
+              </h1>
+              {account.email ? (
+                <p className="text-muted text-xs">{account.email}</p>
+              ) : null}
+            </div>
           </div>
           <div className="flex items-center gap-2">
             <Link to="/admin" className="text-muted text-xs underline">Administration</Link>
@@ -354,6 +368,7 @@ export function AccountPage() {
               variant="glass"
               onClick={() => {
                 setAccountNameDraft(account.displayName);
+                setAvatarDraft(account.avatar ?? 'initial');
                 setEditingAccountName((v) => !v);
               }}
             >
@@ -375,9 +390,10 @@ export function AccountPage() {
             onChange={(e) => setAccountNameDraft(e.target.value)}
             required
           />
+          <AvatarPicker name={accountNameDraft} value={avatarDraft} onChange={setAvatarDraft} />
           <div className="flex flex-wrap gap-2">
             <Button type="submit" size="sm" variant="neon" disabled={busy}>
-              Save name
+              Save profile
             </Button>
             <Button
               type="button"
@@ -507,6 +523,7 @@ export function AccountPage() {
 
       {overview ? (
         <PlaygroupDetailSection
+          viewer={viewer}
           token={session.token}
           overview={overview}
           newGuestName={newGuestName}
@@ -525,7 +542,7 @@ export function AccountPage() {
         />
       ) : null}
 
-      <MythicHistoryImport key={session.account.id} token={session.token}
+      <MythicHistoryImport key={session.account.id} token={session.token} stats={personalStats}
         refresh={() => refreshDashboard(session.token, selectedPlaygroupId)} />
 
       {personalStats && personalStats.gamesPlayed > 0 ? (
@@ -538,15 +555,7 @@ export function AccountPage() {
           }
           aside={`${personalStats.gamesPlayed} games`}
         >
-          <StatsSummaryGrid stats={personalStats} />
-          {personalGames.length > 0 ? (
-            <div className="mt-4">
-              <p className="text-muted mb-2 text-xs font-medium tracking-wider uppercase">
-                Recent Games
-              </p>
-              <GameHistoryList records={personalGames.slice(0, 8)} />
-            </div>
-          ) : null}
+          <PersonalHistory viewer={viewer} stats={personalStats} records={personalGames} />
         </Panel>
       ) : null}
 
@@ -562,6 +571,7 @@ export function AccountPage() {
 }
 
 function PlaygroupDetailSection({
+  viewer,
   token,
   overview,
   newGuestName,
@@ -576,6 +586,7 @@ function PlaygroupDetailSection({
   onError,
 }: {
   token: string;
+  viewer: HistoryViewer;
   overview: PlaygroupOverview;
   newGuestName: string;
   setNewGuestName: (value: string) => void;
@@ -767,7 +778,7 @@ function PlaygroupDetailSection({
           }
           aside={`${overview.recordedGamesCount} total`}
         >
-          <GameHistoryList records={overview.recentGames.slice(0, 15)} />
+          <GameHistoryList viewer={viewer} records={overview.recentGames.slice(0, 15)} />
         </Panel>
       ) : null}
     </>
@@ -1380,6 +1391,47 @@ function SavedDeckRowEditor({
   );
 }
 
+function PersonalHistory({ stats, records, viewer }: { viewer: HistoryViewer; stats: DerivedStats; records: GameRecord[] }) {
+  const [filter, setFilter] = useState<'lifetime' | 'previous' | 'podyguard'>('lifetime');
+  const sources = stats.historyBySource;
+  const active = sources ? filter : 'lifetime';
+  const visible = records.filter(record => active === 'lifetime' ||
+    (active === 'podyguard' ? record.source === 'PODYGUARD' : record.source !== 'PODYGUARD'));
+  const selected = sources && active !== 'lifetime' ? sources[active] : stats;
+  const labels = { lifetime: 'Lifetime', previous: 'Previous history', podyguard: 'PodyGuard' };
+
+  return (
+    <>
+      {sources && (
+        <div className="mb-4 space-y-1 text-xs" role="group" aria-label="Filter personal statistics">
+          <div className="grid grid-cols-[2fr_1fr_1fr_1fr] px-2 text-right text-muted">
+            <span className="text-left">Source</span><span>Games</span><span>Wins</span><span>Win rate</span>
+          </div>
+          {(['previous', 'podyguard', 'lifetime'] as const).map(key => {
+            const row = key === 'lifetime' ? stats : sources[key];
+            return (
+              <button key={key} type="button" aria-pressed={active === key} onClick={() => setFilter(key)}
+                className={cx('grid min-h-11 w-full grid-cols-[2fr_1fr_1fr_1fr] items-center rounded-lg border px-2 text-right tabular-nums',
+                  active === key ? 'border-neon/60 bg-neon/10 text-neon' : 'border-muted/20 hover:border-muted/50')}>
+                <span className="text-left font-semibold">{labels[key]}</span>
+                <span>{row.gamesPlayed}</span><span>{row.wins}</span>
+                <span>{row.winRate === null ? '—' : Math.round(row.winRate * 100) + '%'}</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+      <StatsSummaryGrid stats={selected} />
+      {visible.length > 0 && (
+        <div className="mt-4">
+          <p className="text-muted mb-2 text-xs font-medium tracking-wider uppercase">Recent Games</p>
+          <GameHistoryList viewer={viewer} records={visible.slice(0, 8)} />
+        </div>
+      )}
+    </>
+  );
+}
+
 function StatsSummaryGrid({ stats }: { stats: DerivedStats }) {
   const formats = Object.keys(stats.gamesByFormat);
   const hasLimited = formats.some(isLimitedMode);
@@ -1439,54 +1491,5 @@ function StatsSummaryGrid({ stats }: { stats: DerivedStats }) {
         </section>
       ) : null}
     </>
-  );
-}
-
-function GameHistoryList({ records }: { records: GameRecord[] }) {
-  return (
-    <ul className="divide-y divide-ink/5 text-sm">
-      {records.map((record) => (
-        <li key={record.id} className="py-2.5">
-          <div className="mb-1 flex items-center justify-between gap-2 text-xs">
-            <span className="text-neon font-semibold uppercase">
-              {isLimitedMode(record.gameMode) ? LIMITED_MODE_LABELS[record.gameMode] : record.gameMode}
-              {record.source === "MYTHIC_TOOLS" ? " · Mythic Tools" : ""}
-              {record.poolId ? ` · ${poolShortLabel(record.poolId)}` : ''}
-            </span>
-            <span className="text-muted">
-              {record.endedAt
-                ? new Date(record.endedAt).toLocaleDateString(undefined, {
-                    month: 'short',
-                    day: 'numeric',
-                    hour: 'numeric',
-                    minute: '2-digit',
-                  })
-                : ''}
-            </span>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            {record.participants.map((p) => (
-              <span
-                key={p.id}
-                className={cx(
-                  'rounded-lg border px-2 py-1 text-xs',
-                  p.resultType === 'WIN'
-                    ? 'border-neon/50 bg-neon/10 text-neon font-semibold'
-                    : 'border-muted/20 text-muted',
-                )}
-              >
-                {p.displayNameSnapshot}
-                {p.commanderNameSnapshot ? ` (${p.commanderNameSnapshot})` : ''}
-                {p.resultType === 'WIN'
-                  ? ' ★'
-                  : p.resultType === 'DRAW'
-                    ? ' (Draw)'
-                    : ''}
-              </span>
-            ))}
-          </div>
-        </li>
-      ))}
-    </ul>
   );
 }

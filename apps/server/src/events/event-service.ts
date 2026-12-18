@@ -1,3 +1,4 @@
+import { validPreviousResults, mythicKey, type MythicTotals } from '@podyguard/shared';
 import { importMythicGames } from './mythic-history.js';
 import {
   buildTableAreas,
@@ -4324,6 +4325,44 @@ export class EventService {
     return loginWithNeonAuthFlow(this.store, this.identity, input);
   }
 
+  async savePreviousResults(token: string, input: unknown) {
+    const account = await requireAuthenticatedAccount(this.store, this.identity, token);
+    if (input === null) {
+      await this.store.updateUserAccount(account.id, { previousResults: null });
+    } else {
+      if (!validPreviousResults(input)) throw new InvalidEventInputError('Check your game and result counts.');
+      const { gamesPlayed, wins, losses, draws } = input;
+      await this.store.updateUserAccount(account.id, { previousResults: { gamesPlayed, wins, losses, draws } });
+    }
+    return { ok: true };
+  }
+
+  async removeMythicGames(token: string) {
+    const account = await requireAuthenticatedAccount(this.store, this.identity, token);
+    await this.store.removeMythicGames(account.id);
+    return { ok: true };
+  }
+
+  async saveMythicTotals(token: string, body: unknown) {
+    const account = await requireAuthenticatedAccount(this.store, this.identity, token);
+    const input = (body ?? {}) as Partial<MythicTotals> & { remove?: boolean };
+    const { commander, format, wins, losses, draws } = input;
+    if (typeof commander !== 'string' || !commander.trim() || commander.length > 150 ||
+        /[\x00-\x1f]/.test(commander) ||
+        (format !== 'commander' && format !== 'duel-commander') ||
+        typeof wins !== 'number' || typeof losses !== 'number' || typeof draws !== 'number' ||
+        ![wins, losses, draws].every(n => Number.isInteger(n) && n >= 0) ||
+        wins + losses + draws < 1 || wins + losses + draws > 1000000) {
+      throw new InvalidEventInputError('Invalid deck totals.');
+    }
+    const row = { commander: commander.trim(), format, wins, losses, draws } satisfies MythicTotals;
+    const key = mythicKey(row);
+    await this.store.updateUserAccount(account.id, {
+      mythic: { key, value: input.remove === true ? null : row },
+    });
+    return { ok: true };
+  }
+
   async importMythicHistory(token: string, body: unknown) {
     const account = await requireAuthenticatedAccount(this.store, this.identity, token);
     return importMythicGames(this.store, account.id, body);
@@ -4347,7 +4386,7 @@ export class EventService {
 
   async updateMyAccount(
     accountToken: string,
-    input: { displayName: string },
+    input: { displayName: string; avatar?: UserAccount['avatar'] },
   ): Promise<{ account: UserAccount }> {
     const account = await requireAuthenticatedAccount(
       this.store,
@@ -4357,6 +4396,7 @@ export class EventService {
     const displayName = assertDisplayName(input.displayName);
     const updated = await this.store.updateUserAccount(account.id, {
       displayName,
+      avatar: input.avatar,
     });
     return { account: toPublicUserAccount(updated) };
   }

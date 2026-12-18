@@ -41,7 +41,14 @@ export const GAME_RESULT_TYPES = [
 
 export type GameResultType = (typeof GAME_RESULT_TYPES)[number];
 
+export const PLAYER_AVATARS = [
+  'initial', 'fox', 'sentinel', 'specter', 'owl', 'goblin',
+  'elf', 'merfolk', 'skeleton', 'vampire', 'dragon', 'angel',
+] as const;
+export type AvatarId = (typeof PLAYER_AVATARS)[number];
+
 export type UserAccount = {
+  avatar?: AvatarId;
   id: string;
   authUserId: string;
   email?: string;
@@ -121,6 +128,7 @@ export type JoinSavedDeckSuggestion = {
 };
 
 export type GameRecordParticipant = {
+  avatar?: AvatarId;
   id: string;
   gameRecordId: string;
   eventParticipantId?: string;
@@ -130,6 +138,7 @@ export type GameRecordParticipant = {
   savedDeckProfileId?: string;
   deckNameSnapshot?: string;
   commanderNameSnapshot?: string;
+  commandersSnapshot?: Pick<CommanderSelection, 'name' | 'artCropUri'>[];
   commanderScryfallIdSnapshot?: string;
   bracketSnapshot?: number;
   resultType?: GameResultType;
@@ -188,6 +197,10 @@ export type LimitedDeckSession = Pick<LimitedDeckStat, 'mode' | 'eventName' | 's
 };
 
 export type DerivedStats = {
+  previousResults?: import('./mythic-totals').PreviousResults;
+  historyBySource?: { previous: DerivedStats; podyguard: DerivedStats };
+  mythicTotals?: import('./mythic-totals').MythicTotals[];
+  hasMythicGames?: boolean;
   gamesPlayed: number;
   wins: number;
   losses: number;

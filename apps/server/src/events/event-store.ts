@@ -160,7 +160,17 @@ export class SavedDeckNotFoundError extends Error {
   }
 }
 
+export type AccountPatch = {
+  avatar?: import('@podyguard/shared').AvatarId;
+  displayName?: string;
+  previousResults?: import('@podyguard/shared').PreviousResults | null;
+  mythic?: { key: string; value: import('@podyguard/shared').MythicTotals | null };
+};
+
 export type StoredUserAccount = {
+  avatar?: import('@podyguard/shared').AvatarId;
+  previousResults?: import('@podyguard/shared').PreviousResults | null;
+  mythicTotals?: Record<string, import('@podyguard/shared').MythicTotals>;
   id: string;
   authUserId: string;
   email: string | null;
@@ -235,6 +245,7 @@ export type NewStoredSavedDeckProfile = {
 };
 
 export type StoredGameRecordParticipant = {
+  avatar?: import('@podyguard/shared').AvatarId;
   id: string;
   gameRecordId: string;
   eventParticipantId: string | null;
@@ -244,6 +255,7 @@ export type StoredGameRecordParticipant = {
   savedDeckProfileId: string | null;
   deckNameSnapshot: string | null;
   commanderNameSnapshot: string | null;
+  commandersSnapshot?: import('@podyguard/shared').GameRecordParticipant['commandersSnapshot'];
   commanderScryfallIdSnapshot: string | null;
   bracketSnapshot: number | null;
   resultType: GameResultType | null;
@@ -290,6 +302,7 @@ export type UpsertStoredGameRecordInput = {
     savedDeckProfileId?: string | null;
     deckNameSnapshot?: string | null;
     commanderNameSnapshot?: string | null;
+    commandersSnapshot?: StoredGameRecordParticipant['commandersSnapshot'];
     commanderScryfallIdSnapshot?: string | null;
     bracketSnapshot?: number | null;
     resultType?: GameResultType | null;
@@ -902,7 +915,7 @@ export interface EventStore {
   findUserAccountByEmail(email: string): Promise<StoredUserAccount | undefined>;
   updateUserAccount(
     id: string,
-    patch: { displayName?: string },
+    patch: AccountPatch,
   ): Promise<StoredUserAccount>;
   deleteUserAccount(id: string): Promise<void>;
 
@@ -992,6 +1005,7 @@ export interface EventStore {
   ): Promise<StoredSavedDeckProfile>;
   deleteSavedDeckProfile(id: string): Promise<void>;
 
+  removeMythicGames(accountId: string): Promise<void>;
   upsertGameRecord(
     input: UpsertStoredGameRecordInput,
   ): Promise<StoredGameRecord>;

@@ -1,3 +1,4 @@
+import type { AccountPatch } from './event-store.js';
 import { randomUUID } from 'node:crypto';
 import type {
   ChallengePack,
@@ -1649,11 +1650,19 @@ export class MemoryEventStore implements EventStore {
 
   async updateUserAccount(
     id: string,
-    patch: { displayName?: string },
+    patch: AccountPatch,
   ): Promise<StoredUserAccount> {
     const user = this.userAccounts.get(id);
     if (!user) {
       throw new Error('User account not found.');
+    }
+    if (patch.avatar !== undefined) user.avatar = patch.avatar;
+    if (patch.previousResults !== undefined) user.previousResults = patch.previousResults;
+    if (patch.mythic) {
+      const { key, value } = patch.mythic;
+      user.mythicTotals ??= {};
+      if (value) user.mythicTotals[key] = value;
+      else delete user.mythicTotals[key];
     }
     if (patch.displayName !== undefined) {
       user.displayName = patch.displayName.trim();
@@ -2108,6 +2117,13 @@ export class MemoryEventStore implements EventStore {
     }
   }
 
+  async removeMythicGames(accountId: string) {
+    for (const [id, game] of this.gameRecords) {
+      if (game.source === 'MYTHIC_TOOLS' && game.sourceType === 'MANUAL' &&
+          game.sourceId.startsWith(accountId + ':')) this.gameRecords.delete(id);
+    }
+  }
+
   async upsertGameRecord(
     input: UpsertStoredGameRecordInput,
   ): Promise<StoredGameRecord> {
@@ -2129,6 +2145,7 @@ export class MemoryEventStore implements EventStore {
       savedDeckProfileId: p.savedDeckProfileId ?? null,
       deckNameSnapshot: p.deckNameSnapshot ?? null,
       commanderNameSnapshot: p.commanderNameSnapshot ?? null,
+      commandersSnapshot: p.commandersSnapshot ?? undefined,
       commanderScryfallIdSnapshot: p.commanderScryfallIdSnapshot ?? null,
       bracketSnapshot: p.bracketSnapshot ?? null,
       resultType: p.resultType ?? null,
@@ -2157,18 +2174,30 @@ export class MemoryEventStore implements EventStore {
     return record;
   }
 
+  private withAvatars(record: StoredGameRecord): StoredGameRecord {
+    return {
+      ...record,
+      participants: record.participants.map(p => {
+        const id = p.userAccountId ?? (p.guestProfileId && this.guestProfiles.get(p.guestProfileId)?.linkedUserAccountId);
+        return { ...p, avatar: id ? this.userAccounts.get(id)?.avatar : undefined };
+      }),
+    };
+  }
+
   async listGameRecordsByPlaygroup(
     playgroupId: string,
   ): Promise<StoredGameRecord[]> {
     return [...this.gameRecords.values()]
       .filter((row) => row.playgroupId === playgroupId)
-      .sort((a, b) => b.endedAt.getTime() - a.endedAt.getTime());
+      .sort((a, b) => b.endedAt.getTime() - a.endedAt.getTime())
+      .map(row => this.withAvatars(row));
   }
 
   async listGameRecordsByEvent(eventId: string): Promise<StoredGameRecord[]> {
     return [...this.gameRecords.values()]
       .filter((row) => row.eventId === eventId)
-      .sort((a, b) => b.endedAt.getTime() - a.endedAt.getTime());
+      .sort((a, b) => b.endedAt.getTime() - a.endedAt.getTime())
+      .map(row => this.withAvatars(row));
   }
 
   async listGameRecordsForIdentity(input: {
@@ -2188,7 +2217,8 @@ export class MemoryEventStore implements EventStore {
             (p.userAccountId && userSet.has(p.userAccountId)),
         ),
       )
-      .sort((a, b) => b.endedAt.getTime() - a.endedAt.getTime());
+      .sort((a, b) => b.endedAt.getTime() - a.endedAt.getTime())
+      .map(row => this.withAvatars(row));
   }
 
   private findPod(podId: string): StoredPod | undefined {

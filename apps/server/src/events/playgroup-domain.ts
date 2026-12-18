@@ -364,6 +364,28 @@ export async function buildPlaygroupOverview(
   };
 }
 
+function applyDeckHistory(stats: DerivedStats, decks: NonNullable<DerivedStats['mythicTotals']>) {
+  for (const row of decks) {
+    const games = row.wins + row.losses + row.draws;
+    stats.gamesPlayed += games;
+    stats.wins += row.wins;
+    stats.losses += row.losses;
+    stats.draws += row.draws;
+    stats.gamesByFormat[row.format] = (stats.gamesByFormat[row.format] ?? 0) + games;
+    const commander = stats.mostUsedCommanders.find(entry =>
+      entry.commanderName.toLowerCase() === row.commander.toLowerCase());
+    if (commander) {
+      commander.games += games;
+      commander.wins += row.wins;
+    } else {
+      stats.mostUsedCommanders.push({ commanderName: row.commander, games, wins: row.wins });
+    }
+  }
+  const total = stats.wins + stats.losses + stats.draws;
+  stats.winRate = total ? stats.wins / total : null;
+  stats.mostUsedCommanders.sort((a, b) => b.games - a.games || b.wins - a.wins);
+}
+
 export async function buildAccountDashboard(
   store: EventStore,
   account: StoredUserAccount,
@@ -386,10 +408,31 @@ export async function buildAccountDashboard(
   });
   const publicRecords = records.map(toPublicGameRecord);
   const limitedSessions = await findHistoryLimitedSessions(store, publicRecords);
-  const stats = deriveStatsForIdentity(publicRecords, {
-    userAccountIds: [account.id],
-    guestProfileIds: linkedGuestIds,
-  }, undefined, limitedSessions);
+  const target = { userAccountIds: [account.id], guestProfileIds: linkedGuestIds };
+  const stats = deriveStatsForIdentity(publicRecords, target, undefined, limitedSessions);
+  const imports = publicRecords.filter(row => row.source !== 'PODYGUARD');
+  stats.mythicTotals = Object.values(account.mythicTotals ?? {});
+  stats.hasMythicGames = imports.some(record => record.source === 'MYTHIC_TOOLS');
+  if (account.previousResults || imports.length || stats.mythicTotals.length) {
+    const previous = deriveStatsForIdentity(imports, target);
+    const podyguard = deriveStatsForIdentity(
+      publicRecords.filter(row => row.source === 'PODYGUARD'), target, undefined, limitedSessions,
+    );
+    const decks = stats.mythicTotals.filter(row => !stats.hasMythicGames || row.format !== 'commander');
+    applyDeckHistory(previous, decks);
+    applyDeckHistory(stats, decks);
+    if (account.previousResults) {
+      // The player's overall record already includes any file and deck details.
+      stats.previousResults = account.previousResults;
+      Object.assign(previous, account.previousResults, { completedNoWinner: 0 });
+      previous.winRate = previous.wins / previous.gamesPlayed;
+      for (const field of ['gamesPlayed', 'wins', 'losses', 'draws', 'completedNoWinner'] as const) {
+        stats[field] = podyguard[field] + previous[field];
+      }
+      stats.winRate = stats.wins / (stats.wins + stats.losses + stats.draws);
+    }
+    stats.historyBySource = { previous, podyguard };
+  }
 
   // Find unlinked guests in user's own playgroups with matching displayName so user can optionally claim them
   const claimableGuests: Array<{ guest: GuestProfile; playgroupName: string }> =
@@ -795,6 +838,7 @@ export async function recordPodCompletionToHistory(
       savedDeckProfileId: person?.savedDeckProfileId ?? null,
       deckNameSnapshot:
         seatDeck?.deckName ?? fallbackDeck?.name ?? null,
+      commandersSnapshot: commanders.map(({ name, artCropUri }) => ({ name, artCropUri })),
       commanderNameSnapshot: primaryCommander?.name ?? null,
       commanderScryfallIdSnapshot:
         primaryCommander?.oracleId || primaryCommander?.cardId || null,
@@ -887,6 +931,7 @@ export async function recordRoundAssignmentToHistory(
       displayNameSnapshot: person?.displayName ?? 'Player',
       savedDeckProfileId: person?.savedDeckProfileId ?? null,
       deckNameSnapshot: preferredDeck?.name ?? null,
+      commandersSnapshot: preferredDeck?.commanders.map(({ name, artCropUri }) => ({ name, artCropUri })),
       commanderNameSnapshot: primaryCommander?.name ?? null,
       commanderScryfallIdSnapshot:
         primaryCommander?.oracleId || primaryCommander?.cardId || null,
@@ -984,6 +1029,7 @@ export function toPublicUserAccount(row: StoredUserAccount): UserAccount {
   return {
     id: row.id,
     authUserId: row.authUserId,
+    avatar: row.avatar ?? 'initial',
     ...(row.email ? { email: row.email } : {}),
     displayName: row.displayName,
     createdAt: row.createdAt.toISOString(),
@@ -1105,11 +1151,13 @@ export function toPublicGameRecord(row: StoredGameRecord): GameRecord {
         : {}),
       ...(p.userAccountId ? { userAccountId: p.userAccountId } : {}),
       ...(p.guestProfileId ? { guestProfileId: p.guestProfileId } : {}),
+      ...(p.avatar ? { avatar: p.avatar } : {}),
       displayNameSnapshot: p.displayNameSnapshot,
       ...(p.savedDeckProfileId
         ? { savedDeckProfileId: p.savedDeckProfileId }
         : {}),
       ...(p.deckNameSnapshot ? { deckNameSnapshot: p.deckNameSnapshot } : {}),
+      ...(p.commandersSnapshot?.length ? { commandersSnapshot: p.commandersSnapshot } : {}),
       ...(p.commanderNameSnapshot
         ? { commanderNameSnapshot: p.commanderNameSnapshot }
         : {}),

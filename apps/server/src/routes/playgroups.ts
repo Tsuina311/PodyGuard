@@ -1,5 +1,6 @@
 import type { FastifyPluginAsync } from 'fastify';
 import {
+  PLAYER_AVATARS,
   parseGameMode,
   parseRulesFormat,
   type CommanderSelection,
@@ -71,6 +72,31 @@ export const playgroupRoutes: FastifyPluginAsync = async (app) => {
     }
   });
 
+  app.put('/account/history/previous', async (request, reply) => {
+    try {
+      const body = request.body as { results?: unknown } | undefined;
+      return await app.events.savePreviousResults(bearerToken(request.headers.authorization), body?.results);
+    } catch (error) {
+      return sendEventError(reply, error);
+    }
+  });
+
+  app.delete('/account/history/mythic', async (request, reply) => {
+    try {
+      return await app.events.removeMythicGames(bearerToken(request.headers.authorization));
+    } catch (error) {
+      return sendEventError(reply, error);
+    }
+  });
+
+  app.put('/account/history/mythic/totals', async (request, reply) => {
+    try {
+      return await app.events.saveMythicTotals(bearerToken(request.headers.authorization), request.body);
+    } catch (error) {
+      return sendEventError(reply, error);
+    }
+  });
+
   app.post('/account/history/mythic', async (request, reply) => {
     try {
       return await app.events.importMythicHistory(bearerToken(request.headers.authorization), request.body);
@@ -90,11 +116,16 @@ export const playgroupRoutes: FastifyPluginAsync = async (app) => {
   });
 
   app.patch('/account/me', async (request, reply) => {
-    const body = (request.body ?? {}) as { displayName?: unknown };
+    const body = (request.body ?? {}) as { displayName?: unknown; avatar?: unknown };
     try {
+      const avatar = PLAYER_AVATARS.find(id => id === body.avatar);
+      if (body.avatar !== undefined && !avatar) {
+        throw new InvalidEventInputError('Unknown player avatar.');
+      }
       return await app.events.updateMyAccount(
         bearerToken(request.headers.authorization),
         {
+          avatar,
           displayName:
             typeof body.displayName === 'string' ? body.displayName : '',
         },

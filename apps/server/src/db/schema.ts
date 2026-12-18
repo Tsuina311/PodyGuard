@@ -151,6 +151,9 @@ export const userAccounts = pgTable(
   {
     id: uuid('id').defaultRandom().primaryKey(),
     authUserId: text('auth_user_id').notNull().unique(),
+    avatar: text('avatar').$type<import('@podyguard/shared').AvatarId>().notNull().default('initial'),
+    previousResults: jsonb('previous_results').$type<import('@podyguard/shared').PreviousResults>(),
+    mythicTotals: jsonb('mythic_totals').$type<Record<string, import('@podyguard/shared').MythicTotals>>().notNull().default({}),
     email: text('email'),
     displayName: text('display_name').notNull(),
     createdAt: timestamp('created_at', { withTimezone: true })
@@ -988,6 +991,7 @@ export const gameRecordParticipants = pgTable(
     ),
     deckNameSnapshot: text('deck_name_snapshot'),
     commanderNameSnapshot: text('commander_name_snapshot'),
+    commandersSnapshot: jsonb('commanders_snapshot').$type<Array<{ name: string; artCropUri: string }>>(),
     commanderScryfallIdSnapshot: text('commander_scryfall_id_snapshot'),
     bracketSnapshot: integer('bracket_snapshot'),
     resultType: text('result_type'),

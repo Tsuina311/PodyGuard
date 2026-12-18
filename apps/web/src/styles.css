@@ -37,6 +37,8 @@
   --color-danger: #fda4af;
   --color-warning: #fcd34d;
   --color-gain: #4ade80;
+  --color-history-loss: #ff493c;
+  --color-history-draw: #b6b6b6;
   --color-dungeon-progress: var(--color-neon);
 }
 
@@ -168,6 +170,11 @@
     --color-danger: #ffa2a4;
     --color-warning: #e7ce88;
     --color-gain: #42ee67;
+  }
+
+  html:is([data-theme='light'], [data-theme='plains']) {
+    --color-history-loss: #c51c10;
+    --color-history-draw: #595959;
   }
 
   body {

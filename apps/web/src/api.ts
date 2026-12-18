@@ -1340,11 +1340,11 @@ export function getMyAccount(token: string) {
   });
 }
 
-export function updateMyAccount(token: string, displayName: string) {
+export function updateMyAccount(token: string, displayName: string, avatar?: UserAccount['avatar']) {
   return request<{ account: UserAccount }>('/account/me', {
     method: 'PATCH',
     headers: { Authorization: `Bearer ${token}` },
-    body: JSON.stringify({ displayName }),
+    body: JSON.stringify({ displayName, avatar }),
   });
 }
 
@@ -1574,5 +1574,28 @@ export function submitMythicGames(token: string, games: import('@podyguard/share
     method: 'POST',
     headers: { Authorization: `Bearer ${token}` },
     body: JSON.stringify({ games, confirm }),
+  });
+}
+
+export function saveMythicTotals(token: string, totals: import('@podyguard/shared').MythicTotals, remove: boolean) {
+  return request<{ ok: boolean }>('/account/history/mythic/totals', {
+    method: 'PUT',
+    headers: { Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ ...totals, remove }),
+  });
+}
+
+export function savePreviousResults(token: string, results: import('@podyguard/shared').PreviousResults | null) {
+  return request<{ ok: boolean }>('/account/history/previous', {
+    method: 'PUT',
+    headers: { Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ results }),
+  });
+}
+
+export function removeMythicGames(token: string) {
+  return request<{ ok: boolean }>('/account/history/mythic', {
+    method: 'DELETE',
+    headers: { Authorization: `Bearer ${token}` },
   });
 }
