@@ -1,5 +1,6 @@
 import type { FastifyPluginAsync } from 'fastify';
 import {
+  PLAYER_AVATARS,
   parseGameMode,
   parseRulesFormat,
   type CommanderSelection,
@@ -115,11 +116,16 @@ export const playgroupRoutes: FastifyPluginAsync = async (app) => {
   });
 
   app.patch('/account/me', async (request, reply) => {
-    const body = (request.body ?? {}) as { displayName?: unknown };
+    const body = (request.body ?? {}) as { displayName?: unknown; avatar?: unknown };
     try {
+      const avatar = PLAYER_AVATARS.find(id => id === body.avatar);
+      if (body.avatar !== undefined && !avatar) {
+        throw new InvalidEventInputError('Unknown player avatar.');
+      }
       return await app.events.updateMyAccount(
         bearerToken(request.headers.authorization),
         {
+          avatar,
           displayName:
             typeof body.displayName === 'string' ? body.displayName : '',
         },

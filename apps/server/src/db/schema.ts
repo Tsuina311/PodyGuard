@@ -151,6 +151,7 @@ export const userAccounts = pgTable(
   {
     id: uuid('id').defaultRandom().primaryKey(),
     authUserId: text('auth_user_id').notNull().unique(),
+    avatar: text('avatar').$type<import('@podyguard/shared').AvatarId>().notNull().default('initial'),
     previousResults: jsonb('previous_results').$type<import('@podyguard/shared').PreviousResults>(),
     mythicTotals: jsonb('mythic_totals').$type<Record<string, import('@podyguard/shared').MythicTotals>>().notNull().default({}),
     email: text('email'),

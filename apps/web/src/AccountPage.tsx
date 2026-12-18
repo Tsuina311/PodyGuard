@@ -3,6 +3,7 @@ import { GameNightsPanel } from './game-nights/GameNights';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
+  type AvatarId,
   COMMANDER_POOLS,
   isLimitedMode,
   poolShortLabel,
@@ -57,6 +58,7 @@ import { Panel } from './ui/Panel';
 import { ThemeToggleCorner } from './ui/ThemeToggle';
 import { cx } from './ui/cx';
 import { GoogleSignInButton } from './GoogleSignInButton';
+import { AvatarPicker, PlayerAvatar } from './ui/PlayerAvatar';
 import { GameHistoryList } from './history/GameHistoryList';
 
 const inputClass =
@@ -89,6 +91,7 @@ export function AccountPage() {
   );
   const [expandedGuestId, setExpandedGuestId] = useState<string | null>(null);
   const [editingAccountName, setEditingAccountName] = useState(false);
+  const [avatarDraft, setAvatarDraft] = useState<AvatarId>('initial');
   const [accountNameDraft, setAccountNameDraft] = useState('');
   const [deleteAccountArmed, setDeleteAccountArmed] = useState(false);
 
@@ -258,15 +261,16 @@ export function AccountPage() {
     setBusy(true);
     setError(null);
     try {
-      const res = await updateMyAccount(session.token, accountNameDraft.trim());
+      const res = await updateMyAccount(session.token, accountNameDraft.trim(), avatarDraft);
       setAccount(res.account);
       saveAccountSession({ token: session.token, account: res.account });
       setEditingAccountName(false);
+      await refreshDashboard(session.token, selectedPlaygroupId);
     } catch (caught) {
       setError(
         caught instanceof ApiError
           ? caught.message
-          : 'Could not update display name.',
+          : 'Could not update profile.',
       );
     } finally {
       setBusy(false);
@@ -339,13 +343,16 @@ export function AccountPage() {
       <ThemeToggleCorner />
       <header>
         <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h1 className="font-display text-3xl font-bold tracking-tight">
-              {account.displayName}
-            </h1>
-            {account.email ? (
-              <p className="text-muted text-xs">{account.email}</p>
-            ) : null}
+          <div className="flex min-w-0 items-center gap-2">
+            <PlayerAvatar name={account.displayName} avatar={account.avatar} className="size-14 shrink-0" />
+            <div className="min-w-0 [overflow-wrap:anywhere]">
+              <h1 className="font-display text-3xl font-bold tracking-tight">
+                {account.displayName}
+              </h1>
+              {account.email ? (
+                <p className="text-muted text-xs">{account.email}</p>
+              ) : null}
+            </div>
           </div>
           <div className="flex items-center gap-2">
             <Link to="/admin" className="text-muted text-xs underline">Administration</Link>
@@ -354,6 +361,7 @@ export function AccountPage() {
               variant="glass"
               onClick={() => {
                 setAccountNameDraft(account.displayName);
+                setAvatarDraft(account.avatar ?? 'initial');
                 setEditingAccountName((v) => !v);
               }}
             >
@@ -375,9 +383,10 @@ export function AccountPage() {
             onChange={(e) => setAccountNameDraft(e.target.value)}
             required
           />
+          <AvatarPicker name={accountNameDraft} value={avatarDraft} onChange={setAvatarDraft} />
           <div className="flex flex-wrap gap-2">
             <Button type="submit" size="sm" variant="neon" disabled={busy}>
-              Save name
+              Save profile
             </Button>
             <Button
               type="button"

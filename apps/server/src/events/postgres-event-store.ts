@@ -2739,6 +2739,7 @@ export class PostgresEventStore implements EventStore {
     const [row] = await getDb()
       .update(userAccounts)
       .set({
+        avatar: patch.avatar,
         previousResults: patch.previousResults,
         mythicTotals: patch.mythic && (patch.mythic.value
           ? sql`${userAccounts.mythicTotals} || ${JSON.stringify({ [patch.mythic.key]: patch.mythic.value })}::jsonb`
@@ -3720,6 +3721,7 @@ function mapUserAccount(
   return {
     id: row.id,
     authUserId: row.authUserId,
+    avatar: row.avatar,
     previousResults: row.previousResults,
     mythicTotals: row.mythicTotals,
     email: row.email ?? null,
@@ -3820,25 +3822,31 @@ async function loadGameRecordsWithParticipants(
   if (rows.length === 0) return [];
   const recordIds = rows.map((row) => row.id);
   const participantRows = await getDb()
-    .select()
+    .select({ participant: gameRecordParticipants, avatar: userAccounts.avatar })
     .from(gameRecordParticipants)
+    .leftJoin(guestProfiles, eq(guestProfiles.id, gameRecordParticipants.guestProfileId))
+    .leftJoin(userAccounts, eq(userAccounts.id, sql`coalesce(${gameRecordParticipants.userAccountId}, ${guestProfiles.linkedUserAccountId})`))
     .where(inArray(gameRecordParticipants.gameRecordId, recordIds))
     .orderBy(asc(gameRecordParticipants.createdAt));
   const byRecord = new Map<
     string,
-    Array<typeof gameRecordParticipants.$inferSelect>
+    HistoryParticipant[]
   >();
-  for (const p of participantRows) {
+  for (const { participant: p, avatar } of participantRows) {
     const list = byRecord.get(p.gameRecordId) ?? [];
-    list.push(p);
+    list.push({ ...p, avatar: avatar ?? undefined });
     byRecord.set(p.gameRecordId, list);
   }
   return rows.map((row) => mapGameRecord(row, byRecord.get(row.id) ?? []));
 }
 
+type HistoryParticipant = typeof gameRecordParticipants.$inferSelect & {
+  avatar?: typeof userAccounts.$inferSelect.avatar;
+};
+
 function mapGameRecord(
   row: typeof gameRecords.$inferSelect,
-  participantRows: Array<typeof gameRecordParticipants.$inferSelect>,
+  participantRows: HistoryParticipant[],
 ): StoredGameRecord {
   return {
     id: row.id,
@@ -3865,6 +3873,7 @@ function mapGameRecord(
       savedDeckProfileId: p.savedDeckProfileId ?? null,
       deckNameSnapshot: p.deckNameSnapshot ?? null,
       commanderNameSnapshot: p.commanderNameSnapshot ?? null,
+      avatar: p.avatar,
       commandersSnapshot: p.commandersSnapshot ?? undefined,
       commanderScryfallIdSnapshot: p.commanderScryfallIdSnapshot ?? null,
       bracketSnapshot: p.bracketSnapshot ?? null,

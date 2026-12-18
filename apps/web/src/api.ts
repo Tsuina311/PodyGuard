@@ -1340,11 +1340,11 @@ export function getMyAccount(token: string) {
   });
 }
 
-export function updateMyAccount(token: string, displayName: string) {
+export function updateMyAccount(token: string, displayName: string, avatar?: UserAccount['avatar']) {
   return request<{ account: UserAccount }>('/account/me', {
     method: 'PATCH',
     headers: { Authorization: `Bearer ${token}` },
-    body: JSON.stringify({ displayName }),
+    body: JSON.stringify({ displayName, avatar }),
   });
 }
 

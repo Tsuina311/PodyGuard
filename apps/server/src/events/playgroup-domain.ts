@@ -1029,6 +1029,7 @@ export function toPublicUserAccount(row: StoredUserAccount): UserAccount {
   return {
     id: row.id,
     authUserId: row.authUserId,
+    avatar: row.avatar ?? 'initial',
     ...(row.email ? { email: row.email } : {}),
     displayName: row.displayName,
     createdAt: row.createdAt.toISOString(),
@@ -1150,6 +1151,7 @@ export function toPublicGameRecord(row: StoredGameRecord): GameRecord {
         : {}),
       ...(p.userAccountId ? { userAccountId: p.userAccountId } : {}),
       ...(p.guestProfileId ? { guestProfileId: p.guestProfileId } : {}),
+      ...(p.avatar ? { avatar: p.avatar } : {}),
       displayNameSnapshot: p.displayNameSnapshot,
       ...(p.savedDeckProfileId
         ? { savedDeckProfileId: p.savedDeckProfileId }

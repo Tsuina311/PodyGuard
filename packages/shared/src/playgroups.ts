@@ -41,7 +41,11 @@ export const GAME_RESULT_TYPES = [
 
 export type GameResultType = (typeof GAME_RESULT_TYPES)[number];
 
+export const PLAYER_AVATARS = ['initial', 'fox', 'sentinel', 'specter'] as const;
+export type AvatarId = (typeof PLAYER_AVATARS)[number];
+
 export type UserAccount = {
+  avatar?: AvatarId;
   id: string;
   authUserId: string;
   email?: string;
@@ -121,6 +125,7 @@ export type JoinSavedDeckSuggestion = {
 };
 
 export type GameRecordParticipant = {
+  avatar?: AvatarId;
   id: string;
   gameRecordId: string;
   eventParticipantId?: string;

@@ -4386,7 +4386,7 @@ export class EventService {
 
   async updateMyAccount(
     accountToken: string,
-    input: { displayName: string },
+    input: { displayName: string; avatar?: UserAccount['avatar'] },
   ): Promise<{ account: UserAccount }> {
     const account = await requireAuthenticatedAccount(
       this.store,
@@ -4396,6 +4396,7 @@ export class EventService {
     const displayName = assertDisplayName(input.displayName);
     const updated = await this.store.updateUserAccount(account.id, {
       displayName,
+      avatar: input.avatar,
     });
     return { account: toPublicUserAccount(updated) };
   }

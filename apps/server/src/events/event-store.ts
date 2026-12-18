@@ -161,12 +161,14 @@ export class SavedDeckNotFoundError extends Error {
 }
 
 export type AccountPatch = {
+  avatar?: import('@podyguard/shared').AvatarId;
   displayName?: string;
   previousResults?: import('@podyguard/shared').PreviousResults | null;
   mythic?: { key: string; value: import('@podyguard/shared').MythicTotals | null };
 };
 
 export type StoredUserAccount = {
+  avatar?: import('@podyguard/shared').AvatarId;
   previousResults?: import('@podyguard/shared').PreviousResults | null;
   mythicTotals?: Record<string, import('@podyguard/shared').MythicTotals>;
   id: string;
@@ -243,6 +245,7 @@ export type NewStoredSavedDeckProfile = {
 };
 
 export type StoredGameRecordParticipant = {
+  avatar?: import('@podyguard/shared').AvatarId;
   id: string;
   gameRecordId: string;
   eventParticipantId: string | null;

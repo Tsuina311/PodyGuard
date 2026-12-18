@@ -1,11 +1,12 @@
+import { PlayerAvatar } from '../ui/PlayerAvatar';
 import { useState } from 'react';
 import type { GameRecordParticipant, GameResultType } from '@podyguard/shared';
 import { cx } from '../ui/cx';
 
 const outcomes = {
   WIN: { label: 'Won', color: 'text-gain' },
-  LOSS: { label: 'Lost', color: 'text-danger' },
-  DRAW: { label: 'Draw', color: 'text-warning' },
+  LOSS: { label: 'Lost', color: 'text-history-loss' },
+  DRAW: { label: 'Draw', color: 'text-history-draw' },
   BYE: { label: 'Bye', color: 'text-muted' },
   COMPLETED_NO_WINNER: { label: 'No winner', color: 'text-muted' },
 } satisfies Record<GameResultType, { label: string; color: string }>;
@@ -23,24 +24,6 @@ export function ResultDot({ result }: { result?: GameResultType }) {
         <span className="absolute inset-0 rounded-full bg-current opacity-50 motion-safe:animate-ping [animation-duration:2s]" />
       )}
     </span>
-  );
-}
-
-export function PlayerAvatar({ name, className }: { name: string; className?: string }) {
-  const initials = name.trim().split(/\s+/).slice(0, 2)
-    .map(word => Array.from(word)[0]).join('').toUpperCase() || '?';
-  return (
-    <svg role="img" aria-label={name} viewBox="0 0 48 48"
-      className={cx('text-neon', className)}>
-      <path d="M24 2 44 13v22L24 46 4 35V13Z" className="fill-void stroke-current" />
-      <path d="M24 6 40 15v18L24 42 8 33V15Z" className="fill-neon/15" />
-      <path d="m15 7 9-5 9 5M4 20v8m40-8v8" stroke="currentColor" strokeWidth="2.5"
-        fill="none" className="drop-shadow-[0_0_3px_currentColor]" />
-      <text x="24" y="25" dominantBaseline="central" textAnchor="middle"
-        className="fill-current font-mono font-bold" fontSize={initials.length > 1 ? 18 : 23}>
-        {initials}
-      </text>
-    </svg>
   );
 }
 
@@ -72,11 +55,11 @@ export function PlayerTile({ player, showCommanders }: {
   const title = [name, ...cards.map(card => card.name), gameOutcome(player.resultType).label].join(' · ');
   return (
     <div role="img" aria-label={title} title={title} className="relative aspect-square min-w-0 overflow-hidden rounded-lg bg-linear-to-br from-neon/15 via-abyss to-plasma/20 ring-1 ring-inset ring-neon/20">
-      <PlayerAvatar name={name} className="absolute inset-1 size-[calc(100%-0.5rem)]" />
+      <PlayerAvatar name={name} avatar={player.avatar} className="absolute inset-1 size-[calc(100%-0.5rem)]" />
       {cards.length > 0 && (
         <div className="absolute inset-0 flex group has-[img]:bg-abyss">
           {cards.map(card => <CommanderPortrait key={card.artCropUri || card.name} commander={card} />)}
-          <PlayerAvatar name={name}
+          <PlayerAvatar name={name} avatar={player.avatar}
             className="absolute bottom-0.5 left-0.5 hidden size-[50%] group-has-[img]:block" />
         </div>
       )}

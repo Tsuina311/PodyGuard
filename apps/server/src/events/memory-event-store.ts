@@ -1656,6 +1656,7 @@ export class MemoryEventStore implements EventStore {
     if (!user) {
       throw new Error('User account not found.');
     }
+    if (patch.avatar !== undefined) user.avatar = patch.avatar;
     if (patch.previousResults !== undefined) user.previousResults = patch.previousResults;
     if (patch.mythic) {
       const { key, value } = patch.mythic;
@@ -2173,18 +2174,30 @@ export class MemoryEventStore implements EventStore {
     return record;
   }
 
+  private withAvatars(record: StoredGameRecord): StoredGameRecord {
+    return {
+      ...record,
+      participants: record.participants.map(p => {
+        const id = p.userAccountId ?? (p.guestProfileId && this.guestProfiles.get(p.guestProfileId)?.linkedUserAccountId);
+        return { ...p, avatar: id ? this.userAccounts.get(id)?.avatar : undefined };
+      }),
+    };
+  }
+
   async listGameRecordsByPlaygroup(
     playgroupId: string,
   ): Promise<StoredGameRecord[]> {
     return [...this.gameRecords.values()]
       .filter((row) => row.playgroupId === playgroupId)
-      .sort((a, b) => b.endedAt.getTime() - a.endedAt.getTime());
+      .sort((a, b) => b.endedAt.getTime() - a.endedAt.getTime())
+      .map(row => this.withAvatars(row));
   }
 
   async listGameRecordsByEvent(eventId: string): Promise<StoredGameRecord[]> {
     return [...this.gameRecords.values()]
       .filter((row) => row.eventId === eventId)
-      .sort((a, b) => b.endedAt.getTime() - a.endedAt.getTime());
+      .sort((a, b) => b.endedAt.getTime() - a.endedAt.getTime())
+      .map(row => this.withAvatars(row));
   }
 
   async listGameRecordsForIdentity(input: {
@@ -2204,7 +2217,8 @@ export class MemoryEventStore implements EventStore {
             (p.userAccountId && userSet.has(p.userAccountId)),
         ),
       )
-      .sort((a, b) => b.endedAt.getTime() - a.endedAt.getTime());
+      .sort((a, b) => b.endedAt.getTime() - a.endedAt.getTime())
+      .map(row => this.withAvatars(row));
   }
 
   private findPod(podId: string): StoredPod | undefined {
