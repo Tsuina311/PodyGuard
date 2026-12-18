@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import type { GameRecordParticipant, GameResultType } from '@podyguard/shared';
 import { cx } from '../ui/cx';
-import portraits from './portraits.webp';
 
 const outcomes = {
   WIN: { label: 'Won', color: 'text-gain' },
@@ -19,26 +18,29 @@ export function ResultDot({ result }: { result?: GameResultType }) {
   const { label, color } = gameOutcome(result);
   return (
     <span role="img" aria-label={label} title={label}
-      className={cx('relative block size-2.5 rounded-full bg-current ring-2 ring-void', color)}>
+      className={cx('relative block size-2 rounded-full bg-current ring-1 ring-void shadow-[0_0_8px_2px_currentColor]', color)}>
       {(result === 'WIN' || result === 'LOSS' || result === 'DRAW') && (
-        <span className="absolute inset-0 rounded-full bg-current opacity-60 motion-safe:animate-ping" />
+        <span className="absolute inset-0 rounded-full bg-current opacity-50 motion-safe:animate-ping [animation-duration:2s]" />
       )}
     </span>
   );
 }
 
-export function PlayerAvatar({ name, portrait, className }: {
-  name: string;
-  portrait: number;
-  className?: string;
-}) {
+export function PlayerAvatar({ name, className }: { name: string; className?: string }) {
+  const initials = name.trim().split(/\s+/).slice(0, 2)
+    .map(word => Array.from(word)[0]).join('').toUpperCase() || '?';
   return (
-    <span role="img" aria-label={name} className={cx('block bg-hull bg-no-repeat', className)}
-      style={{
-        backgroundImage: `url(${portraits})`,
-        backgroundSize: '400% 400%',
-        backgroundPosition: `${(portrait % 4) * 100 / 3}% ${Math.floor(portrait / 4) * 100 / 3}%`,
-      }} />
+    <svg role="img" aria-label={name} viewBox="0 0 48 48"
+      className={cx('text-neon', className)}>
+      <path d="M24 2 44 13v22L24 46 4 35V13Z" className="fill-void stroke-current" />
+      <path d="M24 6 40 15v18L24 42 8 33V15Z" className="fill-neon/15" />
+      <path d="m15 7 9-5 9 5M4 20v8m40-8v8" stroke="currentColor" strokeWidth="2.5"
+        fill="none" className="drop-shadow-[0_0_3px_currentColor]" />
+      <text x="24" y="25" dominantBaseline="central" textAnchor="middle"
+        className="fill-current font-mono font-bold" fontSize={initials.length > 1 ? 18 : 23}>
+        {initials}
+      </text>
+    </svg>
   );
 }
 
@@ -61,22 +63,21 @@ export function CommanderPortrait({ commander }: { commander: Art }) {
   );
 }
 
-export function PlayerTile({ player, portrait, showCommanders }: {
+export function PlayerTile({ player, showCommanders }: {
   player: GameRecordParticipant;
-  portrait: number;
   showCommanders: boolean;
 }) {
   const cards = showCommanders ? recordedCommanders(player) : [];
   const name = player.displayNameSnapshot;
   const title = [name, ...cards.map(card => card.name), gameOutcome(player.resultType).label].join(' · ');
   return (
-    <div role="img" aria-label={title} title={title} className="relative aspect-square min-w-0 overflow-hidden rounded-lg bg-abyss">
-      <PlayerAvatar name={name} portrait={portrait} className="absolute inset-0" />
+    <div role="img" aria-label={title} title={title} className="relative aspect-square min-w-0 overflow-hidden rounded-lg bg-linear-to-br from-neon/15 via-abyss to-plasma/20 ring-1 ring-inset ring-neon/20">
+      <PlayerAvatar name={name} className="absolute inset-1 size-[calc(100%-0.5rem)]" />
       {cards.length > 0 && (
         <div className="absolute inset-0 flex group has-[img]:bg-abyss">
           {cards.map(card => <CommanderPortrait key={card.artCropUri || card.name} commander={card} />)}
-          <PlayerAvatar name={name} portrait={portrait}
-            className="absolute bottom-1 left-1 hidden size-[42%] rounded-full ring-1 ring-white/80 group-has-[img]:block" />
+          <PlayerAvatar name={name}
+            className="absolute bottom-0.5 left-0.5 hidden size-[50%] group-has-[img]:block" />
         </div>
       )}
       <span className="absolute right-1.5 bottom-1.5">
@@ -86,27 +87,15 @@ export function PlayerTile({ player, portrait, showCommanders }: {
   );
 }
 
-// Keep portraits stable between games and avoid assigning the same portrait twice at a table.
-function portraitIndex(player: GameRecordParticipant, used: Set<number>) {
-  const identity = player.userAccountId ?? player.guestProfileId ?? player.displayNameSnapshot.toLowerCase();
-  let hash = 0;
-  for (const char of identity) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
-  let index = hash % 16;
-  while (used.size < 16 && used.has(index)) index = (index + 1) % 16;
-  used.add(index);
-  return index;
-}
-
 export function PlayerGrid({ players, showCommanders }: {
   players: GameRecordParticipant[];
   showCommanders: boolean;
 }) {
-  const used = new Set<number>();
   return (
-    <div className={cx('grid gap-1 self-start rounded-xl border border-muted/20 bg-void/70 p-1',
+    <div className={cx('grid gap-1.5 rounded-xl border border-neon/35 bg-void/80 p-1 shadow-lg shadow-neon/10',
       players.length === 1 ? 'grid-cols-1' : 'grid-cols-2')}>
       {players.map(player => (
-        <PlayerTile key={player.id} player={player} portrait={portraitIndex(player, used)} showCommanders={showCommanders} />
+        <PlayerTile key={player.id} player={player} showCommanders={showCommanders} />
       ))}
     </div>
   );
