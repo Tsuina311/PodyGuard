@@ -349,6 +349,7 @@ export type {
   GameSource,
   GameSourceType,
   GuestIdentityVerification,
+  GuestClaimPreview,
   GuestProfile,
   JoinGuestSuggestion,
   JoinGuestSuggestionsResponse,

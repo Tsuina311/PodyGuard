@@ -73,6 +73,14 @@ export type Playgroup = {
   updatedAt: string;
 };
 
+export type GuestClaimPreview = {
+  guestName: string;
+  playgroupName: string;
+  revision: string;
+  previous?: import('./mythic-totals').PreviousResults;
+  games: Array<{ id: string; date: string; mode: string; result: GameResultType; commander?: string }>;
+};
+
 export type GuestProfile = {
   id: string;
   playgroupId: string;
@@ -487,10 +495,10 @@ export function deriveStatsForIdentity(
       ) {
         continue;
       }
-      const otherKey = other.guestProfileId
-        ? `guest:${other.guestProfileId}`
-        : other.userAccountId
-          ? `user:${other.userAccountId}`
+      const otherKey = other.userAccountId
+        ? `user:${other.userAccountId}`
+        : other.guestProfileId
+          ? `guest:${other.guestProfileId}`
           : `name:${other.displayNameSnapshot.toLowerCase()}`;
       if (seenCoPlayersInGame.has(otherKey)) {
         continue;

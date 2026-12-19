@@ -108,6 +108,18 @@ describe('standalone match config', () => {
     expect(trackerStorageKey(next)).not.toBe(trackerStorageKey(config));
   });
 
+  it('moves saved identities with players on replay and starts a distinct game', () => {
+    const config = { ...defaultMatchConfig(), clientGameId: 'original',
+      seatIdentities: [{ guestProfileId: 'a' }, { guestProfileId: 'b' }] };
+    const next = replayMatchConfig(config, [
+      { id: 'sandbox-2', name: 'Alex', commanders: [] },
+      { id: 'sandbox-1', name: 'Alex', commanders: [] },
+    ]);
+    expect(next.seatIdentities).toEqual([{ guestProfileId: 'b' }, { guestProfileId: 'a' }]);
+    expect(next.clientGameId).toBeTruthy();
+    expect(next.clientGameId).not.toBe(config.clientGameId);
+  });
+
   it('defaults seats to Player 1, Player 2, …', () => {
     expect(defaultMatchConfig().names.slice(0, 4)).toEqual([
       'Player 1',

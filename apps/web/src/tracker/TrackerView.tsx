@@ -210,7 +210,9 @@ type Props = {
    * Direct play: start another game with the same mode using the seats as they
    * stand now (after any rearrange). Hosted event pods leave this unset.
    */
+  onLocalResult?: (seats: Array<{ id: string; name: string; commanders: CommanderSelection[]; won: boolean }>, duration: number) => void;
   onReplay?: (seats: Array<{
+    id: string;
     name: string;
     commanders: CommanderSelection[];
   }>) => void | Promise<void>;
@@ -471,6 +473,7 @@ export function TrackerView({
   players,
   persist = true,
   onFinish,
+  onLocalResult,
   onReplay,
   promptRearrange = false,
   onEditSetup,
@@ -802,6 +805,22 @@ export function TrackerView({
     one, and a finished board restored from storage would be frozen from its
     first frame.
   */
+  function finalSeats() {
+    return state.players.map(player => ({
+      id: player.id,
+      name: player.name,
+      commanders: player.commanders.map(commanderSelectionFromTracker)
+        .filter((row): row is CommanderSelection => row !== null),
+    }));
+  }
+
+  function recordLocalResult(seats: ReturnType<typeof finalSeats>) {
+    if (state.winnerId) onLocalResult?.(
+      seats.map(seat => ({ ...seat, won: winnerIds.has(seat.id) })),
+      Math.floor(elapsed / 1000),
+    );
+  }
+
   async function finish() {
     if (!state.winnerId || finishing || replaying || (controller && !controller.canEdit())) {
       return;
@@ -809,6 +828,7 @@ export function TrackerView({
     setFinishing(true);
     setFinishError(null);
     try {
+      if (onLocalResult) recordLocalResult(finalSeats());
       await onFinish(state.winnerId, Math.floor(elapsed / 1000));
       removeStored(storageKey);
     } catch (caught) {
@@ -826,14 +846,9 @@ export function TrackerView({
     setReplaying(true);
     setFinishError(null);
     try {
-      await onReplay(
-        state.players.map((player) => ({
-          name: player.name,
-          commanders: player.commanders
-            .map(commanderSelectionFromTracker)
-            .filter((row): row is CommanderSelection => row !== null),
-        })),
-      );
+      const seats = finalSeats();
+      recordLocalResult(seats);
+      await onReplay(seats);
       removeStored(storageKey);
     } catch (caught) {
       setFinishError(

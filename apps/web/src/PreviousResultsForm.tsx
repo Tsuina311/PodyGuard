@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { validPreviousResults, type PreviousResults } from '@podyguard/shared';
 import { savePreviousResults } from './api';
 import { Button } from './ui/Button';
@@ -21,6 +21,15 @@ export function PreviousResultsForm({ token, saved, refresh }: {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const [removing, setRemoving] = useState(false);
+  useEffect(() => {
+    setValues({
+      gamesPlayed: saved?.gamesPlayed.toString() ?? '',
+      wins: saved?.wins.toString() ?? '',
+      losses: saved?.losses.toString() ?? '',
+      draws: saved?.draws.toString() ?? '0',
+    });
+    setRemoving(false);
+  }, [saved?.gamesPlayed, saved?.wins, saved?.losses, saved?.draws]);
   const results = {
     gamesPlayed: Number(values.gamesPlayed), wins: Number(values.wins),
     losses: Number(values.losses), draws: Number(values.draws),
@@ -60,7 +69,9 @@ export function PreviousResultsForm({ token, saved, refresh }: {
           </label>
         ))}
       </fieldset>
-      {complete && (valid
+      {saved?.gamesPlayed === 0 && Object.values(values).every(value => value === '0')
+        ? <p>All previous results are now counted in PodyGuard. File and deck details remain separate.</p>
+        : complete && (valid
         ? <p className="text-neon">{Math.round(100 * results.wins / results.gamesPlayed)}% previous win rate</p>
         : <p role="alert">Enter 1 to 1,000,000 games. Whole wins, losses and draws must add up to games played.</p>)}
       <div className="flex flex-wrap gap-2">
