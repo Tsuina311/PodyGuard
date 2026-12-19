@@ -1,7 +1,6 @@
 import type { PAINTED_AVATARS } from '@podyguard/shared';
 import archivist from './archivist.webp';
 import instigator from './instigator.webp';
-import pactmaker from './pactmaker.webp';
 import tidekeeper from './tidekeeper.webp';
 import opportunist from './opportunist.webp';
 import cultivator from './cultivator.webp';
@@ -19,9 +18,8 @@ import captain from './captain.webp';
 export type PortraitId = (typeof PAINTED_AVATARS)[number];
 
 export const portraits = {
-  archivist: { src: archivist, label: 'Owl', title: 'The Archivist' },
+  archivist: { src: archivist, label: 'Bird', title: 'The Archivist' },
   instigator: { src: instigator, label: 'Goblin', title: 'The Instigator' },
-  pactmaker: { src: pactmaker, label: 'Human', title: 'The Pactmaker' },
   tidekeeper: { src: tidekeeper, label: 'Merfolk', title: 'The Tidekeeper' },
   opportunist: { src: opportunist, label: 'Fox', title: 'The Opportunist' },
   cultivator: { src: cultivator, label: 'Elf', title: 'The Cultivator' },
@@ -32,9 +30,9 @@ export const portraits = {
   socialite: { src: socialite, label: 'Vampire', title: 'The Socialite' },
   hoarder: { src: hoarder, label: 'Dragon', title: 'The Hoarder' },
   swarmmaster: { src: swarmmaster, label: 'Rat', title: 'The Swarmmaster' },
-  countermage: { src: countermage, label: 'Wizard', title: 'The Countermage' },
-  duelist: { src: duelist, label: 'Cat Warrior', title: 'The Duelist' },
-  captain: { src: captain, label: 'Rhino Soldier', title: 'The Captain' },
+  countermage: { src: countermage, label: 'Human', title: 'The Countermage' },
+  duelist: { src: duelist, label: 'Cat', title: 'The Duelist' },
+  captain: { src: captain, label: 'Rhino', title: 'The Captain' },
 } satisfies Record<PortraitId, { src: string; label: string; title: string }>;
 
 export function isPortrait(id: string): id is PortraitId {

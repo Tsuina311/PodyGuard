@@ -39,15 +39,15 @@ export function AvatarPicker({ name, value, onChange }: {
   onChange: (avatar: AvatarId) => void;
 }) {
   const [painted, setPainted] = useState(value === 'initial' || isPortrait(value));
-  const options = painted ? PAINTED_AVATARS : NEON_AVATARS;
-  const selected = isPortrait(value) ? portraits[value] : null;
+  const options = painted ? [...PAINTED_AVATARS, 'initial'] as const : NEON_AVATARS;
+  const label = (id: AvatarId) => isPortrait(id) ? portraits[id].label : id === 'owl' ? 'Bird' : id;
   return (
     <fieldset className="my-4 max-w-sm">
       <legend className="text-sm font-medium">Player avatar</legend>
       <div className="my-2 flex items-center gap-3">
         <PlayerAvatar name={name} avatar={value} className="size-20 shrink-0" />
         <div aria-live="polite">
-          <p className="font-display font-semibold capitalize">{selected?.title ?? value}</p>
+          <p className="font-display font-semibold capitalize">{isPortrait(value) ? portraits[value].title : label(value)}</p>
           {value !== 'initial' && (
             <button type="button" className="py-2 text-xs text-neon underline" onClick={() => onChange('initial')}>
               Use my initial
@@ -75,7 +75,7 @@ export function AvatarPicker({ name, value, onChange }: {
               onChange={() => onChange(id)} className="peer sr-only" />
             <span className="flex h-full flex-col items-center rounded-xl border border-muted/25 bg-void/60 py-1 text-center text-[11px] capitalize peer-checked:border-neon peer-checked:bg-neon/10 peer-checked:text-neon peer-focus-visible:outline-2">
               <span aria-hidden className="w-full max-w-16"><PlayerAvatar name={name} avatar={id} className="w-full" /></span>
-              {isPortrait(id) ? portraits[id].label : id}
+              {label(id)}
             </span>
           </label>
         ))}

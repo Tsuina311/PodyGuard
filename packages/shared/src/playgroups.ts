@@ -46,10 +46,10 @@ export const NEON_AVATARS = [
   'elf', 'merfolk', 'skeleton', 'vampire', 'dragon', 'angel',
 ] as const;
 export const PAINTED_AVATARS = [
-  'archivist', 'instigator', 'pactmaker', 'tidekeeper',
+  'archivist', 'instigator', 'countermage', 'tidekeeper',
   'opportunist', 'cultivator', 'timekeeper', 'guardian',
   'elegist', 'stitcher', 'socialite', 'hoarder',
-  'swarmmaster', 'countermage', 'duelist', 'captain',
+  'swarmmaster', 'duelist', 'captain',
 ] as const;
 export const PLAYER_AVATARS = [...NEON_AVATARS, ...PAINTED_AVATARS] as const;
 export type AvatarId = (typeof PLAYER_AVATARS)[number];
