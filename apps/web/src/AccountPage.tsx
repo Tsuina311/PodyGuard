@@ -207,6 +207,7 @@ export function AccountPage({ section = 'playgroups' }: {
 
   function onSignOut() {
     clearAccountSession();
+    setError(null);
     setSession(null);
     setAccount(null);
     setPlaygroups([]);
@@ -341,7 +342,7 @@ export function AccountPage({ section = 'playgroups' }: {
           </p>
         </header>
 
-        <Panel title="Sign in or create account">
+        <Panel title={t('accountPage.google')}>
           <GoogleSignInButton onSignedIn={res => {
             const nextSession = { token: res.token, account: res.account };
             saveAccountSession(nextSession);
@@ -362,6 +363,7 @@ export function AccountPage({ section = 'playgroups' }: {
     );
   }
 
+  const googleConnected = account.authUserId?.startsWith('google:');
   const viewer: HistoryViewer = {
     accountId: account.id,
     guestIds: new Set(linkedGuests.filter(g => g.linkedUserAccountId === account.id).map(g => g.id)),
@@ -378,28 +380,36 @@ export function AccountPage({ section = 'playgroups' }: {
               <h1 className="font-display text-3xl font-bold tracking-tight">
                 {account.displayName}
               </h1>
-              {account.email ? (
+              {page !== 'profile' && account.email ? (
                 <p className="text-muted text-xs">{account.email}</p>
               ) : null}
             </div>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
-            {page === 'profile' ? (
-              <Link to="/admin" className="text-muted text-xs underline">Administration</Link>
-            ) : (
-              <Link to="/profile" className="inline-flex min-h-11 items-center rounded-xl border border-neon/40 px-3 text-sm font-semibold text-neon">
-                {t('accountPage.edit')}
-              </Link>
-            )}
-            <Button size="sm" variant="ghost" onClick={onSignOut}>
-              <LogOut size={14} aria-hidden />
-              Sign out
-            </Button>
-          </div>
+          {page !== 'profile' && (
+            <Link to="/profile" className="inline-flex min-h-11 items-center rounded-xl border border-neon/40 px-3 text-sm font-semibold text-neon">
+              {t('accountPage.edit')}
+            </Link>
+          )}
         </div>
       </header>
 
       {page === 'profile' && <>
+        <section aria-labelledby="account-connection" className="rounded-2xl border border-muted/20 bg-hull/65 p-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="min-w-0 [overflow-wrap:anywhere]">
+              <h2 id="account-connection" className="flex items-center gap-2 text-sm font-semibold">
+                <Check size={16} aria-hidden className="shrink-0 text-neon" />
+                {t(googleConnected ? 'accountPage.googleConnected' : 'accountPage.account')}
+              </h2>
+              {account.email && <p className="mt-1 text-sm text-ink">{account.email}</p>}
+            </div>
+            <Button size="sm" variant="glass" disabled={busy} onClick={onSignOut}>
+              <LogOut size={14} aria-hidden />
+              {t('accountPage.signOut')}
+            </Button>
+          </div>
+          <p className="mt-2 text-xs text-muted">{t('accountPage.switchHint')}</p>
+        </section>
         <Panel title={t('accountPage.edit')} onSubmit={onSaveAccountName}>
           <fieldset className="min-w-0" disabled={busy}>
             <Field label={t('accountPage.name')} value={name} required
@@ -425,6 +435,7 @@ export function AccountPage({ section = 'playgroups' }: {
         </Panel>
         <details className="text-sm text-muted">
           <summary className="mb-2 cursor-pointer">{t('accountPage.settings')}</summary>
+          <Link to="/admin" className="mr-4 inline-flex min-h-11 items-center underline">Administration</Link>
           <Button
             type="button"
             size="sm"

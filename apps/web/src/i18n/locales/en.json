@@ -96,7 +96,7 @@
     "playgroups": "My playgroups",
     "profile": "Profile",
     "history": "History",
-    "profileHint": "Edit name and avatar",
+    "profileHint": "Google account, name and avatar",
     "historyHint": "Results, stats and imports"
   },
   "accountPage": {
@@ -107,7 +107,12 @@
     "reset": "Reset changes",
     "saved": "Profile saved.",
     "empty": "No games yet. Play a game with your saved player, claim past games or import your results.",
-    "profileSignIn": "Sign in to edit your display name and avatar.",
+    "google": "Google account",
+    "googleConnected": "Signed in with Google",
+    "account": "PodyGuard account",
+    "signOut": "Sign out",
+    "switchHint": "To switch accounts, sign out and choose another Google account. Your saved games stay with this account.",
+    "profileSignIn": "Sign in with Google to manage your profile and sync your games across devices.",
     "historySignIn": "Sign in to see your games, claim history and import results."
   },
   "hostUx": {

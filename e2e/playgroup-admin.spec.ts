@@ -58,7 +58,7 @@ test('phone menu opens profile editing and personal history separately from play
     localStorage.setItem('podyguard.account.session', JSON.stringify(session));
   }, { token: demo.token, account: demo.account });
   // Keep the shared demo identity unchanged for other browser workers.
-  let account = demo.account;
+  let account = { ...demo.account, authUserId: 'google:phone-profile' };
   await page.route('**/api/account/me', async route => {
     if (route.request().method() === 'PATCH') {
       account = { ...account, ...route.request().postDataJSON() };
@@ -74,6 +74,9 @@ test('phone menu opens profile editing and personal history separately from play
       .getByRole('link', { name, exact: true }).click();
   };
   await open('Profile');
+  const connection = page.getByRole('region', { name: 'Signed in with Google' });
+  await expect(connection).toContainText(demo.account.email);
+  await expect(connection.getByRole('button', { name: 'Sign out' })).toBeVisible();
   const displayName = page.getByRole('textbox', { name: 'Display name' });
   await expect(displayName).toHaveValue(demo.account.displayName);
   await expect(page.getByRole('group', { name: 'Player avatar' })).toBeVisible();
@@ -81,6 +84,7 @@ test('phone menu opens profile editing and personal history separately from play
   await page.getByRole('button', { name: 'Save profile' }).click();
   await expect(page.getByText('Profile saved.', { exact: true })).toBeVisible();
   await open('History');
+  await expect(page.getByRole('button', { name: 'Sign out' })).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'Night Owl', exact: true })).toBeVisible();
   await expect(page.getByText('Import history', { exact: true })).toBeVisible();
   await expect(displayName).toHaveCount(0);

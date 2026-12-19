@@ -74,7 +74,7 @@
     "playgroups": "Mes groupes",
     "profile": "Profil",
     "history": "Historique",
-    "profileHint": "Modifier le nom et l’avatar",
+    "profileHint": "Compte Google, nom et avatar",
     "historyHint": "Résultats, statistiques et imports"
   },
   "accountPage": {
@@ -85,7 +85,12 @@
     "reset": "Réinitialiser",
     "saved": "Profil enregistré.",
     "empty": "Aucune partie. Jouez avec votre profil, récupérez vos anciennes parties ou importez vos résultats.",
-    "profileSignIn": "Connectez-vous pour modifier votre nom et votre avatar.",
+    "google": "Compte Google",
+    "googleConnected": "Connexion avec Google",
+    "account": "Compte PodyGuard",
+    "signOut": "Se déconnecter",
+    "switchHint": "Pour changer de compte, déconnectez-vous puis choisissez un autre compte Google. Vos parties restent associées à ce compte.",
+    "profileSignIn": "Connectez-vous avec Google pour gérer votre profil et synchroniser vos parties sur vos appareils.",
     "historySignIn": "Connectez-vous pour voir vos parties, récupérer votre historique et importer vos résultats."
   },
   "hostUx": {
