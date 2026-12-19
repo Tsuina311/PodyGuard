@@ -4,13 +4,15 @@ import { Breadcrumbs } from './Breadcrumbs';
 
 /** A consistent route back to the main menu on every ordinary page. */
 export function PageBreadcrumbs() {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   const { t } = useTranslation();
   // Setup pages already show their full, state-preserving breadcrumb trail.
   if (['/', '/match', '/match-config', '/limited'].includes(pathname)) return null;
   const section = pathname.split('/')[1] ?? '';
   const labels: Record<string, string> = {
-    account: t('navigation.playgroups'),
+    profile: t('navigation.profile'),
+    history: t('navigation.history'),
+    account: new URLSearchParams(search).has('guest') ? t('navigation.history') : t('navigation.playgroups'),
     playgroups: t('navigation.playgroups'),
     players: t('devicePlayers.title'),
     themes: t('theme.alternatives'),

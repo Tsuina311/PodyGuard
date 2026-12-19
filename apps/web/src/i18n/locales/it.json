@@ -54,7 +54,31 @@
     "moved": "Il controllo è stato trasferito su un altro dispositivo.", "stale": "In attesa del dispositivo principale · i totali potrebbero non essere aggiornati",
     "first": "Primo giocatore", "notStarted": "Nessun tracciamento condiviso è ancora iniziato.", "retry": "Riconnetti"
   },
-  "navigation": { "menu": "Menu di navigazione", "home": "Menu principale", "playgroups": "I miei gruppi" },
+  "navigation": {
+    "menu": "Menu di navigazione",
+    "home": "Menu principale",
+    "playgroups": "I miei gruppi",
+    "profile": "Profilo",
+    "history": "Cronologia",
+    "profileHint": "Account Google, nome e avatar",
+    "historyHint": "Risultati, statistiche e importazioni"
+  },
+  "accountPage": {
+    "settings": "Impostazioni account",
+    "edit": "Modifica profilo",
+    "name": "Nome visualizzato",
+    "save": "Salva profilo",
+    "reset": "Ripristina",
+    "saved": "Profilo salvato.",
+    "empty": "Nessuna partita. Gioca con il tuo profilo, recupera le partite passate o importa i risultati.",
+    "google": "Account Google",
+    "googleConnected": "Accesso effettuato con Google",
+    "account": "Account PodyGuard",
+    "signOut": "Esci",
+    "switchHint": "Per cambiare account, esci e scegli un altro account Google. Le partite salvate restano associate a questo account.",
+    "profileSignIn": "Accedi con Google per gestire il profilo e sincronizzare le partite sui tuoi dispositivi.",
+    "historySignIn": "Accedi per vedere le tue partite, recuperare la cronologia e importare i risultati."
+  },
   "hostUx": {
     "overview": "Panoramica", "players": "Giocatori", "share": "Invita", "settings": "Impostazioni",
     "views": "Viste dell’organizzatore", "freeTables": "{{free}}/{{total}} tavoli liberi", "start": "Avvia ({{count}})",

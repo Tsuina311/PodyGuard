@@ -1,7 +1,8 @@
 import { MythicHistoryImport } from "./MythicHistoryImport";
 import { GameNightsPanel } from './game-nights/GameNights';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import {
   type AvatarId,
   COMMANDER_POOLS,
@@ -65,7 +66,14 @@ import { GameHistoryList, type HistoryViewer } from './history/GameHistoryList';
 const inputClass =
   'h-10 w-full rounded-lg border border-muted/20 bg-void/70 px-3 text-sm outline-none placeholder:text-muted/50 focus:border-neon/70';
 
-export function AccountPage() {
+export function AccountPage({ section = 'playgroups' }: {
+  section?: 'profile' | 'history' | 'playgroups';
+}) {
+  const { t } = useTranslation();
+  const [params] = useSearchParams();
+  // Older invitation links use /account?guest=… and must still open the review.
+  const page = section === 'playgroups' && params.has('guest') ? 'history' : section;
+  const showGroups = page === 'playgroups';
   const navigate = useNavigate();
   const { playgroupId: routePlaygroupId } = useParams();
   const [session, setSession] = useState(() => loadAccountSession());
@@ -92,9 +100,11 @@ export function AccountPage() {
     null,
   );
   const [expandedGuestId, setExpandedGuestId] = useState<string | null>(null);
-  const [editingAccountName, setEditingAccountName] = useState(false);
-  const [avatarDraft, setAvatarDraft] = useState<AvatarId>('initial');
-  const [accountNameDraft, setAccountNameDraft] = useState('');
+  const [profileDraft, setProfileDraft] = useState<{ name: string; avatar: AvatarId } | null>(null);
+  const [saved, setSaved] = useState(false);
+  const name = profileDraft?.name ?? account?.displayName ?? '';
+  const avatar = profileDraft?.avatar ?? account?.avatar ?? 'initial';
+  const dirty = name.trim() !== account?.displayName || avatar !== (account?.avatar ?? 'initial');
   const [deleteAccountArmed, setDeleteAccountArmed] = useState(false);
 
   const [busy, setBusy] = useState(false);
@@ -143,7 +153,7 @@ export function AccountPage() {
           me.playgroups[0]?.id ??
           null;
         setSelectedPlaygroupId(targetPgId);
-        if (targetPgId) {
+        if (showGroups && targetPgId) {
           await loadPlaygroup(token, targetPgId);
         } else {
           setOverview(null);
@@ -154,6 +164,9 @@ export function AccountPage() {
           clearAccountSession();
           setSession(null);
           setAccount(null);
+          setProfileDraft(null);
+          setSaved(false);
+          setDeleteAccountArmed(false);
           return;
         }
         setError(
@@ -163,7 +176,7 @@ export function AccountPage() {
         );
       }
     },
-    [loadPlaygroup],
+    [loadPlaygroup, showGroups],
   );
 
   useEffect(() => {
@@ -194,12 +207,16 @@ export function AccountPage() {
 
   function onSignOut() {
     clearAccountSession();
+    setError(null);
     setSession(null);
     setAccount(null);
     setPlaygroups([]);
     setOverview(null);
     setPersonalStats(null);
     setPersonalGames([]);
+    setProfileDraft(null);
+    setSaved(false);
+    setDeleteAccountArmed(false);
     setLinkedGuests([]);
     setClaimableGuests([]);
   }
@@ -265,14 +282,16 @@ export function AccountPage() {
 
   async function onSaveAccountName(submit: FormEvent) {
     submit.preventDefault();
-    if (!session?.token || !accountNameDraft.trim()) return;
+    if (!session?.token || !name.trim() || !dirty || busy) return;
     setBusy(true);
     setError(null);
     try {
-      const res = await updateMyAccount(session.token, accountNameDraft.trim(), avatarDraft);
+      const res = await updateMyAccount(session.token, name.trim(), avatar);
+      if (loadAccountSession()?.token !== session.token) return;
       setAccount(res.account);
       saveAccountSession({ token: session.token, account: res.account });
-      setEditingAccountName(false);
+      setProfileDraft(null);
+      setSaved(true);
       await refreshDashboard(session.token, selectedPlaygroupId);
     } catch (caught) {
       setError(
@@ -315,17 +334,15 @@ export function AccountPage() {
         <ThemeToggleCorner />
         <header>
           <h1 className="font-display mb-2 text-3xl font-bold tracking-tight">
-            Host Account & Playgroups
+            {t('navigation.' + page)}
           </h1>
           <p className="text-muted mb-6 text-sm">
-            Create or sign in to a persistent account to manage playgroups, seed
-            saved guests and their Commanders, and track game history. Players
-            joining your events never need an account.
+            {showGroups ? 'Manage saved players, decks and game nights. Players joining your events never need an account.'
+              : t(page === 'profile' ? 'accountPage.profileSignIn' : 'accountPage.historySignIn')}
           </p>
         </header>
 
-        <Panel title="Sign in or create account">
-          <p className="text-muted mb-4 text-sm">Continue with Google to create your account or return to your saved playgroups. You can change your display name afterwards.</p>
+        <Panel title={t('accountPage.google')}>
           <GoogleSignInButton onSignedIn={res => {
             const nextSession = { token: res.token, account: res.account };
             saveAccountSession(nextSession);
@@ -346,6 +363,7 @@ export function AccountPage() {
     );
   }
 
+  const googleConnected = account.authUserId?.startsWith('google:');
   const viewer: HistoryViewer = {
     accountId: account.id,
     guestIds: new Set(linkedGuests.filter(g => g.linkedUserAccountId === account.id).map(g => g.id)),
@@ -362,210 +380,225 @@ export function AccountPage() {
               <h1 className="font-display text-3xl font-bold tracking-tight">
                 {account.displayName}
               </h1>
-              {account.email ? (
+              {page !== 'profile' && account.email ? (
                 <p className="text-muted text-xs">{account.email}</p>
               ) : null}
             </div>
           </div>
-          <div className="flex items-center gap-2">
-            <Link to="/admin" className="text-muted text-xs underline">Administration</Link>
-            <Button
-              size="sm"
-              variant="glass"
-              onClick={() => {
-                setAccountNameDraft(account.displayName);
-                setAvatarDraft(account.avatar ?? 'initial');
-                setEditingAccountName((v) => !v);
-              }}
-            >
-              Edit profile
-            </Button>
-            <Button size="sm" variant="ghost" onClick={onSignOut}>
-              <LogOut size={14} aria-hidden />
-              Sign out
-            </Button>
-          </div>
+          {page !== 'profile' && (
+            <Link to="/profile" className="inline-flex min-h-11 items-center rounded-xl border border-neon/40 px-3 text-sm font-semibold text-neon">
+              {t('accountPage.edit')}
+            </Link>
+          )}
         </div>
       </header>
 
-      <ClaimPanel session={session} refresh={() => refreshDashboard(session.token, selectedPlaygroupId)} />
-
-      {editingAccountName ? (
-        <Panel title="Profile" onSubmit={onSaveAccountName}>
-          <Field
-            label="Display name"
-            value={accountNameDraft}
-            onChange={(e) => setAccountNameDraft(e.target.value)}
-            required
-          />
-          <AvatarPicker name={accountNameDraft} value={avatarDraft} onChange={setAvatarDraft} />
-          <div className="flex flex-wrap gap-2">
-            <Button type="submit" size="sm" variant="neon" disabled={busy}>
-              Save profile
-            </Button>
-            <Button
-              type="button"
-              size="sm"
-              variant="ghost"
-              onClick={() => setEditingAccountName(false)}
-            >
-              Cancel
-            </Button>
-            <Button
-              type="button"
-              size="sm"
-              variant="danger"
-              className="ml-auto"
-              onClick={() => void onDeleteAccount()}
-              onBlur={() => setDeleteAccountArmed(false)}
-            >
-              {deleteAccountArmed
-                ? 'Confirm delete account'
-                : 'Delete account'}
-            </Button>
-          </div>
-        </Panel>
-      ) : null}
-
-      {claimableGuests.length > 0 ? (
-        <Panel title="Claim saved player history" aside="Identity link">
-          <div className="space-y-2">
-            {claimableGuests.map(({ guest, playgroupName }) => (
-              <div
-                key={guest.id}
-                className="border-neon/30 bg-neon/5 flex items-center justify-between gap-3 rounded-xl border p-3 text-sm"
-              >
-                <div>
-                  <p className="font-semibold">
-                    This saved player looks like you: {guest.displayName}
-                  </p>
-                  <p className="text-muted text-xs">
-                    Playgroup: {playgroupName}
-                  </p>
-                </div>
-                <Button
-                  size="sm"
-                  variant="neon"
-                  disabled={busy}
-                  onClick={() => { navigate('/account?guest=' + guest.id); window.scrollTo(0, 0); }}
-                >
-                  <UserCheck size={14} aria-hidden />
-                  Claim history
-                </Button>
-              </div>
-            ))}
-          </div>
-        </Panel>
-      ) : null}
-
-      <Panel
-        title={
-          <span className="inline-flex items-center gap-2">
-            <Users size={18} aria-hidden />
-            My Playgroups
-          </span>
-        }
-        aside={`${playgroups.length}`}
-      >
-        {playgroups.length > 0 ? (
-          <div className="mb-4 flex flex-wrap gap-2">
-            {playgroups.map((pg) => (
-              <button
-                key={pg.id}
-                type="button"
-                onClick={() => void onSelectPlaygroup(pg.id)}
-                className={cx(
-                  'rounded-xl border px-3 py-2 text-sm font-semibold transition',
-                  selectedPlaygroupId === pg.id
-                    ? 'border-neon bg-neon/15 text-neon'
-                    : 'border-muted/20 text-muted hover:border-muted/40 hover:text-ink',
-                )}
-              >
-                {pg.name}
-              </button>
-            ))}
-            <Button
-              type="button"
-              size="sm"
-              variant="ghost"
-              onClick={() => setShowNewPlaygroupForm((v) => !v)}
-            >
-              <Plus size={14} aria-hidden />
-              New playgroup
-            </Button>
-          </div>
-        ) : (
-          <p className="text-muted mb-4 text-sm">
-            Create your first playgroup (for example, &ldquo;Friday Friends&rdquo;)
-            to seed your friends&apos; names and their Commanders before tonight&apos;s
-            game.
-          </p>
-        )}
-
-        {playgroups.length === 0 || showNewPlaygroupForm ? (
-          <form onSubmit={onCreatePlaygroup} className="space-y-3">
-            <Field
-              label="Playgroup name"
-              value={newPlaygroupName}
-              onChange={(e) => setNewPlaygroupName(e.target.value)}
-              placeholder="Friday Friends"
-              required
-            />
-            <div className="flex gap-2">
-              <Button type="submit" variant="neon" disabled={busy}>
-                Create playgroup
-              </Button>
-              {playgroups.length > 0 ? (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  onClick={() => setShowNewPlaygroupForm(false)}
-                >
-                  Cancel
-                </Button>
-              ) : null}
+      {page === 'profile' && <>
+        <section aria-labelledby="account-connection" className="rounded-2xl border border-muted/20 bg-hull/65 p-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="min-w-0 [overflow-wrap:anywhere]">
+              <h2 id="account-connection" className="flex items-center gap-2 text-sm font-semibold">
+                <Check size={16} aria-hidden className="shrink-0 text-neon" />
+                {t(googleConnected ? 'accountPage.googleConnected' : 'accountPage.account')}
+              </h2>
+              {account.email && <p className="mt-1 text-sm text-ink">{account.email}</p>}
             </div>
-          </form>
+            <Button size="sm" variant="glass" disabled={busy} onClick={onSignOut}>
+              <LogOut size={14} aria-hidden />
+              {t('accountPage.signOut')}
+            </Button>
+          </div>
+          <p className="mt-2 text-xs text-muted">{t('accountPage.switchHint')}</p>
+        </section>
+        <Panel title={t('accountPage.edit')} onSubmit={onSaveAccountName}>
+          <fieldset className="min-w-0" disabled={busy}>
+            <Field label={t('accountPage.name')} value={name} required
+              onChange={event => {
+                setSaved(false);
+                setProfileDraft({ name: event.target.value, avatar });
+              }} />
+            <AvatarPicker name={name} value={avatar} onChange={next => {
+              setSaved(false);
+              setProfileDraft({ name, avatar: next });
+            }} />
+            <div className="flex flex-wrap gap-2">
+              <Button type="submit" variant="neon" disabled={!dirty || !name.trim()}>
+                {t('accountPage.save')}
+              </Button>
+              {dirty && <Button type="button" variant="ghost" onClick={() => {
+                setProfileDraft(null);
+                setError(null);
+              }}>{t('accountPage.reset')}</Button>}
+            </div>
+            {saved && <p role="status" className="mt-2 text-sm text-neon">{t('accountPage.saved')}</p>}
+          </fieldset>
+        </Panel>
+        <details className="text-sm text-muted">
+          <summary className="mb-2 cursor-pointer">{t('accountPage.settings')}</summary>
+          <Link to="/admin" className="mr-4 inline-flex min-h-11 items-center underline">Administration</Link>
+          <Button
+            type="button"
+            size="sm"
+            variant="danger"
+            disabled={busy}
+            onClick={() => void onDeleteAccount()}
+            onBlur={() => setDeleteAccountArmed(false)}
+          >
+            {deleteAccountArmed
+              ? 'Confirm delete account'
+              : 'Delete account'}
+          </Button>
+        </details>
+      </>}
+
+      {page === 'history' && <>
+        <ClaimPanel session={session} refresh={() => refreshDashboard(session.token, selectedPlaygroupId)} />
+        {claimableGuests.length > 0 ? (
+          <Panel title="Claim saved player history" aside="Identity link">
+            <div className="space-y-2">
+              {claimableGuests.map(({ guest, playgroupName }) => (
+                <div
+                  key={guest.id}
+                  className="border-neon/30 bg-neon/5 flex items-center justify-between gap-3 rounded-xl border p-3 text-sm"
+                >
+                  <div>
+                    <p className="font-semibold">
+                      This saved player looks like you: {guest.displayName}
+                    </p>
+                    <p className="text-muted text-xs">
+                      Playgroup: {playgroupName}
+                    </p>
+                  </div>
+                  <Button
+                    size="sm"
+                    variant="neon"
+                    disabled={busy}
+                    onClick={() => { navigate('/history?guest=' + guest.id); window.scrollTo(0, 0); }}
+                  >
+                    <UserCheck size={14} aria-hidden />
+                    Claim history
+                  </Button>
+                </div>
+              ))}
+            </div>
+          </Panel>
         ) : null}
-      </Panel>
 
-      {overview ? (
-        <PlaygroupDetailSection
-          viewer={viewer}
-          token={session.token}
-          overview={overview}
-          newGuestName={newGuestName}
-          setNewGuestName={(v) => {
-            setNewGuestName(v);
-            setDuplicateArmedName(null);
-          }}
-          duplicateArmedName={duplicateArmedName}
-          onAddGuest={onAddGuest}
-          expandedGuestId={expandedGuestId}
-          setExpandedGuestId={setExpandedGuestId}
-          busy={busy}
-          onRefresh={() => loadPlaygroup(session.token, overview.playgroup.id)}
-          onDeletedPlaygroup={() => refreshDashboard(session.token, null)}
-          onError={setError}
-        />
-      ) : null}
+        <MythicHistoryImport key={session.account.id} token={session.token} stats={personalStats}
+          refresh={() => refreshDashboard(session.token, selectedPlaygroupId)} />
 
-      <MythicHistoryImport key={session.account.id} token={session.token} stats={personalStats}
-        refresh={() => refreshDashboard(session.token, selectedPlaygroupId)} />
+        {personalStats && personalStats.gamesPlayed > 0 ? (
+          <Panel
+            title={
+              <span className="inline-flex items-center gap-2">
+                <History size={18} aria-hidden />
+                {t('navigation.history')}
+              </span>
+            }
+            aside={`${personalStats.gamesPlayed} games`}
+          >
+            <PersonalHistory viewer={viewer} stats={personalStats} records={personalGames} />
+          </Panel>
+        ) : personalStats ? (
+          <Panel title={t('navigation.history')}>
+            <p className="text-sm text-muted">{t('accountPage.empty')}</p>
+          </Panel>
+        ) : null}
+      </>}
 
-      {personalStats && personalStats.gamesPlayed > 0 ? (
+      {showGroups && <>
         <Panel
           title={
             <span className="inline-flex items-center gap-2">
-              <History size={18} aria-hidden />
-              My Personal History
+              <Users size={18} aria-hidden />
+              {t('navigation.playgroups')}
             </span>
           }
-          aside={`${personalStats.gamesPlayed} games`}
+          aside={`${playgroups.length}`}
         >
-          <PersonalHistory viewer={viewer} stats={personalStats} records={personalGames} />
+          {playgroups.length > 0 ? (
+            <div className="mb-4 flex flex-wrap gap-2">
+              {playgroups.map((pg) => (
+                <button
+                  key={pg.id}
+                  type="button"
+                  onClick={() => void onSelectPlaygroup(pg.id)}
+                  className={cx(
+                    'rounded-xl border px-3 py-2 text-sm font-semibold transition',
+                    selectedPlaygroupId === pg.id
+                      ? 'border-neon bg-neon/15 text-neon'
+                      : 'border-muted/20 text-muted hover:border-muted/40 hover:text-ink',
+                  )}
+                >
+                  {pg.name}
+                </button>
+              ))}
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                onClick={() => setShowNewPlaygroupForm((v) => !v)}
+              >
+                <Plus size={14} aria-hidden />
+                New playgroup
+              </Button>
+            </div>
+          ) : (
+            <p className="text-muted mb-4 text-sm">
+              Create your first playgroup (for example, &ldquo;Friday Friends&rdquo;)
+              to seed your friends&apos; names and their Commanders before tonight&apos;s
+              game.
+            </p>
+          )}
+
+          {playgroups.length === 0 || showNewPlaygroupForm ? (
+            <form onSubmit={onCreatePlaygroup} className="space-y-3">
+              <Field
+                label="Playgroup name"
+                value={newPlaygroupName}
+                onChange={(e) => setNewPlaygroupName(e.target.value)}
+                placeholder="Friday Friends"
+                required
+              />
+              <div className="flex gap-2">
+                <Button type="submit" variant="neon" disabled={busy}>
+                  Create playgroup
+                </Button>
+                {playgroups.length > 0 ? (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    onClick={() => setShowNewPlaygroupForm(false)}
+                  >
+                    Cancel
+                  </Button>
+                ) : null}
+              </div>
+            </form>
+          ) : null}
         </Panel>
-      ) : null}
+
+        {overview ? (
+          <PlaygroupDetailSection
+            viewer={viewer}
+            token={session.token}
+            overview={overview}
+            newGuestName={newGuestName}
+            setNewGuestName={(v) => {
+              setNewGuestName(v);
+              setDuplicateArmedName(null);
+            }}
+            duplicateArmedName={duplicateArmedName}
+            onAddGuest={onAddGuest}
+            expandedGuestId={expandedGuestId}
+            setExpandedGuestId={setExpandedGuestId}
+            busy={busy}
+            onRefresh={() => loadPlaygroup(session.token, overview.playgroup.id)}
+            onDeletedPlaygroup={() => refreshDashboard(session.token, null)}
+            onError={setError}
+          />
+        ) : null}
+      </>}
 
       {error ? <p className="text-danger text-sm">{error}</p> : null}
 

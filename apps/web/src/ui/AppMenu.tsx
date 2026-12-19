@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { BookOpen, Menu, MessageSquare, Monitor, Palette, Play, Users } from 'lucide-react';
+import { BookOpen, CircleUserRound, History, Menu, MessageSquare, Monitor, Palette, Play, Users } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useFeedback } from '../feedback/FeedbackContext';
 import type { FeedbackContextDetails } from '../feedback/types';
@@ -44,6 +44,17 @@ export function AppMenu({ feedbackContext, onActiveMatchChange }: {
     <nav aria-label={t('navigation.menu')} onClick={event => {
       if ((event.target as Element).closest('a') && ref.current) ref.current.open = false;
     }} className="absolute -right-14 top-full mt-2 z-50 max-h-[calc(100dvh-5rem-env(safe-area-inset-top))] w-80 max-w-[calc(100vw-1.5rem)] overflow-y-auto overscroll-contain rounded-2xl border border-muted/30 bg-void p-2 shadow-xl">
+      <div className="mb-1 border-b border-muted/20 pb-1">
+        {([['profile', CircleUserRound], ['history', History]] as const).map(([section, Icon]) => (
+          <Link key={section} to={'/' + section} className={linkClass}
+            aria-label={t('navigation.' + section)} aria-current={location.pathname === '/' + section ? 'page' : undefined}>
+            <Icon size={20} className="shrink-0 text-neon" aria-hidden />
+            <span>{t('navigation.' + section)}
+              <span className="block text-xs font-normal text-muted">{t('navigation.' + section + 'Hint')}</span>
+            </span>
+          </Link>
+        ))}
+      </div>
       <Link to="/account" className={linkClass}><Users size={18} aria-hidden />{t('navigation.playgroups')}</Link>
       <Link to="/players" className={linkClass}><Users size={18} aria-hidden />{t('devicePlayers.title')}</Link>
       <Link to="/themes" className={linkClass}><Palette size={18} aria-hidden />{t('theme.alternatives')}</Link>
