@@ -20,6 +20,7 @@ import {
   isCommanderEnabled,
   loadMatchConfig,
   matchPlayers,
+  newGameId,
   resolveConstructedMode,
   saveMatchConfig,
   seatCountForMode,
@@ -119,7 +120,8 @@ export function MatchConfigPage() {
       names.push(defaultSeatNames(8)[names.length] ?? '');
     }
     names[index] = value;
-    update({ names });
+    // A replacement player must not inherit the previous player's history.
+    update({ names, seatIdentities: config.seatIdentities?.map((seat, i) => i === index ? null : seat) });
   }
 
   function setSeatCommanders(commanders: MatchConfig['commanders']) {
@@ -128,7 +130,7 @@ export function MatchConfigPage() {
 
   function startGame() {
     removeStored(trackerStorageKey(config));
-    const next = { ...config, resetCount: config.resetCount + 1 };
+    const next = { ...config, clientGameId: newGameId(), resetCount: config.resetCount + 1 };
     saveMatchConfig(next);
     setConfig(next);
     void navigate('/match');
@@ -302,6 +304,12 @@ export function MatchConfigPage() {
           </>
         )}
 
+        {config.playgroupId && (
+          <p className="mb-3 text-xs text-muted">
+            Saved seats · {players.filter((_, i) => config.seatIdentities?.[i]).map(p => p.name).join(', ') || 'None'}.
+            Renaming a seat disconnects its saved player.
+          </p>
+        )}
         <div className="flex flex-wrap gap-2">
           <Button
             variant="neon"

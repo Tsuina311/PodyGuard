@@ -92,6 +92,55 @@ describe('persistent identity, playgroups, saved guests, and game history', () =
     }>();
   }
 
+  it('links one guest once, adjusts only confirmed manual overlaps and shares future Quick Play results', async () => {
+    const host = await loginHost('table@example.com', 'Host');
+    const friend = await loginHost('friend@example.com', 'Friend');
+    const headers = { authorization: 'Bearer ' + host.token };
+    const theirs = { authorization: 'Bearer ' + friend.token };
+    const group = (await app.inject({ method: 'POST', url: '/playgroups', headers,
+      payload: { name: 'The Table' } })).json().playgroup;
+    const url = '/playgroups/' + group.id;
+    const guest = (await app.inject({ method: 'POST', url: url + '/guests', headers,
+      payload: { displayName: 'Friend' } })).json().guest;
+    const save = (clientGameId: string) => app.inject({ method: 'POST', url: url + '/games', headers,
+      payload: { clientGameId, gameMode: 'duel', seats: [
+        { displayName: 'Host', userAccountId: host.account.id, resultType: 'LOSS' },
+        { displayName: 'Friend', guestProfileId: guest.id, resultType: 'WIN' },
+      ] } });
+    const dashboard = async (token: string) => (await app.inject({ method: 'GET', url: '/account/me',
+      headers: { authorization: 'Bearer ' + token } })).json();
+    expect((await save('one')).statusCode).toBe(201);
+    await save('one');
+    expect((await dashboard(host.token)).stats.gamesPlayed).toBe(1);
+    expect((await dashboard(friend.token)).stats.gamesPlayed).toBe(0);
+    const previous = { gamesPlayed: 4, wins: 1, losses: 2, draws: 1 };
+    await app.inject({ method: 'PUT', url: '/account/history/previous', headers: theirs, payload: { results: previous } });
+    const issue = async () => (await app.inject({ method: 'POST', url: url + '/guests/' + guest.id + '/invite',
+      headers, payload: {} })).json().code;
+    const review = (code?: string) => app.inject({ method: 'POST', url: '/account/review-guest',
+      headers: theirs, payload: { guestProfileId: guest.id, code } });
+    expect((await review()).statusCode).toBeGreaterThanOrEqual(400);
+    const old = await issue();
+    const code = await issue();
+    expect((await review(old)).statusCode).toBeGreaterThanOrEqual(400);
+    const { games, revision } = (await review(code)).json();
+    expect(games).toHaveLength(1);
+    const claim = (included: string[]) => app.inject({ method: 'POST', url: '/account/claim-guest',
+      headers: theirs, payload: { guestProfileId: guest.id, code, revision, included } });
+    expect((await claim(['unrelated'])).statusCode).toBe(400);
+    expect((await claim([games[0].id])).statusCode).toBe(200);
+    expect((await claim([])).statusCode).toBeGreaterThanOrEqual(400);
+    const me = await dashboard(friend.token);
+    expect(me.stats).toMatchObject(previous);
+    expect(me.stats.previousResults).toEqual({ ...previous, gamesPlayed: 3, wins: 0 });
+    const mine = await dashboard(host.token);
+    expect(mine.stats.previousResults).toBeUndefined();
+    expect(mine.recentGames[0].participants[1].userAccountId).toBe(friend.account.id);
+    await save('two');
+    expect((await dashboard(friend.token)).stats.gamesPlayed).toBe(5);
+    expect((await dashboard(host.token)).stats.gamesPlayed).toBe(2);
+  });
+
   it('uses the previous record once and restores deck details when it is cleared', async () => {
     const host = await loginHost('previous@example.com', 'Alex');
     const headers = { authorization: `Bearer ${host.token}` };

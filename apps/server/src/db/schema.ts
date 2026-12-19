@@ -216,6 +216,8 @@ export const guestProfiles = pgTable(
       .notNull()
       .references(() => playgroups.id, { onDelete: 'cascade' }),
     displayName: text('display_name').notNull(),
+    claimDigest: text('claim_digest'),
+    claimExpiresAt: timestamp('claim_expires_at', { withTimezone: true }),
     linkedUserAccountId: uuid('linked_user_account_id').references(
       () => userAccounts.id,
       { onDelete: 'set null' },

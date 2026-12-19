@@ -1,4 +1,6 @@
-import { PLAYER_AVATARS, type AvatarId } from '@podyguard/shared';
+import { useState } from 'react';
+import { NEON_AVATARS, PAINTED_AVATARS, type AvatarId } from '@podyguard/shared';
+import { isPortrait, portraits } from './portraits';
 import { cx } from './cx';
 import { avatarArt } from './avatarArt';
 
@@ -7,6 +9,15 @@ export function PlayerAvatar({ name, avatar = 'initial', className }: {
   avatar?: AvatarId;
   className?: string;
 }) {
+  if (isPortrait(avatar)) {
+    return (
+      <svg role="img" aria-label={name} viewBox="0 0 100 100" className={className}>
+        <image href={portraits[avatar].src} width="100" height="100"
+          style={{ clipPath: "polygon(50% 0, 94% 24%, 94% 76%, 50% 100%, 6% 76%, 6% 24%)" }} />
+        <path d="M50 1 94 25V75L50 99 6 75V25Z" fill="none" className="stroke-neon/70" vectorEffect="non-scaling-stroke" />
+      </svg>
+    );
+  }
   const initial = Array.from(name.trim())[0]?.toUpperCase() || '?';
   return (
     <svg role="img" aria-label={name} viewBox="0 0 48 48" className={cx('text-neon', className)}>
@@ -27,17 +38,44 @@ export function AvatarPicker({ name, value, onChange }: {
   value: AvatarId;
   onChange: (avatar: AvatarId) => void;
 }) {
+  const [painted, setPainted] = useState(value === 'initial' || isPortrait(value));
+  const options = painted ? [...PAINTED_AVATARS, 'initial'] as const : NEON_AVATARS;
+  const label = (id: AvatarId) => isPortrait(id) ? portraits[id].label : id === 'owl' ? 'Bird' : id;
   return (
-    <fieldset className="my-4">
-      <legend className="mb-2 text-sm font-medium">Player avatar</legend>
-      <div className="grid max-w-sm grid-cols-4 gap-1.5">
-        {PLAYER_AVATARS.map(id => (
-          <label key={id} className="cursor-pointer">
+    <fieldset className="my-4 max-w-sm">
+      <legend className="text-sm font-medium">Player avatar</legend>
+      <div className="my-2 flex items-center gap-3">
+        <PlayerAvatar name={name} avatar={value} className="size-20 shrink-0" />
+        <div aria-live="polite">
+          <p className="font-display font-semibold capitalize">{isPortrait(value) ? portraits[value].title : label(value)}</p>
+          {value !== 'initial' && (
+            <button type="button" className="py-2 text-xs text-neon underline" onClick={() => onChange('initial')}>
+              Use my initial
+            </button>
+          )}
+        </div>
+      </div>
+      <div className="mb-2 flex gap-2">
+        {['Painted', 'Neon'].map(collection => {
+          const active = painted === (collection === 'Painted');
+          return (
+            <button key={collection} type="button" aria-pressed={active}
+              onClick={() => setPainted(collection === 'Painted')}
+              className={cx('flex-1 rounded-lg border py-2 font-mono text-xs',
+                active ? 'border-neon bg-neon/15 text-neon' : 'border-muted/25 text-muted')}>
+              {collection}
+            </button>
+          );
+        })}
+      </div>
+      <div className="grid grid-cols-4 gap-1.5">
+        {options.map(id => (
+          <label key={id} className="min-w-0 cursor-pointer">
             <input type="radio" name="avatar" value={id} checked={value === id}
               onChange={() => onChange(id)} className="peer sr-only" />
-            <span className="flex flex-col items-center rounded-xl border border-muted/25 bg-void/60 py-2 text-[11px] capitalize peer-checked:border-neon peer-checked:bg-neon/10 peer-checked:text-neon peer-focus-visible:outline-2">
-              <span aria-hidden className="w-full max-w-14"><PlayerAvatar name={name} avatar={id} className="w-full" /></span>
-              {id}
+            <span className="flex h-full flex-col items-center rounded-xl border border-muted/25 bg-void/60 py-1 text-center text-[11px] capitalize peer-checked:border-neon peer-checked:bg-neon/10 peer-checked:text-neon peer-focus-visible:outline-2">
+              <span aria-hidden className="w-full max-w-16"><PlayerAvatar name={name} avatar={id} className="w-full" /></span>
+              {label(id)}
             </span>
           </label>
         ))}

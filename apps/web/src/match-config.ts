@@ -37,6 +37,8 @@ export type MatchConfig = {
   names: string[];
   commanders: CommanderSelection[][];
   /** Optional playgroup & seat identity references for recording local games. */
+  historyOwnerId?: string;
+  clientGameId?: string;
   playgroupId?: string;
   seatIdentities?: Array<MatchSeatIdentity | null>;
   /** Bumped by "Reset game state" to abandon the stored tracker snapshot. */
@@ -366,9 +368,13 @@ export function matchPlayers(
  * Rebuilds local match config for another game at the same table, keeping mode
  * and carrying seats in the order the last game ended (after rearranges).
  */
+export function newGameId() {
+  return Array.from(crypto.getRandomValues(new Uint8Array(16)), n => n.toString(16).padStart(2, '0')).join('');
+}
+
 export function replayMatchConfig(
   config: MatchConfig,
-  seats: Array<{ name: string; commanders: CommanderSelection[] }>,
+  seats: Array<{ id?: string; name: string; commanders: CommanderSelection[] }>,
 ): MatchConfig {
   const seatCount = seatCountForMode(config.gameMode, seats.length || config.seatCount);
   const names = [...config.names];
@@ -386,6 +392,11 @@ export function replayMatchConfig(
     seatCount,
     names,
     commanders,
+    clientGameId: newGameId(),
+    seatIdentities: config.seatIdentities && seats.map((seat, index) => {
+      const original = seat.id ? Number(seat.id.replace('sandbox-', '')) - 1 : index;
+      return config.seatIdentities?.[original] ?? null;
+    }),
     resetCount: config.resetCount + 1,
   };
 }

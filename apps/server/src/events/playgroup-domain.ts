@@ -406,9 +406,12 @@ export async function buildAccountDashboard(
     userAccountIds: [account.id],
     guestProfileIds: linkedGuestIds,
   });
-  const publicRecords = records.map(toPublicGameRecord);
+  // Stores resolve linked guests on read. A direct seat attribution takes precedence.
+  const publicRecords = records.filter(record =>
+    record.participants.some(seat => seat.userAccountId === account.id),
+  ).map(toPublicGameRecord);
   const limitedSessions = await findHistoryLimitedSessions(store, publicRecords);
-  const target = { userAccountIds: [account.id], guestProfileIds: linkedGuestIds };
+  const target = { userAccountIds: [account.id] };
   const stats = deriveStatsForIdentity(publicRecords, target, undefined, limitedSessions);
   const imports = publicRecords.filter(row => row.source !== 'PODYGUARD');
   stats.mythicTotals = Object.values(account.mythicTotals ?? {});
@@ -425,11 +428,12 @@ export async function buildAccountDashboard(
       // The player's overall record already includes any file and deck details.
       stats.previousResults = account.previousResults;
       Object.assign(previous, account.previousResults, { completedNoWinner: 0 });
-      previous.winRate = previous.wins / previous.gamesPlayed;
+      previous.winRate = previous.gamesPlayed ? previous.wins / previous.gamesPlayed : null;
       for (const field of ['gamesPlayed', 'wins', 'losses', 'draws', 'completedNoWinner'] as const) {
         stats[field] = podyguard[field] + previous[field];
       }
-      stats.winRate = stats.wins / (stats.wins + stats.losses + stats.draws);
+      const decided = stats.wins + stats.losses + stats.draws;
+      stats.winRate = decided ? stats.wins / decided : null;
     }
     stats.historyBySource = { previous, podyguard };
   }

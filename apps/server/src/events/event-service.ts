@@ -92,6 +92,7 @@ import {
   typicalGameDurationSeconds,
   currentEventRound,
 } from '@podyguard/shared';
+import { acceptClaim, inviteGuest, prepareClaim, type ClaimRequest } from './guest-claims.js';
 import { randomUUID } from 'node:crypto';
 import { EventManagementForbiddenError } from '../authorization/index.js';
 import {
@@ -567,6 +568,9 @@ export class EventService {
       ) {
         throw new GuestProfileNotFoundError();
       }
+      if (userAccountId && guest.linkedUserAccountId && guest.linkedUserAccountId !== userAccountId) {
+        throw new InvalidEventInputError('This saved player is linked to a different account.');
+      }
       guestProfileId = guest.id;
       if (!userAccountId && guest.linkedUserAccountId) {
         userAccountId = guest.linkedUserAccountId;
@@ -625,7 +629,7 @@ export class EventService {
       const exactMatch = existingGuests.find(
         (g) => g.displayName.toLowerCase() === name.toLowerCase(),
       );
-      if (exactMatch) {
+      if (exactMatch && (!exactMatch.linkedUserAccountId || exactMatch.linkedUserAccountId === userAccountId)) {
         guestProfileId = exactMatch.id;
         await this.store.updateGuestProfile(exactMatch.id, {
           lastSeenAt: this.now(),
@@ -4410,23 +4414,19 @@ export class EventService {
     await this.store.deleteUserAccount(account.id);
   }
 
-  async linkGuestToAccount(
-    accountToken: string,
-    guestProfileId: string,
-  ): Promise<{ guest: GuestProfile }> {
-    const account = await requireAuthenticatedAccount(
-      this.store,
-      this.identity,
-      accountToken,
-    );
-    const guest = await this.store.findGuestProfileById(guestProfileId);
-    if (!guest || guest.archivedAt !== null) {
-      throw new GuestProfileNotFoundError();
-    }
-    const updated = await this.store.updateGuestProfile(guest.id, {
-      linkedUserAccountId: account.id,
-    });
-    return { guest: toPublicGuestProfile(updated) };
+  async inviteGuest(accountToken: string, playgroupId: string, guestId: string) {
+    await requireOwnedPlaygroup(this.store, this.identity, accountToken, playgroupId);
+    return inviteGuest(this.store, playgroupId, guestId, this.now());
+  }
+
+  async reviewGuestClaim(token: string, input: ClaimRequest) {
+    const account = await requireAuthenticatedAccount(this.store, this.identity, token);
+    return (await prepareClaim(this.store, account, input, this.now())).preview;
+  }
+
+  async linkGuestToAccount(token: string, input: ClaimRequest) {
+    const account = await requireAuthenticatedAccount(this.store, this.identity, token);
+    return acceptClaim(this.store, account, input, this.now());
   }
 
   async createPlaygroup(
@@ -4612,6 +4612,10 @@ export class EventService {
         'Choose two different guest profiles to merge.',
       );
     }
+    const [source, target] = await Promise.all([sourceGuestId, targetGuestId].map(id => this.store.findGuestProfileById(id)));
+    if (source?.linkedUserAccountId && target?.linkedUserAccountId && source.linkedUserAccountId !== target.linkedUserAccountId) {
+      throw new InvalidEventInputError('Cannot merge players linked to different accounts.');
+    }
     const merged = await this.store.mergeGuestProfiles({
       playgroupId: playgroup.id,
       sourceGuestId,
@@ -4769,7 +4773,7 @@ export class EventService {
       }>;
     },
   ): Promise<GameRecord> {
-    const { playgroup } = await requireOwnedPlaygroup(
+    const { account, playgroup } = await requireOwnedPlaygroup(
       this.store,
       this.identity,
       accountToken,
@@ -4785,22 +4789,30 @@ export class EventService {
       );
     }
     const now = this.now();
+    const seenGuests = new Set<string>();
+    const seenAccounts = new Set<string>();
+    const accounts = new Map<string, string | null>();
     for (const seat of input.seats) {
+      let id: string | null = null;
       if (seat.guestProfileId) {
         const guest = await this.store.findGuestProfileById(seat.guestProfileId);
-        if (guest && guest.playgroupId === playgroup.id) {
-          await this.store.updateGuestProfile(guest.id, { lastSeenAt: now });
+        if (!guest || guest.archivedAt || guest.playgroupId !== playgroup.id || seenGuests.has(guest.id)) {
+          throw new InvalidEventInputError('Select a different saved player for each seat in this playgroup.');
         }
+        seenGuests.add(guest.id);
+        id = guest.linkedUserAccountId;
+        accounts.set(guest.id, id);
+      } else if (seat.userAccountId === account.id) {
+        id = account.id;
       }
+      if ((seat.userAccountId && seat.userAccountId !== id) || (id && seenAccounts.has(id))) {
+        throw new InvalidEventInputError('Account does not match this seat or is already playing.');
+      }
+      if (id) seenAccounts.add(id);
       if (seat.savedDeckProfileId) {
-        const deck = await this.store.findSavedDeckProfileById(
-          seat.savedDeckProfileId,
-        );
-        if (deck && deck.playgroupId === playgroup.id) {
-          await this.store.updateSavedDeckProfile(deck.id, {
-            timesUsed: deck.timesUsed + 1,
-            lastUsedAt: now,
-          });
+        const deck = await this.store.findSavedDeckProfileById(seat.savedDeckProfileId);
+        if (!deck || deck.playgroupId !== playgroup.id || deck.guestProfileId !== seat.guestProfileId) {
+          throw new InvalidEventInputError('Deck does not belong to this player.');
         }
       }
     }
@@ -4816,7 +4828,7 @@ export class EventService {
       startedAt: input.startedAt ? new Date(input.startedAt) : null,
       endedAt: input.endedAt ? new Date(input.endedAt) : now,
       participants: input.seats.map((seat) => ({
-        userAccountId: seat.userAccountId ?? null,
+        userAccountId: seat.guestProfileId ? accounts.get(seat.guestProfileId) : seat.userAccountId ?? null,
         guestProfileId: seat.guestProfileId ?? null,
         displayNameSnapshot: assertDisplayName(seat.displayName),
         savedDeckProfileId: seat.savedDeckProfileId ?? null,
