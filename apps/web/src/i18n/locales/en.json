@@ -90,7 +90,26 @@
     "moved": "Tracker control has moved to another device.", "stale": "Waiting for the tracking device · totals may be out of date",
     "first": "Starting player", "notStarted": "No shared tracker has started yet.", "retry": "Reconnect"
   },
-  "navigation": { "menu": "Navigation menu", "home": "Main menu", "playgroups": "My playgroups" },
+  "navigation": {
+    "menu": "Navigation menu",
+    "home": "Main menu",
+    "playgroups": "My playgroups",
+    "profile": "Profile",
+    "history": "History",
+    "profileHint": "Edit name and avatar",
+    "historyHint": "Results, stats and imports"
+  },
+  "accountPage": {
+    "settings": "Account settings",
+    "edit": "Edit profile",
+    "name": "Display name",
+    "save": "Save profile",
+    "reset": "Reset changes",
+    "saved": "Profile saved.",
+    "empty": "No games yet. Play a game with your saved player, claim past games or import your results.",
+    "profileSignIn": "Sign in to edit your display name and avatar.",
+    "historySignIn": "Sign in to see your games, claim history and import results."
+  },
   "hostUx": {
     "overview": "Overview", "players": "Players", "share": "Share", "settings": "Settings",
     "views": "Host desk views", "freeTables": "{{free}}/{{total}} tables free", "start": "Start ({{count}})",

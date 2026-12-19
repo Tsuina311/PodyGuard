@@ -107,6 +107,8 @@ export function App() {
             <Route path="/tools" element={<ToolsPage />} />
             <Route path="/watch/:id" element={<TableViewPage />} />
             <Route path="/nights/:id" element={<GameNightPage />} />
+            <Route path="/profile" element={<AccountPage key="profile" section="profile" />} />
+            <Route path="/history" element={<AccountPage key="history" section="history" />} />
             <Route path="/account" element={<AccountPage />} />
             <Route path="/admin" element={<AdminPage />} />
             <Route path="/playgroups/:playgroupId" element={<AccountPage />} />

@@ -49,3 +49,43 @@ test('admin can inspect demo results and lock the console', async ({ page }, inf
   await expect(details).toHaveCount(0);
   await expect(page.getByLabel('Admin access token')).toHaveValue('');
 });
+
+test('phone menu opens profile editing and personal history separately from playgroups', async ({ page, request }) => {
+  const demo = await (await request.get('/test/demo')).json();
+  await prepareApp(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(session => {
+    localStorage.setItem('podyguard.account.session', JSON.stringify(session));
+  }, { token: demo.token, account: demo.account });
+  // Keep the shared demo identity unchanged for other browser workers.
+  let account = demo.account;
+  await page.route('**/api/account/me', async route => {
+    if (route.request().method() === 'PATCH') {
+      account = { ...account, ...route.request().postDataJSON() };
+      return route.fulfill({ json: { account } });
+    }
+    const response = await route.fetch();
+    return route.fulfill({ response, json: { ...await response.json(), account } });
+  });
+  await page.goto('/#/');
+  const open = async (name: string) => {
+    await page.getByRole('button', { name: 'Navigation menu', exact: true }).click();
+    await page.getByRole('navigation', { name: 'Navigation menu' })
+      .getByRole('link', { name, exact: true }).click();
+  };
+  await open('Profile');
+  const displayName = page.getByRole('textbox', { name: 'Display name' });
+  await expect(displayName).toHaveValue(demo.account.displayName);
+  await expect(page.getByRole('group', { name: 'Player avatar' })).toBeVisible();
+  await displayName.fill('Night Owl');
+  await page.getByRole('button', { name: 'Save profile' }).click();
+  await expect(page.getByText('Profile saved.', { exact: true })).toBeVisible();
+  await open('History');
+  await expect(page.getByRole('heading', { name: 'Night Owl', exact: true })).toBeVisible();
+  await expect(page.getByText('Import history', { exact: true })).toBeVisible();
+  await expect(displayName).toHaveCount(0);
+  await expect(page.getByText('Demo Friday Friends', { exact: true })).toHaveCount(0);
+  await open('My playgroups');
+  await expect(page.getByText('Demo Friday Friends', { exact: true }).first()).toBeVisible();
+  await expect(page.getByText('Import history', { exact: true })).toHaveCount(0);
+});

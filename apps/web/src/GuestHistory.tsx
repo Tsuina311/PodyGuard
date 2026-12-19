@@ -28,7 +28,7 @@ export function GuestInvite({ guest, token }: { guest: GuestProfile; token: stri
       );
       const link = new URL(location.href);
       link.search = '';
-      link.hash = '/account?guest=' + guest.id + '&claim=' + code;
+      link.hash = '/history?guest=' + guest.id + '&claim=' + code;
       setUrl(link.href);
     } catch {
       setNote('Could not create a link. Refresh to check whether the player already linked their account.');
@@ -45,7 +45,7 @@ export function GuestInvite({ guest, token }: { guest: GuestProfile; token: stri
           {url ? 'Replace link' : 'Share player profile'}
         </Button>
         <Button type="button" size="sm" variant="glass" onClick={() => {
-          location.hash = '/account?guest=' + guest.id;
+          location.hash = '/history?guest=' + guest.id;
           window.scrollTo(0, 0);
         }}>This is me</Button>
       </div>
@@ -104,7 +104,7 @@ export function ClaimPanel({ session, refresh }: { session: StoredAccountSession
     }
   }
   const invalid = remaining && Math.min(remaining.wins, remaining.losses, remaining.draws) < 0;
-  const close = () => navigate('/account', { replace: true });
+  const close = () => navigate('/history', { replace: true });
   async function claim() {
     if (!review) return;
     setBusy(true);
