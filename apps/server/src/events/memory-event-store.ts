@@ -1,4 +1,4 @@
-import type { AccountPatch } from './event-store.js';
+import type { AccountPatch, GuestClaim } from './event-store.js';
 import { randomUUID } from 'node:crypto';
 import type {
   ChallengePack,
@@ -1890,6 +1890,36 @@ export class MemoryEventStore implements EventStore {
     );
   }
 
+  async issueGuestClaim(id: string, digest: string, expiresAt: Date) {
+    const guest = this.guestProfiles.get(id);
+    if (!guest || guest.archivedAt || guest.linkedUserAccountId) throw new GuestProfileNotFoundError();
+    guest.claimDigest = digest;
+    guest.claimExpiresAt = expiresAt;
+  }
+
+  async claimGuest(input: GuestClaim) {
+    const guest = this.guestProfiles.get(input.guestId);
+    const account = this.userAccounts.get(input.accountId);
+    if (!guest || !account || guest.playgroupId !== input.playgroupId || guest.archivedAt ||
+        guest.linkedUserAccountId || (input.digest && (guest.claimDigest !== input.digest ||
+        !guest.claimExpiresAt || guest.claimExpiresAt <= input.now))) throw new GuestProfileNotFoundError();
+    if (input.adjusted) {
+      if (JSON.stringify(account.previousResults) !== JSON.stringify(input.previous)) throw new GuestProfileNotFoundError();
+      account.previousResults = input.adjusted;
+    }
+    guest.claimDigest = null;
+    guest.claimExpiresAt = null;
+    guest.linkedUserAccountId = account.id;
+    guest.updatedAt = input.now;
+    for (const game of this.gameRecords.values()) {
+      if (game.source !== 'PODYGUARD' || game.playgroupId !== guest.playgroupId) continue;
+      for (const seat of game.participants) {
+        if (seat.guestProfileId === guest.id && !seat.userAccountId) seat.userAccountId = account.id;
+      }
+    }
+    return guest;
+  }
+
   async updateGuestProfile(
     id: string,
     patch: {
@@ -1905,6 +1935,10 @@ export class MemoryEventStore implements EventStore {
     }
     if (patch.displayName !== undefined) {
       row.displayName = patch.displayName;
+    }
+    if (patch.displayName !== undefined || patch.archivedAt !== undefined) {
+      row.claimDigest = null;
+      row.claimExpiresAt = null;
     }
     if (patch.linkedUserAccountId !== undefined) {
       row.linkedUserAccountId = patch.linkedUserAccountId;
@@ -1977,6 +2011,8 @@ export class MemoryEventStore implements EventStore {
         }
       }
     }
+    target.claimDigest = null;
+    target.claimExpiresAt = null;
     if (!target.linkedUserAccountId && source.linkedUserAccountId) {
       target.linkedUserAccountId = source.linkedUserAccountId;
     }
@@ -2134,6 +2170,18 @@ export class MemoryEventStore implements EventStore {
         row.sourceId === input.sourceId,
     );
     const now = new Date();
+    if (input.sourceType === 'LOCAL_PLAY') {
+      if (existing) return this.withAvatars(existing);
+      for (const seat of input.participants) {
+        const guest = seat.guestProfileId && this.guestProfiles.get(seat.guestProfileId);
+        if (guest) guest.lastSeenAt = now;
+        const deck = seat.savedDeckProfileId && this.savedDeckProfiles.get(seat.savedDeckProfileId);
+        if (deck) {
+          deck.lastUsedAt = now;
+          deck.timesUsed++;
+        }
+      }
+    }
     const recordId = existing?.id ?? randomUUID();
     const participants = input.participants.map((p) => ({
       id: randomUUID(),
@@ -2179,7 +2227,7 @@ export class MemoryEventStore implements EventStore {
       ...record,
       participants: record.participants.map(p => {
         const id = p.userAccountId ?? (p.guestProfileId && this.guestProfiles.get(p.guestProfileId)?.linkedUserAccountId);
-        return { ...p, avatar: id ? this.userAccounts.get(id)?.avatar : undefined };
+        return { ...p, userAccountId: id || null, avatar: id ? this.userAccounts.get(id)?.avatar : undefined };
       }),
     };
   }

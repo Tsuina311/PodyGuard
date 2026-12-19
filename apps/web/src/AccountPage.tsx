@@ -28,7 +28,6 @@ import {
 } from 'lucide-react';
 import {
   ApiError,
-  claimGuestHistory,
   clearAccountSession,
   createGuestProfile,
   createPlaygroup,
@@ -58,6 +57,8 @@ import { Panel } from './ui/Panel';
 import { ThemeToggleCorner } from './ui/ThemeToggle';
 import { cx } from './ui/cx';
 import { GoogleSignInButton } from './GoogleSignInButton';
+import { ClaimPanel, GuestInvite } from './GuestHistory';
+import { historyChanged, syncGames } from './quick-history';
 import { AvatarPicker, PlayerAvatar } from './ui/PlayerAvatar';
 import { GameHistoryList, type HistoryViewer } from './history/GameHistoryList';
 
@@ -103,6 +104,7 @@ export function AccountPage() {
     async (token: string, pgId: string) => {
       try {
         const res = await getPlaygroupOverview(token, pgId);
+        if (loadAccountSession()?.token !== token) return;
         setOverview(res.overview);
         savePreferredPlaygroupId(pgId);
       } catch (caught) {
@@ -124,6 +126,7 @@ export function AccountPage() {
     async (token: string, preferredPgId?: string | null) => {
       try {
         const me = await getMyAccount(token);
+        if (loadAccountSession()?.token !== token) return;
         setAccount(me.account);
         saveAccountSession({ token, account: me.account });
         setPlaygroups(me.playgroups);
@@ -146,6 +149,7 @@ export function AccountPage() {
           setOverview(null);
         }
       } catch (caught) {
+        if (loadAccountSession()?.token !== token) return;
         if (caught instanceof ApiError && caught.status === 401) {
           clearAccountSession();
           setSession(null);
@@ -170,6 +174,24 @@ export function AccountPage() {
     );
   }, [refreshDashboard, routePlaygroupId, session?.token]);
 
+  useEffect(() => {
+    if (!session?.token) return;
+    const refresh = () => {
+      if (!document.hidden && navigator.onLine) void refreshDashboard(session.token, selectedPlaygroupId);
+    };
+    void syncGames();
+    window.addEventListener(historyChanged, refresh);
+    window.addEventListener('focus', refresh);
+    document.addEventListener('visibilitychange', refresh);
+    const timer = window.setInterval(refresh, 60000);
+    return () => {
+      window.removeEventListener(historyChanged, refresh);
+      window.removeEventListener('focus', refresh);
+      document.removeEventListener('visibilitychange', refresh);
+      window.clearInterval(timer);
+    };
+  }, [session?.token, selectedPlaygroupId, refreshDashboard]);
+
   function onSignOut() {
     clearAccountSession();
     setSession(null);
@@ -178,6 +200,8 @@ export function AccountPage() {
     setOverview(null);
     setPersonalStats(null);
     setPersonalGames([]);
+    setLinkedGuests([]);
+    setClaimableGuests([]);
   }
 
   async function onCreatePlaygroup(submit: FormEvent) {
@@ -233,24 +257,6 @@ export function AccountPage() {
       }
       setError(
         caught instanceof ApiError ? caught.message : 'Could not add player.',
-      );
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function onClaimGuest(guestProfileId: string) {
-    if (!session?.token) return;
-    setBusy(true);
-    setError(null);
-    try {
-      await claimGuestHistory(session.token, guestProfileId);
-      await refreshDashboard(session.token, selectedPlaygroupId);
-    } catch (caught) {
-      setError(
-        caught instanceof ApiError
-          ? caught.message
-          : 'Could not claim guest history.',
       );
     } finally {
       setBusy(false);
@@ -382,6 +388,8 @@ export function AccountPage() {
         </div>
       </header>
 
+      <ClaimPanel session={session} refresh={() => refreshDashboard(session.token, selectedPlaygroupId)} />
+
       {editingAccountName ? (
         <Panel title="Profile" onSubmit={onSaveAccountName}>
           <Field
@@ -439,7 +447,7 @@ export function AccountPage() {
                   size="sm"
                   variant="neon"
                   disabled={busy}
-                  onClick={() => void onClaimGuest(guest.id)}
+                  onClick={() => { navigate('/account?guest=' + guest.id); window.scrollTo(0, 0); }}
                 >
                   <UserCheck size={14} aria-hidden />
                   Claim history
@@ -1024,13 +1032,14 @@ function PlaygroupGuestCard({
             variant={expanded ? 'neon' : 'glass'}
             onClick={onToggleExpand}
           >
-            {expanded ? 'Done' : 'Decks, stats & edit'}
+            {expanded ? 'Done' : 'Share, decks & edit'}
           </Button>
         </div>
       </div>
 
       {expanded ? (
         <div className="border-muted/15 mt-4 space-y-4 border-t pt-4">
+          <GuestInvite guest={guest} token={token} />
           {stats.gamesPlayed > 0 ? (
             <div>
               <p className="text-muted mb-2 text-xs font-medium tracking-wider uppercase">

@@ -1,5 +1,5 @@
-import type { AccountPatch } from './event-store.js';
-import { and, asc, desc, eq, inArray, isNull, like, or, sql } from 'drizzle-orm';
+import type { AccountPatch, GuestClaim } from './event-store.js';
+import { and, gt, asc, desc, eq, inArray, isNull, like, or, sql } from 'drizzle-orm';
 import { getDb } from '../db/client.js';
 import {
   authChallenges,
@@ -2974,6 +2974,40 @@ export class PostgresEventStore implements EventStore {
     return rows.map(mapGuestProfile);
   }
 
+  async issueGuestClaim(id: string, digest: string, expiresAt: Date) {
+    const [guest] = await getDb().update(guestProfiles)
+      .set({ claimDigest: digest, claimExpiresAt: expiresAt })
+      .where(and(eq(guestProfiles.id, id), isNull(guestProfiles.linkedUserAccountId), isNull(guestProfiles.archivedAt)))
+      .returning({ id: guestProfiles.id });
+    if (!guest) throw new GuestProfileNotFoundError();
+  }
+
+  async claimGuest(input: GuestClaim) {
+    return getDb().transaction(async tx => {
+      const [guest] = await tx.update(guestProfiles).set({
+        linkedUserAccountId: input.accountId, claimDigest: null, claimExpiresAt: null, updatedAt: input.now,
+      }).where(and(
+        eq(guestProfiles.id, input.guestId), eq(guestProfiles.playgroupId, input.playgroupId),
+        isNull(guestProfiles.linkedUserAccountId), isNull(guestProfiles.archivedAt),
+        input.digest ? and(eq(guestProfiles.claimDigest, input.digest), gt(guestProfiles.claimExpiresAt, input.now)) : undefined,
+      )).returning();
+      if (!guest) throw new GuestProfileNotFoundError();
+      if (input.adjusted && input.previous) {
+        const [updated] = await tx.update(userAccounts)
+          .set({ previousResults: input.adjusted, updatedAt: input.now })
+          .where(and(eq(userAccounts.id, input.accountId), eq(userAccounts.previousResults, input.previous)))
+          .returning({ id: userAccounts.id });
+        if (!updated) throw new GuestProfileNotFoundError();
+      }
+      await tx.update(gameRecordParticipants).set({ userAccountId: input.accountId }).where(and(
+        eq(gameRecordParticipants.guestProfileId, guest.id), isNull(gameRecordParticipants.userAccountId),
+        inArray(gameRecordParticipants.gameRecordId, tx.select({ id: gameRecords.id }).from(gameRecords)
+          .where(and(eq(gameRecords.playgroupId, guest.playgroupId), eq(gameRecords.source, 'PODYGUARD')))),
+      ));
+      return mapGuestProfile(guest);
+    });
+  }
+
   async updateGuestProfile(
     id: string,
     patch: {
@@ -2989,6 +3023,8 @@ export class PostgresEventStore implements EventStore {
         ...(patch.displayName === undefined
           ? {}
           : { displayName: patch.displayName }),
+        ...(patch.displayName !== undefined || patch.archivedAt !== undefined
+          ? { claimDigest: null, claimExpiresAt: null } : {}),
         ...(patch.linkedUserAccountId === undefined
           ? {}
           : { linkedUserAccountId: patch.linkedUserAccountId }),
@@ -3041,6 +3077,8 @@ export class PostgresEventStore implements EventStore {
       const [updated] = await tx
         .update(guestProfiles)
         .set({
+          claimDigest: null,
+          claimExpiresAt: null,
           linkedUserAccountId:
             target.linkedUserAccountId ?? source.linkedUserAccountId,
           lastSeenAt:
@@ -3223,6 +3261,10 @@ export class PostgresEventStore implements EventStore {
         )
         .limit(1);
       const now = new Date();
+      if (existing && input.sourceType === 'LOCAL_PLAY') {
+        const seats = await tx.select().from(gameRecordParticipants).where(eq(gameRecordParticipants.gameRecordId, existing.id));
+        return mapGameRecord(existing, seats);
+      }
       let recordRow: typeof gameRecords.$inferSelect;
       if (existing) {
         const [updated] = await tx
@@ -3268,6 +3310,20 @@ export class PostgresEventStore implements EventStore {
         recordRow = inserted;
       }
 
+      if (input.sourceType === 'LOCAL_PLAY') {
+        for (const seat of input.participants) {
+          if (seat.guestProfileId) {
+            const [guest] = await tx.update(guestProfiles).set({ lastSeenAt: now })
+              .where(and(eq(guestProfiles.id, seat.guestProfileId), eq(guestProfiles.playgroupId, input.playgroupId!)))
+              .returning({ linked: guestProfiles.linkedUserAccountId });
+            if (!guest) throw new GuestProfileNotFoundError();
+            seat.userAccountId = guest.linked;
+          }
+          if (seat.savedDeckProfileId) await tx.update(savedDeckProfiles).set({
+            lastUsedAt: now, timesUsed: sql`${savedDeckProfiles.timesUsed} + 1`,
+          }).where(eq(savedDeckProfiles.id, seat.savedDeckProfileId));
+        }
+      }
       const participantRows =
         input.participants.length > 0
           ? await tx
@@ -3767,6 +3823,8 @@ function mapGuestProfile(
     id: row.id,
     playgroupId: row.playgroupId,
     displayName: row.displayName,
+    claimDigest: row.claimDigest,
+    claimExpiresAt: row.claimExpiresAt,
     linkedUserAccountId: row.linkedUserAccountId ?? null,
     archivedAt: row.archivedAt ?? null,
     lastSeenAt: row.lastSeenAt ?? null,
@@ -3822,7 +3880,7 @@ async function loadGameRecordsWithParticipants(
   if (rows.length === 0) return [];
   const recordIds = rows.map((row) => row.id);
   const participantRows = await getDb()
-    .select({ participant: gameRecordParticipants, avatar: userAccounts.avatar })
+    .select({ participant: gameRecordParticipants, resolvedId: userAccounts.id, avatar: userAccounts.avatar })
     .from(gameRecordParticipants)
     .leftJoin(guestProfiles, eq(guestProfiles.id, gameRecordParticipants.guestProfileId))
     .leftJoin(userAccounts, eq(userAccounts.id, sql`coalesce(${gameRecordParticipants.userAccountId}, ${guestProfiles.linkedUserAccountId})`))
@@ -3832,9 +3890,9 @@ async function loadGameRecordsWithParticipants(
     string,
     HistoryParticipant[]
   >();
-  for (const { participant: p, avatar } of participantRows) {
+  for (const { participant: p, resolvedId, avatar } of participantRows) {
     const list = byRecord.get(p.gameRecordId) ?? [];
-    list.push({ ...p, avatar: avatar ?? undefined });
+    list.push({ ...p, userAccountId: p.userAccountId ?? resolvedId, avatar: avatar ?? undefined });
     byRecord.set(p.gameRecordId, list);
   }
   return rows.map((row) => mapGameRecord(row, byRecord.get(row.id) ?? []));

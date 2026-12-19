@@ -146,17 +146,37 @@ export const playgroupRoutes: FastifyPluginAsync = async (app) => {
     }
   });
 
-  app.post('/account/claim-guest', async (request, reply) => {
-    const body = (request.body ?? {}) as { guestProfileId?: unknown };
+  app.post('/playgroups/:playgroupId/guests/:guestId/invite', async (request, reply) => {
+    const { playgroupId, guestId } = request.params as { playgroupId: string; guestId: string };
     try {
-      return await app.events.linkGuestToAccount(
-        bearerToken(request.headers.authorization),
-        typeof body.guestProfileId === 'string' ? body.guestProfileId : '',
-      );
+      return await app.events.inviteGuest(bearerToken(request.headers.authorization), playgroupId, guestId);
     } catch (error) {
       return sendEventError(reply, error);
     }
   });
+
+  for (const action of ['review-guest', 'claim-guest']) {
+    app.post('/account/' + action, async (request, reply) => {
+      const body = (request.body ?? {}) as Record<string, unknown>;
+      try {
+        if (typeof body.guestProfileId !== 'string' || !/^[0-9a-f-]{36}$/i.test(body.guestProfileId) ||
+            (body.included !== undefined && (!Array.isArray(body.included) || !body.included.every(id => typeof id === 'string')))) {
+          throw new InvalidEventInputError('Invalid player link or game selection.');
+        }
+        const token = bearerToken(request.headers.authorization);
+        const input = {
+          guestProfileId: body.guestProfileId,
+          code: typeof body.code === 'string' ? body.code : undefined,
+          revision: typeof body.revision === 'string' ? body.revision : undefined,
+          included: body.included as string[] | undefined,
+        };
+        return action === 'review-guest' ? await app.events.reviewGuestClaim(token, input)
+          : await app.events.linkGuestToAccount(token, input);
+      } catch (error) {
+        return sendEventError(reply, error);
+      }
+    });
+  }
 
   app.get('/playgroups', async (request, reply) => {
     try {

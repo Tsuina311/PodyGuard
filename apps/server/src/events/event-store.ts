@@ -199,7 +199,19 @@ export type StoredPlaygroup = {
   updatedAt: Date;
 };
 
+export type GuestClaim = {
+  guestId: string;
+  playgroupId: string;
+  accountId: string;
+  digest: string | null;
+  now: Date;
+  previous?: NonNullable<StoredUserAccount['previousResults']>;
+  adjusted?: NonNullable<StoredUserAccount['previousResults']>;
+};
+
 export type StoredGuestProfile = {
+  claimDigest?: string | null;
+  claimExpiresAt?: Date | null;
   id: string;
   playgroupId: string;
   displayName: string;
@@ -949,6 +961,8 @@ export interface EventStore {
   deletePlaygroup(id: string): Promise<void>;
   listEventsByPlaygroup(playgroupId: string): Promise<StoredEvent[]>;
 
+  issueGuestClaim(id: string, digest: string, expiresAt: Date): Promise<void>;
+  claimGuest(input: GuestClaim): Promise<StoredGuestProfile>;
   insertGuestProfile(input: {
     playgroupId: string;
     displayName: string;

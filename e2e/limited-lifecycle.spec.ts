@@ -377,7 +377,7 @@ for (const format of [
         expect(decks.reduce((total, deck) => total + deck.wins, 0)).toBe(12);
         expect(decks.reduce((total, deck) => total + deck.losses, 0)).toBe(12);
         await host.goto(`/#/playgroups/${playgroup.id}`);
-        await host.getByRole('button', { name: 'Decks, stats & edit', exact: true }).first().click();
+        await host.getByRole('button', { name: 'Share, decks & edit', exact: true }).first().click();
         const deckStats = host.getByRole('region', { name: 'Limited deck stats' });
         await expect(deckStats.getByText('Traditional Draft 1', { exact: true })).toBeVisible();
         await expect(deckStats.getByText(/3 matches · \dW · \dL · 0D/)).toBeVisible();

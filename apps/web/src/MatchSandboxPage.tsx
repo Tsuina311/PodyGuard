@@ -7,13 +7,12 @@ import {
   poolLabel,
   type PublicParticipant,
 } from '@podyguard/shared';
-import {
-  loadAccountToken,
-  recordLocalPlaygroupGame,
-} from './api';
+import { loadAccountSession } from './api';
+import { queueGame } from './quick-history';
 import {
   loadMatchConfig,
   matchPlayers,
+  newGameId,
   replayMatchConfig,
   saveMatchConfig,
   trackerStorageKey,
@@ -39,6 +38,7 @@ export function MatchSandboxPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [config, setConfig] = useState<MatchConfig>(() => loadMatchConfig());
+  const [legacyId] = useState(newGameId);
   const [gameKey, setGameKey] = useState(0);
   const [promptRearrange, setPromptRearrange] = useState(false);
   const players = useMemo(() => matchPlayers(config), [config]);
@@ -111,43 +111,30 @@ export function MatchSandboxPage() {
           setPromptRearrange(true);
           setGameKey((value) => value + 1);
         }}
-        onFinish={async (winnerId, durationSeconds) => {
-          const accountToken = loadAccountToken();
-          if (config.playgroupId && accountToken) {
-            try {
-              await recordLocalPlaygroupGame(accountToken, config.playgroupId, {
-                clientGameId: `${trackerStorageKey(config)}:${String(gameKey)}`,
-                gameMode: config.gameMode,
-                rulesFormat: config.rulesFormat,
-                poolId: config.poolId,
-                durationSeconds,
-                seats: players.map((player, index) => {
-                  const identity = config.seatIdentities?.[index] ?? undefined;
-                  const primaryCommander = player.commanders[0];
-                  const isWinner = Boolean(winnerId && player.id === winnerId);
-                  return {
-                    guestProfileId: identity?.guestProfileId,
-                    userAccountId: identity?.userAccountId,
-                    savedDeckProfileId: identity?.savedDeckProfileId,
-                    displayName: player.name,
-                    commanderName: primaryCommander?.name,
-                    commanderScryfallId:
-                      primaryCommander?.oracleId || primaryCommander?.cardId,
-                    bracket:
-                      identity?.bracket ?? bracketFromPoolId(config.poolId),
-                    resultType: winnerId
-                      ? isWinner
-                        ? 'WIN'
-                        : 'LOSS'
-                      : 'COMPLETED_NO_WINNER',
-                    placement: isWinner ? 1 : undefined,
-                  };
-                }),
-              });
-            } catch {
-              /* Do not block leaving the local tracker if offline */
-            }
-          }
+        onLocalResult={(seats, durationSeconds) => {
+          if (!config.playgroupId) return;
+          const owner = config.historyOwnerId ?? loadAccountSession()?.account.id;
+          if (!owner) return;
+          queueGame(owner, config.playgroupId, {
+            clientGameId: config.clientGameId ?? legacyId,
+            gameMode: config.gameMode, rulesFormat: config.rulesFormat, poolId: config.poolId,
+            durationSeconds, endedAt: new Date().toISOString(),
+            seats: seats.map(player => {
+              const index = players.findIndex(original => original.id === player.id);
+              const identity = config.seatIdentities?.[index];
+              const primary = player.commanders[0];
+              return {
+                userAccountId: identity?.userAccountId,
+                guestProfileId: identity?.guestProfileId, savedDeckProfileId: identity?.savedDeckProfileId,
+                displayName: player.name, commanderName: primary?.name,
+                commanderScryfallId: primary?.oracleId || primary?.cardId,
+                bracket: identity?.bracket ?? bracketFromPoolId(config.poolId),
+                resultType: player.won ? 'WIN' : 'LOSS', placement: player.won ? 1 : undefined,
+              };
+            }),
+          });
+        }}
+        onFinish={async () => {
           forgetActiveMatch('/match');
           void navigate('/');
         }}

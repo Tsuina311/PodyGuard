@@ -1355,14 +1355,6 @@ export function deleteMyAccount(token: string) {
   });
 }
 
-export function claimGuestHistory(token: string, guestProfileId: string) {
-  return request<{ guest: GuestProfile }>('/account/claim-guest', {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${token}` },
-    body: JSON.stringify({ guestProfileId }),
-  });
-}
-
 export function listMyPlaygroups(token: string) {
   return request<{ playgroups: Playgroup[] }>('/playgroups', {
     headers: { Authorization: `Bearer ${token}` },

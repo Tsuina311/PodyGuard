@@ -1,3 +1,4 @@
+import { historyChanged, pendingGames, syncGames } from './quick-history';
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode, type Ref } from 'react';
 import { Link, useLocation, useNavigate, useNavigationType } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -153,6 +154,16 @@ export function HomePage() {
 
   // Account & Playgroup state for authenticated hosts
   const [accountSession] = useState(() => loadAccountSession());
+  const [pending, setPending] = useState(pendingGames);
+  useEffect(() => {
+    const refresh = () => setPending(pendingGames());
+    window.addEventListener(historyChanged, refresh);
+    window.addEventListener('storage', refresh);
+    return () => {
+      window.removeEventListener(historyChanged, refresh);
+      window.removeEventListener('storage', refresh);
+    };
+  }, []);
   const [playgroups, setPlaygroups] = useState<Playgroup[]>([]);
   const [selectedPlaygroupId, setSelectedPlaygroupId] = useState<string | null>(null);
   const [playgroupStatus, setPlaygroupStatus] = useState<'loading' | 'ready' | 'unavailable'>(
@@ -203,6 +214,7 @@ export function HomePage() {
   }, [accountSession?.token]);
 
   async function onChoosePlaygroup(pgId: string | null) {
+    setSelectedLocalGuestIds([]);
     setSelectedPlaygroupId(pgId);
     chosenGroup.current = pgId;
     setPlaygroupOverview(null);
@@ -358,11 +370,18 @@ export function HomePage() {
     const chosenGuests = (playgroupOverview?.guests ?? []).filter((g) =>
       selectedLocalGuestIds.includes(g.guest.id),
     );
+    const includeMe = accountSession && selectedPlaygroupId && selectedLocalGuestIds.includes('me') &&
+      !chosenGuests.some(entry => entry.guest.linkedUserAccountId === accountSession.account.id);
+    const chosenCount = chosenGuests.length + (includeMe ? 1 : 0);
     const seatCount =
-      chosenGuests.length >= 2
-        ? seatCountForMode(playResolved.gameMode, chosenGuests.length)
+      chosenCount >= 2
+        ? seatCountForMode(playResolved.gameMode, chosenCount)
         : trackerSeats;
-    const returningToSetup = resumeSetup;
+    if (chosenCount > seatCount) {
+      setError('Too many saved players for this format.');
+      return;
+    }
+    const returningToSetup = resumeSetup && !chosenCount && (!config.historyOwnerId || config.historyOwnerId === accountSession?.account.id);
     const names = defaultSeatNames(Math.max(seatCount, 8)).map(
       (name, index) => returningToSetup ? config.names[index] ?? name : name,
     );
@@ -371,6 +390,7 @@ export function HomePage() {
     );
     const seatIdentities: Array<{
       guestProfileId?: string;
+      userAccountId?: string;
       savedDeckProfileId?: string;
       bracket?: number;
     } | null> = Array.from({ length: Math.max(seatCount, 8) }, () => null);
@@ -409,6 +429,10 @@ export function HomePage() {
       }
     }
 
+    if (includeMe && accountSession) {
+      names[chosenGuests.length] = accountSession.account.displayName;
+      seatIdentities[chosenGuests.length] = { userAccountId: accountSession.account.id };
+    }
     saveMatchConfig({
       ...config,
       gameMode: playResolved.gameMode,
@@ -418,8 +442,9 @@ export function HomePage() {
       names,
       commanders,
       playgroupId:
-        chosenGuests.length > 0 ? (selectedPlaygroupId ?? undefined) : returningToSetup ? config.playgroupId : undefined,
-      seatIdentities: chosenGuests.length > 0 ? seatIdentities : returningToSetup ? config.seatIdentities : undefined,
+        chosenCount > 0 ? (selectedPlaygroupId ?? undefined) : returningToSetup ? config.playgroupId : undefined,
+      historyOwnerId: chosenCount ? accountSession?.account.id : returningToSetup ? config.historyOwnerId : undefined,
+      seatIdentities: chosenCount > 0 ? seatIdentities : returningToSetup ? config.seatIdentities : undefined,
     });
     void navigate('/match-config');
   }
@@ -646,6 +671,10 @@ export function HomePage() {
   return (
     <>
       <ThemeToggleCorner onActiveMatchChange={() => setOngoingMatch(activeMatchPath())} />
+      {pending > 0 && <p role="status" className="mb-3 rounded-xl border border-warning/40 p-3 text-xs">
+        {pending} Quick Play {pending === 1 ? 'result' : 'results'} waiting to sync. Keep this browser’s data until saved.
+        <button className="ml-2 text-neon underline" onClick={() => void syncGames()}>Retry</button>
+      </p>}
       <header className="mb-1">
         <h1 className="font-display text-3xl leading-[1.05] font-bold tracking-tight text-balance sm:text-4xl">
           {t('home.taglineBefore')}{' '}
@@ -775,12 +804,29 @@ export function HomePage() {
             </p>
           )}
           {steps.seats && <SlideReveal>
-          {playgroupOverview && playgroupOverview.guests.length > 0 ? (
+          {accountSession && playgroups.length > 0 && (playgroups.length > 1 || !playgroupOverview) && (
+            <label className="mb-3 block text-xs text-muted">Quick Play group
+              <select className="mt-1 h-11 w-full rounded-lg border border-muted/30 bg-void px-3 text-base text-ink"
+                value={selectedPlaygroupId ?? ''} onChange={event => void onChoosePlaygroup(event.target.value || null)}>
+                <option value="">No playgroup</option>
+                {playgroups.map(group => <option key={group.id} value={group.id}>{group.name}</option>)}
+              </select>
+            </label>
+          )}
+          {playgroupOverview && accountSession ? (
             <div className="border-muted/20 bg-void/40 mb-4 rounded-xl border p-3">
               <p className="text-muted mb-2 text-xs font-medium tracking-wider uppercase">
                 Recent players · {playgroupOverview.playgroup.name}
               </p>
+              <p className="mb-2 text-xs text-muted">Pick saved players to share results. Linked accounts sync automatically. Guests can claim later.</p>
               <div className="flex flex-wrap gap-1.5">
+                {!playgroupOverview.guests.some(row => row.guest.linkedUserAccountId === accountSession.account.id) && (
+                  <button type="button" aria-pressed={selectedLocalGuestIds.includes('me')}
+                    className="rounded-xl border border-neon/40 px-2.5 py-1.5 text-xs aria-pressed:bg-neon/20"
+                    onClick={() => toggleLocalGuestSelection('me')}>
+                    {selectedLocalGuestIds.includes('me') ? '☑ ' : '☐ '}Me · {accountSession.account.displayName}
+                  </button>
+                )}
                 {playgroupOverview.guests.map(({ guest, savedDecks }) => {
                   const checked = selectedLocalGuestIds.includes(guest.id);
                   const pref =
@@ -799,7 +845,7 @@ export function HomePage() {
                     >
                       <span className="block">
                         {checked ? '☑ ' : '☐ '}
-                        {guest.displayName}
+                        {guest.displayName}{guest.linkedUserAccountId ? ' · Linked' : ''}
                       </span>
                       {playCommander && pref?.commanderName ? (
                         <span className="text-muted/80 block text-[10px]">

@@ -41,10 +41,17 @@ export const GAME_RESULT_TYPES = [
 
 export type GameResultType = (typeof GAME_RESULT_TYPES)[number];
 
-export const PLAYER_AVATARS = [
+export const NEON_AVATARS = [
   'initial', 'fox', 'sentinel', 'specter', 'owl', 'goblin',
   'elf', 'merfolk', 'skeleton', 'vampire', 'dragon', 'angel',
 ] as const;
+export const PAINTED_AVATARS = [
+  'archivist', 'instigator', 'countermage', 'tidekeeper',
+  'opportunist', 'cultivator', 'timekeeper', 'guardian',
+  'elegist', 'stitcher', 'socialite', 'hoarder',
+  'swarmmaster', 'duelist', 'captain',
+] as const;
+export const PLAYER_AVATARS = [...NEON_AVATARS, ...PAINTED_AVATARS] as const;
 export type AvatarId = (typeof PLAYER_AVATARS)[number];
 
 export type UserAccount = {
@@ -64,6 +71,14 @@ export type Playgroup = {
   guestIdentityVerification: GuestIdentityVerification;
   createdAt: string;
   updatedAt: string;
+};
+
+export type GuestClaimPreview = {
+  guestName: string;
+  playgroupName: string;
+  revision: string;
+  previous?: import('./mythic-totals').PreviousResults;
+  games: Array<{ id: string; date: string; mode: string; result: GameResultType; commander?: string }>;
 };
 
 export type GuestProfile = {
@@ -480,10 +495,10 @@ export function deriveStatsForIdentity(
       ) {
         continue;
       }
-      const otherKey = other.guestProfileId
-        ? `guest:${other.guestProfileId}`
-        : other.userAccountId
-          ? `user:${other.userAccountId}`
+      const otherKey = other.userAccountId
+        ? `user:${other.userAccountId}`
+        : other.guestProfileId
+          ? `guest:${other.guestProfileId}`
           : `name:${other.displayNameSnapshot.toLowerCase()}`;
       if (seenCoPlayersInGame.has(otherKey)) {
         continue;

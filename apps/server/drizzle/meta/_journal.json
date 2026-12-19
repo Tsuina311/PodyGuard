@@ -288,6 +288,13 @@
       "when": 1797598800000,
       "tag": "0040_player_avatar",
       "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1797685200000,
+      "tag": "0041_guest_claims",
+      "breakpoints": true
     }
   ]
 }
