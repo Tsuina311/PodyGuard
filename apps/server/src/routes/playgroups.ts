@@ -72,6 +72,23 @@ export const playgroupRoutes: FastifyPluginAsync = async (app) => {
     }
   });
 
+  app.get('/account/history/cleanup', async (request, reply) => {
+    try {
+      reply.header('Cache-Control', 'no-store');
+      return await app.events.reviewHistoryCleanup(bearerToken(request.headers.authorization));
+    } catch (error) {
+      return sendEventError(reply, error);
+    }
+  });
+
+  app.post('/account/history/cleanup', async (request, reply) => {
+    try {
+      return await app.events.removePersonalHistory(bearerToken(request.headers.authorization), request.body);
+    } catch (error) {
+      return sendEventError(reply, error);
+    }
+  });
+
   app.put('/account/history/previous', async (request, reply) => {
     try {
       const body = request.body as { results?: unknown } | undefined;

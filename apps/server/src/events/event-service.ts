@@ -93,7 +93,7 @@ import {
   currentEventRound,
 } from '@podyguard/shared';
 import { acceptClaim, inviteGuest, prepareClaim, type ClaimRequest } from './guest-claims.js';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { EventManagementForbiddenError } from '../authorization/index.js';
 import {
   InvalidAccountSessionError,
@@ -135,6 +135,7 @@ import {
   assertPlaygroupName,
   AuthChallengeInvalidError,
   AuthChallengeRateLimitedError,
+  personalHistoryRecords,
   buildAccountDashboard,
   buildPlaygroupOverview,
   getJoinGuestDecksForEvent,
@@ -4339,6 +4340,44 @@ export class EventService {
       await this.store.updateUserAccount(account.id, { previousResults: { gamesPlayed, wins, losses, draws } });
     }
     return { ok: true };
+  }
+
+  // Developer mode controls discoverability only. Limit every operation to the
+  // signed-in account and derive eligible games from the same query as its stats.
+  async reviewHistoryCleanup(token: string) {
+    const account = await requireAuthenticatedAccount(this.store, this.identity, token);
+    const guests = await this.store.listGuestProfilesByLinkedUser(account.id);
+    const games = await personalHistoryRecords(this.store, account, guests.map(g => g.id));
+    const revision = createHash('sha256').update(JSON.stringify([
+      account.id, games.map(game => game.id).sort(), account.previousResults, account.mythicTotals,
+    ])).digest('hex');
+    return { accountId: account.id, games, revision, hasTotals: Boolean(account.previousResults || Object.keys(account.mythicTotals ?? {}).length) };
+  }
+
+  async removePersonalHistory(token: string, body: unknown) {
+    const input = (body ?? {}) as { revision?: unknown; ids?: unknown; clearTotals?: unknown; confirm?: unknown };
+    if (input.confirm !== 'DELETE' || typeof input.clearTotals !== 'boolean' || !Array.isArray(input.ids) ||
+        !input.ids.every(id => typeof id === 'string') || (!input.ids.length && !input.clearTotals)) {
+      throw new InvalidEventInputError('Confirm which history to remove.');
+    }
+    const { accountId, games, revision } = await this.reviewHistoryCleanup(token);
+    const ids = new Set(input.ids);
+    const selected = games.filter(game => ids.has(game.id));
+    if (input.revision !== revision || selected.length !== ids.size ||
+        (input.clearTotals && selected.length !== games.length)) {
+      throw new InvalidEventInputError('History changed. Reopen cleanup to review your games.');
+    }
+    const shared: string[] = [];
+    const imported: string[] = [];
+    for (const game of selected) {
+      if (game.source === 'MYTHIC_TOOLS' && game.sourceType === 'MANUAL' && game.sourceId.startsWith(accountId + ':')) {
+        imported.push(game.id);
+      } else {
+        shared.push(game.id);
+      }
+    }
+    await this.store.removePersonalHistory(accountId, shared, imported, input.clearTotals);
+    return { removed: selected.length };
   }
 
   async removeMythicGames(token: string) {

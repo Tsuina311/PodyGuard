@@ -386,6 +386,18 @@ function applyDeckHistory(stats: DerivedStats, decks: NonNullable<DerivedStats['
   stats.mostUsedCommanders.sort((a, b) => b.games - a.games || b.wins - a.wins);
 }
 
+export async function personalHistoryRecords(store: EventStore, account: StoredUserAccount, linkedGuestIds: string[]) {
+  const records = await store.listGameRecordsForIdentity({
+    personalHistoryFor: account.id,
+    userAccountIds: [account.id],
+    guestProfileIds: linkedGuestIds,
+  });
+  // Stores resolve linked guests on read. A direct seat attribution takes precedence.
+  return records.filter(record =>
+    record.participants.some(seat => seat.userAccountId === account.id),
+  ).map(toPublicGameRecord);
+}
+
 export async function buildAccountDashboard(
   store: EventStore,
   account: StoredUserAccount,
@@ -401,15 +413,7 @@ export async function buildAccountDashboard(
     store.listPlaygroupsByOwner(account.id),
     store.listGuestProfilesByLinkedUser(account.id),
   ]);
-  const linkedGuestIds = linkedGuests.map((g) => g.id);
-  const records = await store.listGameRecordsForIdentity({
-    userAccountIds: [account.id],
-    guestProfileIds: linkedGuestIds,
-  });
-  // Stores resolve linked guests on read. A direct seat attribution takes precedence.
-  const publicRecords = records.filter(record =>
-    record.participants.some(seat => seat.userAccountId === account.id),
-  ).map(toPublicGameRecord);
+  const publicRecords = await personalHistoryRecords(store, account, linkedGuests.map(g => g.id));
   const limitedSessions = await findHistoryLimitedSessions(store, publicRecords);
   const target = { userAccountIds: [account.id] };
   const stats = deriveStatsForIdentity(publicRecords, target, undefined, limitedSessions);

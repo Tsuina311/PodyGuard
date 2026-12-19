@@ -139,6 +139,23 @@ describe('persistent identity, playgroups, saved guests, and game history', () =
     await save('two');
     expect((await dashboard(friend.token)).stats.gamesPlayed).toBe(5);
     expect((await dashboard(host.token)).stats.gamesPlayed).toBe(2);
+
+    // Removing a claimed game is personal, even after its original host syncs again.
+    const cleanup = '/account/history/cleanup';
+    const reviewCleanup = async () => (await app.inject({ method: 'GET', url: cleanup, headers: theirs })).json();
+    const snapshot = await reviewCleanup();
+    const remove = (ids: string[]) => app.inject({ method: 'POST', url: cleanup, headers: theirs,
+      payload: { ids, revision: snapshot.revision, confirm: 'DELETE', clearTotals: false } });
+    expect((await remove(['not-my-game'])).statusCode).toBe(400);
+    expect((await remove([games[0].id])).statusCode).toBe(200);
+    await save('one');
+    const cleaned = await dashboard(friend.token);
+    expect(cleaned.stats).toMatchObject(previous);
+    expect(cleaned.stats.previousResults).toEqual(me.stats.previousResults);
+    expect(cleaned.recentGames).toHaveLength(1);
+    expect((await dashboard(host.token)).stats.gamesPlayed).toBe(2);
+    expect((await app.inject({ method: 'GET', url, headers })).json().overview.recordedGamesCount).toBe(2);
+    expect((await remove([cleaned.recentGames[0].id])).statusCode).toBe(400);
   });
 
   it('uses the previous record once and restores deck details when it is cleared', async () => {
@@ -164,6 +181,39 @@ describe('persistent identity, playgroups, saved guests, and game history', () =
     expect(account.recentGames).toEqual([]);
     expect((await save(null)).statusCode).toBe(200);
     expect((await dashboard()).stats).toMatchObject({ gamesPlayed: 4, wins: 1, losses: 2, draws: 1 });
+  });
+
+  it('requires a reviewed, confirmed full reset and only deletes the caller’s private imports and totals', async () => {
+    const host = await loginHost('cleanup@example.com', 'Alex');
+    const other = await loginHost('unrelated@example.com', 'Sam');
+    const headers = { authorization: 'Bearer ' + host.token };
+    const theirs = { authorization: 'Bearer ' + other.token };
+    const url = '/account/history/cleanup';
+    const snapshot = async (auth = headers) => (await app.inject({ method: 'GET', url, headers: auth })).json();
+    expect((await app.inject({ method: 'GET', url })).statusCode).toBe(401);
+    const game = { id: 'mythic-1', startedAt: '2026-01-01T10:00:00Z', endedAt: '2026-01-01T11:00:00Z',
+      seats: ['Alex', 'Sam'].map((name, i) => ({ name, deck: '', commander: '', mine: !i, won: !i })) };
+    for (const auth of [headers, theirs]) {
+      await app.inject({ method: 'POST', url: '/account/history/mythic', headers: auth,
+        payload: { games: [game], confirm: true } });
+    }
+    await app.inject({ method: 'PUT', url: '/account/history/previous', headers,
+      payload: { results: { gamesPlayed: 4, wins: 3, losses: 1, draws: 0 } } });
+    await app.inject({ method: 'PUT', url: '/account/history/mythic/totals', headers,
+      payload: { commander: 'Kibo', format: 'commander', wins: 1, losses: 0, draws: 0 } });
+    const { games, revision, hasTotals } = await snapshot();
+    expect(hasTotals).toBe(true);
+    expect(games).toHaveLength(1);
+    const remove = (ids: string[], confirm: string) => app.inject({ method: 'POST', url, headers,
+      payload: { ids, revision, clearTotals: true, confirm } });
+    expect((await remove([(await snapshot(theirs)).games[0].id], 'DELETE')).statusCode).toBe(400);
+    expect((await remove([], 'DELETE')).statusCode).toBe(400);
+    expect((await remove([games[0].id], 'NO')).statusCode).toBe(400);
+    expect((await remove([games[0].id], 'DELETE')).statusCode).toBe(200);
+    expect(await snapshot()).toMatchObject({ games: [], hasTotals: false });
+    expect((await snapshot(theirs)).games).toHaveLength(1);
+    const dashboard = (await app.inject({ method: 'GET', url: '/account/me', headers })).json();
+    expect(dashboard.stats).toMatchObject({ gamesPlayed: 0, wins: 0 });
   });
 
   describe('TESTS — AUTH', () => {

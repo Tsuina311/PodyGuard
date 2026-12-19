@@ -1,5 +1,5 @@
 import type { AccountPatch, GuestClaim } from './event-store.js';
-import { and, gt, asc, desc, eq, inArray, isNull, like, or, sql } from 'drizzle-orm';
+import { and, gt, asc, desc, eq, inArray, notInArray, isNull, like, or, sql } from 'drizzle-orm';
 import { getDb } from '../db/client.js';
 import {
   authChallenges,
@@ -9,6 +9,7 @@ import {
   challengePackVersions,
   gameRecords,
   gameRecordParticipants,
+  personalHistoryRemovals,
   guestProfiles,
   matchHistory,
   matchHistoryMembers,
@@ -3237,6 +3238,20 @@ export class PostgresEventStore implements EventStore {
     await getDb().delete(savedDeckProfiles).where(eq(savedDeckProfiles.id, id));
   }
 
+  async removePersonalHistory(accountId: string, shared: string[], imported: string[], clearTotals: boolean) {
+    await getDb().transaction(async tx => {
+      if (shared.length) await tx.insert(personalHistoryRemovals)
+        .values(shared.map(gameId => ({ accountId, gameId }))).onConflictDoNothing();
+      if (imported.length) await tx.delete(gameRecords).where(and(
+        inArray(gameRecords.id, imported), eq(gameRecords.source, 'MYTHIC_TOOLS'),
+        eq(gameRecords.sourceType, 'MANUAL'), like(gameRecords.sourceId, accountId + ':%'),
+      ));
+      if (clearTotals) await tx.update(userAccounts)
+        .set({ previousResults: null, mythicTotals: {}, updatedAt: new Date() })
+        .where(eq(userAccounts.id, accountId));
+    });
+  }
+
   async removeMythicGames(accountId: string) {
     await getDb().delete(gameRecords).where(and(
       eq(gameRecords.source, 'MYTHIC_TOOLS'),
@@ -3376,6 +3391,7 @@ export class PostgresEventStore implements EventStore {
   }
 
   async listGameRecordsForIdentity(input: {
+    personalHistoryFor?: string;
     guestProfileIds?: string[];
     userAccountIds?: string[];
   }): Promise<StoredGameRecord[]> {
@@ -3402,7 +3418,12 @@ export class PostgresEventStore implements EventStore {
     const rows = await getDb()
       .select()
       .from(gameRecords)
-      .where(inArray(gameRecords.id, recordIds))
+      .where(and(
+        inArray(gameRecords.id, recordIds),
+        input.personalHistoryFor ? notInArray(gameRecords.id,
+          getDb().select({ id: personalHistoryRemovals.gameId }).from(personalHistoryRemovals)
+            .where(eq(personalHistoryRemovals.accountId, input.personalHistoryFor))) : undefined,
+      ))
       .orderBy(desc(gameRecords.endedAt));
     return loadGameRecordsWithParticipants(rows);
   }

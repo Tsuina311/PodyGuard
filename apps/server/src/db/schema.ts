@@ -7,6 +7,7 @@ import {
   jsonb,
   pgEnum,
   pgTable,
+  primaryKey,
   text,
   timestamp,
   uniqueIndex,
@@ -967,6 +968,12 @@ export const gameRecords = pgTable(
     index('game_records_playgroup_id_idx').on(table.playgroupId),
   ],
 );
+
+// A shared game can be removed from one player's history without changing any seats.
+export const personalHistoryRemovals = pgTable('personal_history_removals', {
+  accountId: uuid('account_id').notNull().references(() => userAccounts.id, { onDelete: 'cascade' }),
+  gameId: uuid('game_id').notNull().references(() => gameRecords.id, { onDelete: 'cascade' }),
+}, table => [primaryKey({ columns: [table.accountId, table.gameId] })]);
 
 export const gameRecordParticipants = pgTable(
   'game_record_participants',

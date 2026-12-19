@@ -93,3 +93,34 @@ test('phone menu opens profile editing and personal history separately from play
   await expect(page.getByText('Demo Friday Friends', { exact: true }).first()).toBeVisible();
   await expect(page.getByText('Import history', { exact: true })).toHaveCount(0);
 });
+
+test('personal cleanup is developer-only and requires explicit confirmation to clear totals', async ({ page, request }) => {
+  const demo = await (await request.get('/test/demo')).json();
+  await prepareApp(page);
+  await page.addInitScript(session => localStorage.setItem('podyguard.account.session', JSON.stringify(session)),
+    { token: demo.token, account: demo.account });
+  let submitted = false;
+  await page.route('**/api/account/history/cleanup', route => {
+    if (route.request().method() === 'POST') {
+      submitted = true;
+      return route.fulfill({ json: { removed: 0 } });
+    }
+    return route.fulfill({ json: { games: [], hasTotals: true, revision: 'demo' } });
+  });
+  await page.goto('/#/history');
+  await expect(page.getByText('Import history', { exact: true })).toBeVisible();
+  const cleanup = page.getByRole('button', { name: 'Clean up history' });
+  await expect(cleanup).toHaveCount(0);
+  await page.getByRole('button', { name: /PodyGuard version/ }).click();
+  await page.getByRole('button', { name: 'Developer mode off' }).click();
+  await page.keyboard.press('Escape');
+  await cleanup.click();
+  await page.getByRole('button', { name: 'Clear entire history' }).click();
+  const confirm = page.getByRole('button', { name: 'Confirm clear history' });
+  await expect(confirm).toBeDisabled();
+  await page.getByLabel('Type DELETE to confirm').fill('DELETE');
+  await expect(confirm).toBeEnabled();
+  await page.getByRole('region', { name: 'Developer history cleanup' }).getByRole('button', { name: 'Cancel' }).click();
+  await expect(cleanup).toBeVisible();
+  expect(submitted).toBe(false);
+});
