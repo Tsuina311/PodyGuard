@@ -1170,6 +1170,10 @@
     "allIdentitiesChecked": "Toutes les identités vérifiées"
   },
   "tracker": {
+    "changeLayout": "Disposition des joueurs",
+    "layoutWide": "Paysage",
+    "layoutPortrait": "Portrait",
+    "layoutTable": "Autour de la table",
     "gameRules": "Règles du jeu",
     "loadingRoles": "Chargement des rôles…",
     "start": "Démarrer",

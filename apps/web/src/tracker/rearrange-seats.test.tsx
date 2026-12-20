@@ -166,7 +166,7 @@ describe('duel board layout', () => {
     expect(board?.className).not.toContain('grid-cols-2');
   });
 
-  it('offers the layout picker for multiplayer seats', async () => {
+  it('replaces portrait with four seats around the table', async () => {
     await startMatch(
       [
         { id: 'ada', name: 'Ada' },
@@ -177,9 +177,16 @@ describe('duel board layout', () => {
       'layout-pod-test',
     );
     fireEvent.click(screen.getByRole('button', { name: 'Change layout' }));
-    fireEvent.click(screen.getByRole('button', { name: /Portrait/ }));
+    expect(screen.queryByRole('button', { name: /Portrait/ })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /Around the table/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Close' }));
-    expect(document.querySelector('[data-board-layout]')?.getAttribute('data-board-layout')).toBe('portrait');
+    const board = document.querySelector('[data-board-layout="table"]');
+    expect(board).toHaveClass('grid-rows-2');
+    const seats = board!.querySelectorAll('[data-seat-id]');
+    expect(seats[0]).toHaveClass('col-start-1', 'row-span-2');
+    expect(seats[1]).toHaveClass('col-start-2', 'row-start-1');
+    expect(seats[2]).toHaveClass('col-start-3', 'row-span-2');
+    expect(seats[3]).toHaveClass('col-start-2', 'row-start-2');
     fireEvent.click(screen.getByRole('button', { name: /^Show seat controls/ }));
     fireEvent.click(screen.getByRole('button', { name: /^Match menu/ }));
     expect(screen.getByRole('button', { name: 'Rearrange seats' })).toBeTruthy();

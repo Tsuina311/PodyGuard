@@ -369,7 +369,7 @@ describe('duel menu positions', () => {
     expect(wide.compareDocumentPosition(portrait) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(has(choices, 'grid-cols-2')).toBe(true);
     expect(has(choices, 'grid-rows-2')).toBe(false);
-    expect(has(wide.querySelector('.grid'), 'grid-rows-2')).toBe(true);
+    expect(has(wide.querySelector('.grid'), 'grid-cols-2')).toBe(true);
     expect(has(portrait.querySelector('.grid'), 'grid-cols-2')).toBe(true);
 
     fireEvent.click(portrait);
@@ -377,12 +377,11 @@ describe('duel menu positions', () => {
     expect(has(wide.parentElement, 'grid-cols-1')).toBe(true);
     expect(has(wide.parentElement, 'grid-rows-2')).toBe(true);
     expect(has(wide.parentElement, 'grid-cols-2')).toBe(false);
-    expect(tokens(wide.querySelector('span')).join(' ')).toContain('aspect-[2/1]');
-    expect(has(wide.querySelector('span'), 'w-44')).toBe(true);
+    expect(has(wide.querySelector('.grid'), 'aspect-[2/1]')).toBe(true);
     const bars = wide.querySelectorAll('.grid > span');
-    expect(has(bars[0], 'row-start-2')).toBe(true);
-    expect(has(bars[1], 'row-start-1')).toBe(true);
-    expect(tokens(portrait.querySelector('span')).join(' ')).toContain('aspect-[1/2]');
+    expect(has(bars[0], 'col-start-2')).toBe(true);
+    expect(has(bars[1], 'col-start-1')).toBe(true);
+    expect(has(portrait.querySelector('.grid'), 'aspect-[1/2]')).toBe(true);
     expect(has(portrait.querySelector('.grid'), 'grid-rows-2')).toBe(true);
 
     fireEvent.click(wide);

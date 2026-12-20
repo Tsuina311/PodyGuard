@@ -270,7 +270,7 @@ for (const mode of ['Duel', 'Multiplayer']) {
     await page.getByTitle('Match menu', { exact: true }).click();
     const menu = page.getByRole('dialog', { name: 'Match menu', exact: true });
     await menu.getByRole('button', { name: 'Change layout', exact: true }).click();
-    await menu.getByRole('button', { name: /^Portrait/ }).click();
+    await menu.getByRole('button', { name: mode === 'Duel' ? /^Portrait/ : /^Around the table/ }).click();
     await menu.getByRole('button', { name: 'Close', exact: true }).click();
     await page.getByTitle('Show seat controls', { exact: true }).click();
     await expect.poll(() => seats.evaluateAll(cards => cards.every(card => {

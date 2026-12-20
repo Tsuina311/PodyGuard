@@ -149,6 +149,9 @@ import {
   duelSeatFacing,
   facingClass,
   playerDialogTurnClass,
+  playerCardFaceClass,
+  rotateFacing,
+  tableSeats,
   sidewaysFacing,
   type PlayerFacing,
   duelSeatPlaceClass,
@@ -595,9 +598,8 @@ export function TrackerView({
     if (!persist) {
       return 'wide';
     }
-    return readStored(`${storageKey}:board-layout`) === 'portrait'
-      ? 'portrait'
-      : 'wide';
+    const saved = readStored(`${storageKey}:board-layout`);
+    return saved === 'portrait' || saved === 'table' ? saved : 'wide';
   });
   useEffect(() => {
     if (!persist) {
@@ -1013,11 +1015,11 @@ export function TrackerView({
         document.body,
       )
     : null;
-  const layoutChoices = duelBoardLayouts(state.players.length);
+  const layoutChoices = duelBoardLayouts(state.players.length, sharedLifeBoard);
   const activeBoardLayout = layoutChoices.includes(boardLayout)
     ? boardLayout
-    : 'wide';
-  const podLandscape = !duelBoard && activeBoardLayout === 'wide';
+    : boardLayout === 'portrait' && layoutChoices.includes('table') ? 'table' : 'wide';
+  const podLandscape = !duelBoard && activeBoardLayout !== 'portrait';
   const podTurned = !duelBoard && podLandscape !== landscape;
   const lifeEntryPlayerIndex = lifeEntry
     ? state.players.findIndex((player) => player.id === lifeEntry.playerId)
@@ -1025,6 +1027,7 @@ export function TrackerView({
 
   const playerFacing = new Map(state.players.map((player, index): [string, PlayerFacing] => {
     if (duelBoard) return [player.id, duelSeatFacing(activeBoardLayout, index, !landscape)];
+    if (activeBoardLayout === 'table') return [player.id, tableSeats[index]!.facing];
     const facesAway = podLandscape && seatFacesAway(
       state.players.length, index, seatLayout,
       { archenemy: archenemyBoard, archenemyId: state.archenemyId, playerId: player.id },
@@ -1035,7 +1038,7 @@ export function TrackerView({
   // The pod board itself can turn. Portaled dialogs must apply that turn too.
   function viewportFacing(playerId: string): PlayerFacing {
     const facing = playerFacing.get(playerId) ?? 0;
-    return podTurned ? (facing === 180 ? -90 : 90) : facing;
+    return podTurned ? rotateFacing(facing, 90) : facing;
   }
 
   const dungeonFacing = dungeonPlayer ? viewportFacing(dungeonPlayer.id) : 0;
@@ -1940,6 +1943,7 @@ export function TrackerView({
                 archenemyBoard &&
                   player.id === state.archenemyId &&
                   podLandscape && 'col-span-3',
+                activeBoardLayout === 'table' && tableSeats[index]!.place,
                 seatPlacementClass(state.players.length, index, seatLayout, duelBoard ? undefined : podLandscape),
                 // Shared life floats above the grid; seats pass taps through to it
                 // except on chrome, which stacks above so designations still work.
@@ -1963,7 +1967,10 @@ export function TrackerView({
                   target={damageTarget}
                   opponent={damageSources.some(source => source.id === player.id)}
                   shared={sharedLifeBoard}
-                  turnControls={playerFacing.get(player.id) !== playerFacing.get(damageTarget.id)}
+                  controlsFacing={rotateFacing(
+                    playerFacing.get(damageTarget.id) ?? 0,
+                    -(playerFacing.get(player.id) ?? 0),
+                  )}
                   disabled={Boolean(state.winnerId)}
                   onChange={(commanderId, delta) => send({
                     type: 'action',
@@ -3309,27 +3316,27 @@ function MatchMenu({
     setConfirmWinnerId(null);
   }
 
-  const layoutChoices = duelBoardLayouts(state.players.length);
+  const layoutChoices = duelBoardLayouts(
+    state.players.length, archenemyBoard || state.teamMode === 'two-headed-giant',
+  );
 
   if (pickLayout) {
     return (
-      <section className="flex h-full w-full flex-col">
-        <header className="mb-1 flex shrink-0 items-center justify-between gap-3">
-          <h4 className="font-display truncate text-sm leading-tight font-bold">
+      <section className="mx-auto flex h-full w-full max-w-4xl flex-col gap-3 p-2">
+        <header className="flex shrink-0 items-center gap-3">
+          <LayoutGrid className="text-neon" size={22} aria-hidden />
+          <h4 className="font-display flex-1 text-lg font-bold">
             {t('tracker.changeLayout')}
           </h4>
           <button
             type="button"
             aria-label={t('common.close')}
             onClick={onClose}
-            className="border-muted/25 text-muted hover:text-ink hover:border-muted/50 flex size-8 shrink-0 items-center justify-center rounded-full border transition tablet:size-12"
+            className="border-muted/25 bg-hull/60 hover:border-neon flex size-11 shrink-0 items-center justify-center rounded-full border transition"
           >
-            <X size={18} aria-hidden />
+            <X size={20} aria-hidden />
           </button>
         </header>
-        <p className="text-muted mb-3 shrink-0 text-center text-xs">
-          {t('tracker.changeLayoutHint')}
-        </p>
         <div
           className={cx(
             'grid min-h-0 flex-1 gap-3',
@@ -3343,7 +3350,7 @@ function MatchMenu({
             <LayoutChoice
               key={layout}
               layout={layout}
-              playerCount={state.players.length}
+              state={state}
               sideways={sideways}
               selected={layout === boardLayout}
               onSelect={() => onBoardLayout(layout)}
@@ -4031,6 +4038,7 @@ function SeatPickBoard({
               archenemyBoard &&
                 seat.id === archenemyId &&
                 boardLayout === 'wide' && 'col-span-3',
+              boardLayout === 'table' && tableSeats[index]!.place,
               seatPlacementClass(players.length, index, seatLayout, players.length === 2 ? undefined : boardLayout === 'wide'),
               selected
                 ? 'border-warning ring-warning/50 ring-2'
@@ -4040,7 +4048,9 @@ function SeatPickBoard({
             <span
               className={cx(
                 '[container-type:size]',
-                players.length === 2 ? duelSeatFaceClass(facingLayout, index, sideways) : 'absolute inset-0',
+                boardLayout === 'table'
+                  ? playerCardFaceClass(tableSeats[index]!.facing)
+                  : players.length === 2 ? duelSeatFaceClass(facingLayout, index, sideways) : 'absolute inset-0',
                 players.length > 2 && boardLayout === 'wide' && seatFacesAway(
                   players.length, index, seatLayout,
                   { archenemy: archenemyBoard, archenemyId, playerId: seat.id },
@@ -4073,91 +4083,75 @@ function SeatPickBoard({
 }
 
 function LayoutChoice({
-  layout,
-  playerCount,
-  sideways,
-  selected,
-  onSelect,
+  layout, state, sideways, selected, onSelect,
 }: {
   layout: DuelBoardLayout;
-  playerCount: number;
-  /** The menu is turned with a wide board, so the thumbnail has to be drawn
-   *  in that turned space to land side by side on the phone. */
+  state: TrackerState;
   sideways: boolean;
   selected: boolean;
   onSelect: () => void;
 }) {
   const { t } = useTranslation();
-  const title =
-    layout === 'wide' ? t('tracker.layoutWide') : t('tracker.layoutPortrait');
-  const hint =
-    layout === 'wide'
-      ? t('tracker.layoutWideHint')
-      : t('tracker.layoutPortraitHint');
+  const count = state.players.length;
+  const title = layout === 'table' ? t('tracker.layoutTable')
+    : layout === 'wide' ? t('tracker.layoutWide') : t('tracker.layoutPortrait');
+  const tall = layout === 'portrait' && !sideways;
+  const star = state.starOrder.length === 5 ? 'star' : 'default';
+  const archenemy = state.teamMode === 'archenemy-commander';
   return (
     <button
       type="button"
       aria-pressed={selected}
       onClick={onSelect}
       className={cx(
-        'flex h-full min-h-0 flex-col gap-2 rounded-2xl border p-3 text-left transition',
+        'group flex min-h-0 min-w-0 flex-col gap-2 rounded-2xl border p-3 transition-colors focus-visible:outline-2 focus-visible:outline-neon',
         selected
-          ? 'border-neon bg-neon/10 ring-neon/50 ring-2'
-          : 'border-muted/25 bg-hull/40 hover:border-muted/50',
+          ? 'border-neon bg-neon/10 ring-neon/25 ring-2'
+          : 'border-muted/25 bg-hull/50 hover:border-neon/60',
       )}
     >
-      <span
-        className={cx(
-          'bg-void/70 mx-auto flex min-h-0 items-center justify-center rounded-lg p-1.5',
-          // Upright menu: portrait stays a tall stack. Wide is that same pair
-          // turned onto its side, so the bars run across the card. A turned
-          // menu keeps the wide frame, which stands up into tall columns.
-          sideways
-            ? 'aspect-[2/1] w-full shrink-0'
-            : layout === 'wide'
-              ? 'aspect-[2/1] w-44 shrink-0'
-              : 'aspect-[1/2] h-44 w-auto shrink-0',
-        )}
-      >
-        <span
-          className={cx(
-            'grid h-full w-full gap-1',
-            playerCount !== 2
-              ? seatGridClass(playerCount, layout)
-              : layout === 'wide'
-                ? 'grid-rows-2'
-                : sideways
-                  ? 'grid-cols-2'
-                  : 'grid-rows-2',
-          )}
-        >
-          {playerCount === 2 ? (
-            <>
+      <span className="flex min-h-0 w-full flex-1 items-center justify-center [container-type:size]" aria-hidden>
+        <span className={cx(
+          'grid auto-rows-fr gap-1 rounded-xl border border-ink/15 bg-void/90 p-1.5 shadow-lg',
+          tall ? 'aspect-[1/2] h-[min(100cqh,200cqw)]' : 'aspect-[2/1] w-[min(100cqw,200cqh)]',
+          archenemy ? layout === 'wide' ? 'grid-cols-3' : 'grid-cols-1'
+            : count === 2 && sideways ? 'grid-cols-2 grid-rows-1' : seatGridClass(count, layout),
+        )}>
+          {state.players.map((seat, index) => {
+            const color = seatColor(seat.colorIndex);
+            const facing = layout === 'table' ? tableSeats[index]!.facing
+              : count === 2 ? duelSeatFacing(layout, index, sideways)
+              : layout === 'wide' && seatFacesAway(count, index, star, {
+                  archenemy, archenemyId: state.archenemyId, playerId: seat.id,
+                }) ? 180 : 0;
+            return (
               <span
-                className={cx('rounded-sm', layout === 'wide' && !sideways && 'row-start-2')}
-                style={{ backgroundColor: seatColor(0) }}
-              />
-              <span
-                className={cx('rounded-sm', layout === 'wide' && !sideways && 'row-start-1')}
-                style={{ backgroundColor: seatColor(1) }}
-              />
-            </>
-          ) : Array.from({ length: playerCount }, (_, index) => (
-              <span key={index} className="rounded-sm" style={{ backgroundColor: seatColor(index) }} />
-            ))}
+                key={seat.id}
+                className={cx(
+                  'flex min-h-0 min-w-0 items-center justify-center overflow-hidden rounded-md border [container-type:size]',
+                  layout === 'table' && tableSeats[index]!.place,
+                  count === 2 && duelSeatPlaceClass(layout, index),
+                  archenemy && seat.id === state.archenemyId && layout === 'wide' && 'col-span-3',
+                  seatPlacementClass(count, index, star, layout === 'wide'),
+                )}
+                style={{ color, borderColor: color + '80', backgroundColor: color + '20' }}
+              >
+                <span className={cx('font-display text-[min(46cqmin,2rem)] leading-none font-bold tabular-nums', facingClass(facing))}>
+                  {seat.life}
+                </span>
+              </span>
+            );
+          })}
         </span>
       </span>
-      <span className="font-display text-sm font-bold">{title}</span>
-      <span className="text-muted text-xs leading-snug">{hint}</span>
-      <span
-        aria-hidden={!selected}
-        className={cx(
-          'mt-auto inline-flex items-center gap-1 text-xs font-semibold',
-          selected ? 'text-neon' : 'invisible',
-        )}
-      >
-        <Check size={14} aria-hidden />
-        {t('tracker.layoutSelected')}
+      <span className="flex w-full items-center justify-between gap-2 text-left">
+        <span className="font-display text-base font-bold">{title}</span>
+        <span className={cx(
+          'flex size-6 shrink-0 items-center justify-center rounded-full border',
+          selected ? 'bg-neon border-neon text-void' : 'border-muted/50',
+        )}>
+          {selected && <Check size={16} strokeWidth={3} aria-hidden />}
+        </span>
       </span>
     </button>
   );
@@ -5465,7 +5459,12 @@ function normalizePlayer(
     if (typeof value !== 'number') {
       continue;
     }
-    if (commanders.some((row) => row.id === key)) {
+    // Damage is stored on the recipient, but the commander belongs to the source.
+    if (withCommanders && roster.some((source) =>
+      source.commanders?.length
+        ? source.commanders.some((commander) => commander.id === key)
+        : primaryCommanderId(source.id) === key,
+    )) {
       commanderDamage[key] = value;
       continue;
     }

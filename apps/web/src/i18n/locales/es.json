@@ -973,6 +973,7 @@
     "allIdentitiesChecked": "Todas las identidades revisadas"
   },
   "tracker": {
+    "layoutTable": "Alrededor de la mesa",
     "revealStartingPlayer": "Revelar quién empieza",
     "magicRules": {
       "rulesTab": "Reglas",
