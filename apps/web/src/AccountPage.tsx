@@ -115,8 +115,8 @@ export function AccountPage({ section = 'playgroups' }: {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (page === 'profile' && !session) warmPortraits();
-  }, [page, session]);
+    if (page === 'profile') warmPortraits();
+  }, [page]);
 
   const loadPlaygroup = useCallback(
     async (token: string, pgId: string) => {

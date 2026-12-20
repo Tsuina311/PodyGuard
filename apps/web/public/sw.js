@@ -60,8 +60,8 @@ self.addEventListener('fetch', (event) => {
     (async () => {
       const cache = await caches.open(SHELL);
       const key = asset ? request : shellUrl();
-      // Vite fingerprints these public images. A changed image gets a new URL.
-      if (asset && /-[A-Za-z0-9_-]{8}\.webp$/.test(url.pathname)) {
+      // The public portrait bundle gets a new fingerprint when any artwork changes.
+      if (asset && /\/portrait-art-[A-Za-z0-9_-]{8}\.js$/.test(url.pathname)) {
         const hit = await cache.match(key, { ignoreVary: true });
         if (hit?.ok) return hit;
       }

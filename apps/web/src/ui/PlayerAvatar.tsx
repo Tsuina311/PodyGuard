@@ -1,8 +1,17 @@
-import { useState } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 import { NEON_AVATARS, PAINTED_AVATARS, type AvatarId } from '@podyguard/shared';
-import { isPortrait, portraits } from './portraits';
+import { getPortraits, isPortrait, portraits, subscribeToPortraits, type PortraitId } from './portraits';
 import { cx } from './cx';
 import { avatarArt } from './avatarArt';
+
+function PortraitImage({ avatar }: { avatar: PortraitId }) {
+  const artwork = useSyncExternalStore(subscribeToPortraits, getPortraits, getPortraits);
+  if (!artwork) return null;
+  return (
+    <image key={avatar} href={artwork[avatar]} width="100" height="100"
+      style={{ clipPath: "polygon(50% 0, 94% 24%, 94% 76%, 50% 100%, 6% 76%, 6% 24%)" }} />
+  );
+}
 
 export function PlayerAvatar({ name, avatar = 'initial', className }: {
   name: string;
@@ -17,8 +26,7 @@ export function PlayerAvatar({ name, avatar = 'initial', className }: {
         <path d="M50 1 94 25V75L50 99 6 75V25Z" className="fill-void" />
         <text aria-hidden="true" x="50" y="52" dominantBaseline="central" textAnchor="middle"
           className="fill-neon font-mono font-bold" fontSize="48">{initial}</text>
-        <image key={avatar} href={portraits[avatar].src} width="100" height="100"
-          style={{ clipPath: "polygon(50% 0, 94% 24%, 94% 76%, 50% 100%, 6% 76%, 6% 24%)" }} />
+        <PortraitImage avatar={avatar} />
         <path d="M50 1 94 25V75L50 99 6 75V25Z" fill="none" className="stroke-neon/70" vectorEffect="non-scaling-stroke" />
       </svg>
     );

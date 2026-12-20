@@ -80,9 +80,13 @@ test('phone menu opens profile editing and personal history separately from play
   const displayName = page.getByRole('textbox', { name: 'Display name' });
   await expect(displayName).toHaveValue(demo.account.displayName);
   await expect(page.getByRole('group', { name: 'Player avatar' })).toBeVisible();
-  // A new profile must have the Angel available without a separate image request.
+  // Every painted option comes from the same bundle, with no individual image requests.
+  const picker = page.getByRole('group', { name: 'Player avatar' });
+  const painted = picker.locator('label').filter({ has: page.locator('input[type="radio"]:not([value="initial"])') });
+  const count = await painted.count();
+  expect(count).toBeGreaterThan(0);
+  await expect(painted.locator('image[href^="data:image/webp;base64,"]')).toHaveCount(count);
   const angel = page.locator('label').filter({ has: page.locator('input[value="guardian"]') });
-  await expect(angel.locator('image')).toHaveAttribute('href', /^data:image\/webp;base64,/);
   await angel.click();
   await expect(page.getByText('The Guardian', { exact: true })).toBeVisible();
   await displayName.fill('Night Owl');

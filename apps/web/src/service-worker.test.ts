@@ -92,11 +92,11 @@ describe('installable app shell', () => {
     w.handlers.fetch!(event);
     expect((await answer).type).toBe('error');
   });
-  it('serves fingerprinted WebP portraits without waiting for the network on repeat visits', async () => {
+  it('serves the fingerprinted portrait bundle without waiting for the network on repeat visits', async () => {
     const w = worker();
     let answer!: Promise<Response>;
     const respondWith = (p: Promise<Response>) => { answer = p; };
-    const request = { method: 'GET', mode: 'no-cors', url: 'https://example.com/PodyGuard/assets/archivist-a1B2c3D4.webp' };
+    const request = { method: 'GET', mode: 'cors', url: 'https://example.com/PodyGuard/assets/portrait-art-a1B2c3D4.js' };
     w.handlers.fetch!({ request, respondWith });
     expect(await answer).toBe(w.cached);
     expect(w.fetch).not.toHaveBeenCalled();
