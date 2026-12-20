@@ -1982,6 +1982,7 @@ export function TrackerView({
               life={!sharedLifeBoard && (
                 <LifeRow
                   life={player.life}
+                  tableName={showPlayerName && activeBoardLayout === 'table' ? player.name : undefined}
                   flash={lifeDeltas[player.id]?.amount ?? null}
                   flashFading={lifeDeltas[player.id]?.fading ?? false}
                   color={seatColor(player.colorIndex)}
@@ -2214,7 +2215,7 @@ export function TrackerView({
                   </div>
                 </>
               ) : null}
-              {showPlayerName && !duelBoard ? (
+              {showPlayerName && !duelBoard && activeBoardLayout !== 'table' ? (
                 <div className="pointer-events-none player-card__header absolute inset-x-0 top-2 z-20 text-center tablet:top-3">
                   <PlayerNameBadge name={player.name} />
                 </div>
@@ -4175,6 +4176,7 @@ function playerSeatIndex(
 
 function LifeRow({
   life,
+  tableName,
   flash,
   flashFading = false,
   disabled = false,
@@ -4187,6 +4189,7 @@ function LifeRow({
   colors,
 }: {
   life: number;
+  tableName?: string;
   flash: number | null;
   flashFading?: boolean;
   disabled?: boolean;
@@ -4228,26 +4231,36 @@ function LifeRow({
           <LifeButton
             delta={1}
             disabled={disabled}
-            className={cx('h-1/2 min-h-0 w-full shrink-0 items-start', duel ? 'pt-[clamp(1.5rem,8cqh,3rem)]' : 'pt-3')}
+            className={cx('h-1/2 min-h-0 w-full shrink-0 items-start', duel ? 'pt-[clamp(1.5rem,8cqh,3rem)]' : 'pt-3', tableName && 'pr-[55%]')}
             onClick={() => onStep?.(1)}
             onLongPress={() => onEnter?.(1)}
           />
           <LifeButton
             delta={-1}
             disabled={disabled}
-            className={cx('h-1/2 min-h-0 w-full shrink-0 items-end', duel ? 'pb-[clamp(1.5rem,8cqh,3rem)]' : 'pb-3')}
+            className={cx('h-1/2 min-h-0 w-full shrink-0 items-end', duel ? 'pb-[clamp(1.5rem,8cqh,3rem)]' : 'pb-3', tableName && 'pr-[55%]')}
             onClick={() => onStep?.(-1)}
             onLongPress={() => onEnter?.(-1)}
           />
         </>
       ) : null}
-      <div className="pointer-events-none absolute inset-0 z-[1] flex items-center justify-center">
-        <div className="relative flex max-w-full flex-col items-center">
+      <div className={cx(
+        'pointer-events-none absolute inset-0 z-[1] flex flex-col items-center justify-center',
+        // Keep the label with its total, clear of the dial along the centre seam.
+        tableName && 'pt-[min(18cqh,2rem)]',
+      )}>
+        {tableName && (
+          <span className="max-w-[50%] shrink-0 truncate rounded-xl bg-void/65 px-2 py-0.5 text-[clamp(0.75rem,4cqh,1.125rem)] leading-tight font-semibold text-ink backdrop-blur-sm">
+            {tableName}
+          </span>
+        )}
+        <div className="relative flex max-w-full shrink-0 flex-col items-center">
           <NeonLifeTotal value={life} colors={palette} className={lifeSize} />
           {flash && flash !== 0 ? (
             <p
               className={cx(
-                'font-display absolute top-full mt-1 text-sm leading-none font-bold tabular-nums transition-opacity duration-300',
+                'font-display absolute text-sm leading-none font-bold tabular-nums transition-opacity duration-300',
+                tableName ? 'left-full top-1/2 ml-1 -translate-y-1/2' : 'top-full mt-1',
                 flash > 0 ? 'text-gain' : 'text-danger',
                 flashFading ? 'opacity-0' : 'opacity-100',
                 onArt,
