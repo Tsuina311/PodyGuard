@@ -308,6 +308,15 @@ for (const mode of ['Duel', 'Multiplayer']) {
       await source.getByRole('button', { name: new RegExp('^Add commander damage from ' + name) }).click();
       await source.getByRole('button', { name: new RegExp('^Remove commander damage from ' + name) }).click();
     }
+    await seats.nth(1).getByRole('button', { name: /^Add commander damage from Bea/ }).click();
+    await seats.first().getByRole('button', { name: 'Close commander damage' }).click();
+    const shortcut = seats.first().getByRole('button', { name: /^Highest commander damage on Ada/ });
+    await expect.poll(() => shortcut.evaluate(button => {
+      const { width, height } = button.getBoundingClientRect();
+      return Math.min(width, height);
+    })).toBeGreaterThanOrEqual(44);
+    await shortcut.click();
+    await seats.nth(1).getByRole('button', { name: /^Remove commander damage from Bea/ }).click();
     await seats.first().getByRole('button', { name: 'Close commander damage' }).click();
     await page.getByTitle('Show seat controls', { exact: true }).click();
     await seats.first().getByRole('button', { name: 'Select commander for Ada', exact: true }).click();

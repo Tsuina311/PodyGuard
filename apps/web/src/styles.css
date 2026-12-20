@@ -827,6 +827,21 @@ html[data-theme='sunset'] .bg-grid {
   transition: width 220ms ease, height 220ms ease;
 }
 
+/* The damage shortcut remains tappable while the other seat controls shrink. */
+button.commander-damage-shortcut {
+  --seat-control-size: clamp(2.75rem, 18cqmin, 3.5rem);
+  min-width: calc(var(--seat-control-size) + 0.5rem);
+  min-height: var(--seat-control-size);
+  justify-content: center;
+  font-size: calc(var(--seat-control-size) * 0.38);
+  font-weight: 700;
+}
+
+button.commander-damage-shortcut svg {
+  width: calc(var(--seat-control-size) * 0.44);
+  height: calc(var(--seat-control-size) * 0.44);
+}
+
 /* Four 44px targets plus gaps need 12rem. Short seats use two columns. */
 @container player-card (max-height: 196px) {
   .player-card__face[data-controls-visible='true'] .player-card__controls--right {

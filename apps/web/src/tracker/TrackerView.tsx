@@ -2334,7 +2334,7 @@ export function TrackerView({
                     left and nudges the damage chip off centre.
                   */}
                   <div className="pointer-events-none absolute inset-x-10 bottom-0 z-20 flex items-center justify-center gap-3">
-                    <div className="pointer-events-auto flex items-center gap-3">
+                    <div className="flex items-center gap-3">
                       <CounterBadges
                         player={first}
                         onlyPoison
@@ -4819,18 +4819,13 @@ function CounterBadges({
             name: player.name,
             value,
           })}
-          /*
-            Readouts rather than controls: pill-shaped and a size down from the
-            buttons along the bottom. pointer-events-none so life taps pass
-            through; only the counters button opens the sheet.
-          */
           className={cx(
             plate,
-            'pointer-events-none flex shrink-0 items-center gap-0.5 rounded-full border border-muted/20 px-1.5 py-0.5 font-mono text-[0.6rem] leading-none',
+            'pointer-events-none flex shrink-0 items-center gap-1 rounded-full border border-muted/20 px-2 py-1 font-mono text-[clamp(0.8125rem,7cqh,1rem)] leading-none font-semibold',
             tabletCounterBadgeClass(),
           )}
         >
-          {definition.icon(11)}
+          {definition.icon(17)}
           <span className={cx('tabular-nums', tone)}>{value}</span>
         </span>
       ))}
@@ -5050,6 +5045,7 @@ function CommanderDamageChip({
       onClick={onOpen}
       className={cx(
         hidden && 'opacity-0',
+        !revealed && interactive && 'commander-damage-shortcut',
         revealed && 'min-h-16 min-w-16 justify-center text-xl [&_svg]:size-8',
       )}
     >
