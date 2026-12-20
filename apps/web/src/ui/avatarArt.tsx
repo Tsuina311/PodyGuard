@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react';
-import type { NEON_AVATARS } from '@podyguard/shared';
+import type { AvatarId, PAINTED_AVATARS } from '@podyguard/shared';
 
 // Each portrait shares the 48 × 48 hexagonal frame in PlayerAvatar.
 export const avatarArt = {
@@ -112,4 +112,82 @@ export const avatarArt = {
       <path d="M24 34 26 37 24 40 22 37Z" fill="#21cafa" />
     </g>
   ),
-} satisfies Record<Exclude<(typeof NEON_AVATARS)[number], 'initial'>, ReactElement>;
+  human: (
+    <g strokeLinejoin="round">
+      <path d="M12 34Q8 23 16 17L32 16Q38 22 35 33L29 37H18Z" fill="#192051" stroke="#ad8cff" strokeWidth="1.5" />
+      <path d="M16 21 32 19 31 30 25 36 20 34 16 29Z" fill="#ffb38b" />
+      <path d="M17 25 23 26 21 28H19ZM31 24 26 26 28 28H30Z" fill="#32174d" />
+      <path d="M22 31 28 30 25 33Z" fill="#c62358" />
+      <path d="M19 19Q12 28 17 35L19 31 22 20Z" fill="#e1edff" />
+      <path d="M8 24 15 18 20 10 31 8 28 13 34 16 40 17Q30 22 8 24Z" fill="#4940ae" stroke="#9c9bff" strokeWidth="1.4" />
+      <path d="M15 19 31 15" stroke="#ffcd55" strokeWidth="2" />
+      <path d="M22 14 25 17 22 21 19 17Z" fill="#65fffe" />
+      <path d="M38 23 34 28 38 29 34 35" stroke="#52ffff" strokeWidth="1.8" fill="none" />
+    </g>
+  ),
+  spirit: (
+    <g strokeLinejoin="round">
+      <path d="M9 29Q15 24 9 18L16 20Q11 14 22 9L21 14Q28 9 32 16L29 27Q21 32 28 39L15 34 19 30Z"
+        fill="#095677" stroke="#58ffd8" strokeWidth="1.5" />
+      <path d="M14 25 21 16 29 17 32 22 28 27 24 28 21 35 20 27Z" fill="#81ffdc" />
+      <path d="M20 21Q24 24 27 20L25 24Z" fill="#153479" />
+      <path d="M13 31Q21 29 15 21M20 12Q18 19 28 15" fill="none" stroke="#deffff" strokeWidth="1.4" />
+      <path d="M29 22H39L34 28 39 34H29L34 28Z" fill="#9c51ea" stroke="#ffc65d" strokeWidth="1.3" />
+      <path d="M32 25H36L34 28 37 32H31L34 28Z" fill="#ffedff" />
+    </g>
+  ),
+  zombie: (
+    <g strokeLinejoin="round">
+      <path d="M13 19 20 13 33 16 36 25 31 34 23 38 15 32Z" fill="#86c277" stroke="#bdff69" strokeWidth="1.5" />
+      <path d="M13 25 10 17 16 18 15 12 23 14 27 9 30 14 36 13 35 19 39 22 33 22 30 18 24 21 23 17 17 21 16 26Z"
+        fill="#332549" stroke="#bf73ff" strokeWidth="1.2" />
+      <path d="M16 24Q22 21 23 26L19 28ZM32 24Q26 21 25 26L29 28Z" fill="#37325a" />
+      <circle cx="19" cy="25" r="1.6" fill="#deff55" />
+      <g fill="none" stroke="#ffd573" strokeWidth="1.2">
+        <circle cx="18" cy="27" r="4.3" /><circle cx="30" cy="27" r="4.3" /><path d="M22 27H26" />
+      </g>
+      <path d="M19 33 29 32M22 31V35M26 31V34" stroke="#321038" strokeWidth="1.3" />
+      <path d="M29 32Q39 36 38 25" stroke="#ff4872" strokeWidth="1.4" fill="none" />
+    </g>
+  ),
+  rat: (
+    <g strokeLinejoin="round">
+      <path d="M10 31 18 27H30L38 31 24 40Z" fill="#be1944" stroke="#ffb053" strokeWidth="1.5" />
+      {[15, 33].map(x => <g key={x}>
+        <circle cx={x} cy="18" r="6.5" fill="#5f456f" stroke="#ffa6cb" strokeWidth="1.3" />
+        <circle cx={x} cy="18" r="4" fill="#ff648e" />
+      </g>)}
+      <path d="M14 26 19 16 25 13 31 18 34 26 27 35H21Z" fill="#675585" stroke="#c6a9ff" strokeWidth="1.3" />
+      <path d="M17 22 22 24 21 27 18 26ZM31 22 26 24 27 27 30 26Z" fill="#ffdc40" />
+      <path d="M19 28 24 25 29 28 26 34H22Z" fill="#dabff1" />
+      <path d="M21 29H27L24 32Z" fill="#fc447e" />
+      <path d="M19 29 9 27M18 31 12 32M29 29 39 27M30 31 36 32" stroke="#fff1d2" />
+      <path d="M25 33 32 35" stroke="#ffc247" strokeWidth="3" /><circle cx="32" cy="35" r="2" fill="#fff25c" />
+    </g>
+  ),
+  cat: (
+    <g strokeLinejoin="round">
+      <path d="M14 12 22 17H28L36 11 35 23 37 29 26 37 16 31Z" fill="#fb9426" stroke="#ffdd76" strokeWidth="1.5" />
+      <path d="M17 16 21 19 18 21ZM34 15 30 19 33 21Z" fill="#9d3352" />
+      <path d="M22 17 24 22 26 17M16 23 23 25 21 28 18 27ZM34 22 27 25 29 28 32 27Z" fill="#56203d" />
+      <path d="M18 25 22 26 20 27ZM32 24 28 26 30 27Z" fill="#7fffff" />
+      <path d="M18 30 25 27 32 30 25 35Z" fill="#fff5c3" /><path d="M22 28H28L25 31Z" fill="#56203d" />
+      <path d="M14 30 25 35 37 29 32 36 24 40Z" fill="#ff3450" />
+      <path d="M12 32 11 18 14 12 15 32Z" fill="#b5faff" stroke="#64cbff" />
+      <path d="M9 31H18M14 32V36" stroke="#ffdf4f" strokeWidth="2" />
+    </g>
+  ),
+  rhino: (
+    <g strokeLinejoin="round">
+      <path d="M9 30 17 26H31L39 30 24 41Z" fill="#2144be" stroke="#5bd9ff" strokeWidth="1.5" />
+      <path d="M12 32 20 36M36 32 28 36" stroke="#ffbf3e" strokeWidth="3" />
+      <path d="M15 22 10 15 18 17 22 12H28L32 17 38 15 33 23 35 30 29 35H19L13 30Z" fill="#6077a1" stroke="#bce6ff" strokeWidth="1.5" />
+      <path d="M14 20 22 22 20 25 16 24ZM34 20 26 22 28 25 32 24Z" fill="#16275f" />
+      <path d="M17 23H20M28 23H31" stroke="#ffdd59" strokeWidth="1.5" />
+      <path d="M16 29 20 25H28L32 29 30 34H18Z" fill="#96a9cd" />
+      <path d="M18 29 22 30 21 32ZM30 29 26 30 27 32Z" fill="#20315e" />
+      <path d="M20 26Q25 20 27 10L28 26 24 29Z" fill="#fff3c8" stroke="#ffce55" strokeWidth="1.2" />
+      <path d="M24 18 28 19" stroke="#df8828" strokeWidth="2" />
+    </g>
+  ),
+} satisfies Record<Exclude<AvatarId, (typeof PAINTED_AVATARS)[number] | 'initial'>, ReactElement>;

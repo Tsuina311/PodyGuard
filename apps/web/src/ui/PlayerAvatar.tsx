@@ -1,5 +1,5 @@
 import { useState, useSyncExternalStore } from 'react';
-import { NEON_AVATARS, PAINTED_AVATARS, type AvatarId } from '@podyguard/shared';
+import { AVATAR_PAIRS, type AvatarId } from '@podyguard/shared';
 import { getPortraits, isPortrait, portraits, subscribeToPortraits, type PortraitId } from './portraits';
 import { cx } from './cx';
 import { avatarArt } from './avatarArt';
@@ -51,15 +51,17 @@ export function AvatarPicker({ name, value, onChange }: {
   onChange: (avatar: AvatarId) => void;
 }) {
   const [painted, setPainted] = useState(value === 'initial' || isPortrait(value));
-  const options = painted ? [...PAINTED_AVATARS, 'initial'] as const : NEON_AVATARS;
-  const label = (id: AvatarId) => isPortrait(id) ? portraits[id].label : id === 'owl' ? 'Bird' : id;
+  const current = AVATAR_PAIRS.find(([portrait, neon]) => portrait === value || neon === value);
+  const options = AVATAR_PAIRS.map(([portrait, neon]) => ({
+    id: painted ? portrait : neon, label: portraits[portrait].label,
+  }));
   return (
     <fieldset className="my-4 max-w-sm">
       <legend className="text-sm font-medium">Player avatar</legend>
       <div className="my-2 flex items-center gap-3">
         <PlayerAvatar name={name} avatar={value} className="size-20 shrink-0" />
         <div aria-live="polite">
-          <p className="font-display font-semibold capitalize">{isPortrait(value) ? portraits[value].title : label(value)}</p>
+          <p className="font-display font-semibold capitalize">{current ? portraits[current[0]].title : value}</p>
           {value !== 'initial' && (
             <button type="button" className="py-2 text-xs text-neon underline" onClick={() => onChange('initial')}>
               Use my initial
@@ -81,13 +83,13 @@ export function AvatarPicker({ name, value, onChange }: {
         })}
       </div>
       <div className="grid grid-cols-4 gap-1.5">
-        {options.map(id => (
+        {[...options, { id: 'initial' as const, label: 'Initial' }].map(({ id, label }) => (
           <label key={id} className="min-w-0 cursor-pointer">
-            <input type="radio" name="avatar" value={id} checked={value === id}
+            <input type="radio" name="avatar" aria-label={label} value={id} checked={value === id}
               onChange={() => onChange(id)} className="peer sr-only" />
             <span className="flex h-full flex-col items-center rounded-xl border border-muted/25 bg-void/60 py-1 text-center text-[11px] capitalize peer-checked:border-neon peer-checked:bg-neon/10 peer-checked:text-neon peer-focus-visible:outline-2">
               <span aria-hidden className="w-full max-w-16"><PlayerAvatar name={name} avatar={id} className="w-full" /></span>
-              {label(id)}
+              {label}
             </span>
           </label>
         ))}

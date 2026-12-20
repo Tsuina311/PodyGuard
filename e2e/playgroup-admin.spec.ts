@@ -86,6 +86,13 @@ test('phone menu opens profile editing and personal history separately from play
   const count = await painted.count();
   expect(count).toBeGreaterThan(0);
   await expect(painted.locator('image[href^="data:image/webp;base64,"]')).toHaveCount(count);
+  const labels = () => picker.getByRole('radio').evaluateAll(inputs => inputs.map(input => input.getAttribute('aria-label')));
+  const paintedLabels = await labels();
+  await picker.getByRole('button', { name: 'Neon', exact: true }).click();
+  expect(await labels()).toEqual(paintedLabels);
+  await picker.locator('label').filter({ has: page.locator('input[value="rat"]') }).click();
+  await expect(picker.getByText('The Swarmmaster', { exact: true })).toBeVisible();
+  await picker.getByRole('button', { name: 'Painted', exact: true }).click();
   const angel = page.locator('label').filter({ has: page.locator('input[value="guardian"]') });
   await angel.click();
   await expect(page.getByText('The Guardian', { exact: true })).toBeVisible();

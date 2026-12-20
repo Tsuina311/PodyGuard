@@ -41,17 +41,17 @@ export const GAME_RESULT_TYPES = [
 
 export type GameResultType = (typeof GAME_RESULT_TYPES)[number];
 
-export const NEON_AVATARS = [
-  'initial', 'fox', 'sentinel', 'specter', 'owl', 'goblin',
-  'elf', 'merfolk', 'skeleton', 'vampire', 'dragon', 'angel',
+// One picker order and a stable counterpart for each creature across styles.
+export const AVATAR_PAIRS = [
+  ['archivist', 'owl'], ['instigator', 'goblin'], ['countermage', 'human'], ['tidekeeper', 'merfolk'],
+  ['opportunist', 'fox'], ['cultivator', 'elf'], ['timekeeper', 'spirit'], ['guardian', 'angel'],
+  ['elegist', 'skeleton'], ['stitcher', 'zombie'], ['socialite', 'vampire'], ['hoarder', 'dragon'],
+  ['swarmmaster', 'rat'], ['duelist', 'cat'], ['captain', 'rhino'],
 ] as const;
-export const PAINTED_AVATARS = [
-  'archivist', 'instigator', 'countermage', 'tidekeeper',
-  'opportunist', 'cultivator', 'timekeeper', 'guardian',
-  'elegist', 'stitcher', 'socialite', 'hoarder',
-  'swarmmaster', 'duelist', 'captain',
-] as const;
-export const PLAYER_AVATARS = [...NEON_AVATARS, ...PAINTED_AVATARS] as const;
+export const PAINTED_AVATARS = AVATAR_PAIRS.map(([painted]) => painted);
+export const NEON_AVATARS = [...AVATAR_PAIRS.map(([, neon]) => neon), 'initial'] as const;
+// Retired choices still render in history and survive profile edits.
+export const PLAYER_AVATARS = [...NEON_AVATARS, ...PAINTED_AVATARS, 'sentinel', 'specter'] as const;
 export type AvatarId = (typeof PLAYER_AVATARS)[number];
 
 export type UserAccount = {
