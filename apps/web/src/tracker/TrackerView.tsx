@@ -4244,18 +4244,15 @@ function LifeRow({
           />
         </>
       ) : null}
-      <div className={cx(
-        'pointer-events-none absolute inset-0 z-[1] flex flex-col items-center justify-center',
-        // Keep the label with its total, clear of the dial along the centre seam.
-        tableName && 'pt-[min(18cqh,2rem)]',
-      )}>
-        {tableName && (
-          <span className="max-w-[50%] shrink-0 truncate rounded-xl bg-void/65 px-2 py-0.5 text-[clamp(0.75rem,4cqh,1.125rem)] leading-tight font-semibold text-ink backdrop-blur-sm">
-            {tableName}
-          </span>
-        )}
-        <div className="relative flex max-w-full shrink-0 flex-col items-center">
+      <div className="pointer-events-none absolute inset-0 z-[1] flex items-center justify-center">
+        <div className="relative flex max-w-full flex-col items-center">
           <NeonLifeTotal value={life} colors={palette} className={lifeSize} />
+          {/* Place the name on the player's edge without shifting the life total. */}
+          {tableName && (
+            <span className="absolute top-full w-max max-w-[50cqw] truncate rounded-xl bg-void/65 px-2 py-0.5 text-[clamp(0.75rem,4cqh,1.125rem)] leading-tight font-semibold text-ink backdrop-blur-sm">
+              {tableName}
+            </span>
+          )}
           {flash && flash !== 0 ? (
             <p
               className={cx(
