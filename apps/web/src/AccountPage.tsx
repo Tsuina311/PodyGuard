@@ -60,6 +60,7 @@ import { cx } from './ui/cx';
 import { GoogleSignInButton } from './GoogleSignInButton';
 import { ClaimPanel, GuestInvite } from './GuestHistory';
 import { historyChanged, syncGames } from './quick-history';
+import { warmPortraits } from './ui/portraits';
 import { AvatarPicker, PlayerAvatar } from './ui/PlayerAvatar';
 import { useDeveloperMode } from './developer-mode';
 import { HistoryCleanup } from './history/HistoryCleanup';
@@ -112,6 +113,10 @@ export function AccountPage({ section = 'playgroups' }: {
 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (page === 'profile' && !session) warmPortraits();
+  }, [page, session]);
 
   const loadPlaygroup = useCallback(
     async (token: string, pgId: string) => {

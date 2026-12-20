@@ -80,6 +80,11 @@ test('phone menu opens profile editing and personal history separately from play
   const displayName = page.getByRole('textbox', { name: 'Display name' });
   await expect(displayName).toHaveValue(demo.account.displayName);
   await expect(page.getByRole('group', { name: 'Player avatar' })).toBeVisible();
+  // A new profile must have the Angel available without a separate image request.
+  const angel = page.locator('label').filter({ has: page.locator('input[value="guardian"]') });
+  await expect(angel.locator('image')).toHaveAttribute('href', /^data:image\/webp;base64,/);
+  await angel.click();
+  await expect(page.getByText('The Guardian', { exact: true })).toBeVisible();
   await displayName.fill('Night Owl');
   await page.getByRole('button', { name: 'Save profile' }).click();
   await expect(page.getByText('Profile saved.', { exact: true })).toBeVisible();

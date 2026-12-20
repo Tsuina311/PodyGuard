@@ -5,7 +5,8 @@ import tidekeeper from './tidekeeper.webp';
 import opportunist from './opportunist.webp';
 import cultivator from './cultivator.webp';
 import timekeeper from './timekeeper.webp';
-import guardian from './guardian.webp';
+// The Angel is available even on a cold profile without a second network request.
+import guardian from './guardian.webp?inline';
 import elegist from './elegist.webp';
 import stitcher from './stitcher.webp';
 import socialite from './socialite.webp';
@@ -37,4 +38,19 @@ export const portraits = {
 
 export function isPortrait(id: string): id is PortraitId {
   return Object.hasOwn(portraits, id);
+}
+
+// Start the picker downloads during sign-in, without competing with Google or
+// adding the full portrait collection to every player's initial JS download.
+const warming = new Map<string, HTMLImageElement>();
+export function warmPortraits() {
+  for (const { src } of Object.values(portraits)) {
+    if (warming.has(src)) continue;
+    const image = new Image();
+    warming.set(src, image);
+    image.fetchPriority = 'low';
+    image.onerror = () => warming.delete(src);
+    image.src = src;
+    void image.decode?.().catch(() => warming.delete(src));
+  }
 }

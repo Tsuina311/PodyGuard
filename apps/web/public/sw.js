@@ -60,6 +60,11 @@ self.addEventListener('fetch', (event) => {
     (async () => {
       const cache = await caches.open(SHELL);
       const key = asset ? request : shellUrl();
+      // Vite fingerprints these public images. A changed image gets a new URL.
+      if (asset && /-[A-Za-z0-9_-]{8}\.webp$/.test(url.pathname)) {
+        const hit = await cache.match(key, { ignoreVary: true });
+        if (hit?.ok) return hit;
+      }
       try {
         const response = await fetch(request);
         if (response.ok) await cache.put(key, response.clone());

@@ -92,6 +92,19 @@ describe('installable app shell', () => {
     w.handlers.fetch!(event);
     expect((await answer).type).toBe('error');
   });
+  it('serves fingerprinted WebP portraits without waiting for the network on repeat visits', async () => {
+    const w = worker();
+    let answer!: Promise<Response>;
+    const respondWith = (p: Promise<Response>) => { answer = p; };
+    const request = { method: 'GET', mode: 'no-cors', url: 'https://example.com/PodyGuard/assets/archivist-a1B2c3D4.webp' };
+    w.handlers.fetch!({ request, respondWith });
+    expect(await answer).toBe(w.cached);
+    expect(w.fetch).not.toHaveBeenCalled();
+    w.cache.match.mockResolvedValue(undefined);
+    w.handlers.fetch!({ request, respondWith });
+    expect(await (await answer).text()).toBe('fresh');
+    expect(w.cache.put).toHaveBeenCalledOnce();
+  });
   it('updates the shell from successful network navigations', async () => {
     const w = worker();
     let answer!: Promise<Response>;

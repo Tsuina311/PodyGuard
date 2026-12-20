@@ -9,16 +9,20 @@ export function PlayerAvatar({ name, avatar = 'initial', className }: {
   avatar?: AvatarId;
   className?: string;
 }) {
+  const initial = Array.from(name.trim())[0]?.toUpperCase() || '?';
   if (isPortrait(avatar)) {
     return (
       <svg role="img" aria-label={name} viewBox="0 0 100 100" className={className}>
-        <image href={portraits[avatar].src} width="100" height="100"
+        {/* Opaque portraits cover the initial as soon as they paint. Keep it on slow or failed loads. */}
+        <path d="M50 1 94 25V75L50 99 6 75V25Z" className="fill-void" />
+        <text aria-hidden="true" x="50" y="52" dominantBaseline="central" textAnchor="middle"
+          className="fill-neon font-mono font-bold" fontSize="48">{initial}</text>
+        <image key={avatar} href={portraits[avatar].src} width="100" height="100"
           style={{ clipPath: "polygon(50% 0, 94% 24%, 94% 76%, 50% 100%, 6% 76%, 6% 24%)" }} />
         <path d="M50 1 94 25V75L50 99 6 75V25Z" fill="none" className="stroke-neon/70" vectorEffect="non-scaling-stroke" />
       </svg>
     );
   }
-  const initial = Array.from(name.trim())[0]?.toUpperCase() || '?';
   return (
     <svg role="img" aria-label={name} viewBox="0 0 48 48" className={cx('text-neon', className)}>
       <path d="M24 2 44 13v22L24 46 4 35V13Z" className="fill-void stroke-current" />
