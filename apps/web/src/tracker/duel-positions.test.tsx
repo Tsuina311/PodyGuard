@@ -486,6 +486,28 @@ describe('four-player positions stay off the duel path', () => {
 });
 
 
+it('turns the same commander damage label toward whichever side opened it', async () => {
+  setOrientation(true);
+  renderTracker({ players: POD, storageKey: 'damage-facing', gameMode: 'commander', rulesFormat: 'commander' });
+  await revealAndStart();
+  fireEvent.click(clock());
+  fireEvent.click(clock());
+  fireEvent.click(screen.getByRole('button', { name: 'Change layout' }));
+  fireEvent.click(screen.getByRole('button', { name: /Around the table/ }));
+  fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+
+  // Dee sits at the bottom, so no additional seat rotation affects her label.
+  for (const [recipient, turn] of [['Ada', 'rotate-90'], ['Cam', '-rotate-90']] as const) {
+    fireEvent.click(screen.getByTitle('Show seat controls'));
+    fireEvent.click(screen.getByRole('button', { name: 'No commander damage on ' + recipient }));
+    const add = screen.getByRole('button', { name: /Add commander damage from Dee/ });
+    const controls = add.closest('.commander-damage-controls')?.parentElement;
+    expect(controls).toHaveClass(turn);
+    expect(controls).toHaveTextContent('Dee');
+    fireEvent.click(screen.getByRole('button', { name: 'Close commander damage' }));
+  }
+});
+
 it('records damage on the existing seats and allows corrections before closing', async () => {
   renderTracker({ players: POD, storageKey: 'damage-seats', gameMode: 'commander', rulesFormat: 'commander' });
   await revealAndStart();

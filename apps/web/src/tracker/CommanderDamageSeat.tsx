@@ -39,7 +39,10 @@ export function CommanderDamageSeat({
 
   if (!opponent) {
     return (
-      <div className="absolute inset-0 flex flex-col items-center justify-center bg-void/70 text-muted">
+      <div className={cx(
+        playerCardFaceClass(controlsFacing),
+        'flex flex-col items-center justify-center bg-void/70 text-muted',
+      )}>
         <span className="max-w-full truncate text-sm font-semibold">{player.name}</span>
         <span className="font-display text-2xl tabular-nums">{player.life}</span>
       </div>
