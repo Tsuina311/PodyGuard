@@ -118,6 +118,7 @@ import { dealAssassinContracts } from './assassin';
 import { dealTreacheryIdentities } from './treachery';
 import { planFirstPlayerReveal, type RevealHop } from './first-player-reveal';
 import { DungeonTracker } from './DungeonTracker';
+import { CommanderDamageSeat } from './CommanderDamageSeat';
 import { PlayerCard } from './PlayerCard';
 import { PlayerDialog } from './PlayerDialog';
 import { DiceToolsSheet } from './DiceToolsSheet';
@@ -789,13 +790,13 @@ export function TrackerView({
     setControlsVisible(true);
   }
 
-  /** Opens commander damage until the sheet is explicitly closed. */
-  function openCommanderSheet(playerId: string) {
+  /** Opens commander damage until the recipient closes it. */
+  function openCommanderDamage(playerId: string) {
     setCommanderPlayerId(playerId);
   }
 
   /** Closes commander damage and puts the dial chrome away with it. */
-  function closeCommanderSheet() {
+  function closeCommanderDamage() {
     setCommanderPlayerId(null);
     hideSeatControls();
   }
@@ -953,7 +954,7 @@ export function TrackerView({
         setCommanderSelection(null);
         setDungeonPlayerId(null);
         if (commanderPlayer) {
-          closeCommanderSheet();
+          closeCommanderDamage();
         }
         setCounterPlayerId(null);
         setMenuOpen(false);
@@ -1799,6 +1800,8 @@ export function TrackerView({
     );
   }
 
+  const damageTarget = commanderDamageRules ? commanderPlayer : null;
+  const damageSources = damageTarget ? commanderOpponents(state, damageTarget.id) : [];
   const dialCell = archenemyBoard ? '' : matchDialCellClass(state.players.length, activeBoardLayout);
   const matchDialPosition = cx(
     matchDialStackClass(),
@@ -1806,7 +1809,7 @@ export function TrackerView({
     dialCell,
   );
   const clockFace = duelClockFaceClass(duelBoard && activeBoardLayout === 'wide' && !landscape);
-  const matchDial = spotlight.kickoffReady ? (
+  const matchDial = damageTarget ? null : spotlight.kickoffReady ? (
     <button
       type="button"
       aria-label={t('tracker.start')}
@@ -1907,6 +1910,8 @@ export function TrackerView({
       <div
         ref={boardRef}
         data-board-layout={activeBoardLayout}
+        role={damageTarget ? 'group' : undefined}
+        aria-label={damageTarget ? t('tracker.commanderDamageOn', { name: damageTarget.name }) : undefined}
         className={cx(
           boardGridStackClass(),
           'grid min-h-0 flex-1 auto-rows-fr',
@@ -1938,7 +1943,7 @@ export function TrackerView({
                 seatPlacementClass(state.players.length, index, seatLayout, duelBoard ? undefined : podLandscape),
                 // Shared life floats above the grid; seats pass taps through to it
                 // except on chrome, which stacks above so designations still work.
-                sharedLifeBoard && 'pointer-events-none z-20',
+                sharedLifeBoard && !damageTarget && 'pointer-events-none z-20',
                 spotlightIds.has(player.id) && spotlightCard,
                 spotlightIds.has(player.id) &&
                   (spotlight.phase === 'sweep'
@@ -1949,6 +1954,22 @@ export function TrackerView({
                 <CommanderArt
                   commanders={player.commanders}
                   eliminated={player.eliminated}
+                  keepSlots={Boolean(damageTarget)}
+                />
+              )}
+              damageControls={damageTarget && (
+                <CommanderDamageSeat
+                  player={player}
+                  target={damageTarget}
+                  opponent={damageSources.some(source => source.id === player.id)}
+                  shared={sharedLifeBoard}
+                  turnControls={playerFacing.get(player.id) !== playerFacing.get(damageTarget.id)}
+                  disabled={Boolean(state.winnerId)}
+                  onChange={(commanderId, delta) => send({
+                    type: 'action',
+                    action: { type: 'commander', commanderId, toId: damageTarget.id, delta },
+                  })}
+                  onClose={closeCommanderDamage}
                 />
               )}
               life={!sharedLifeBoard && (
@@ -2015,7 +2036,7 @@ export function TrackerView({
                       player={player}
                       disabled={Boolean(state.winnerId)}
                       revealed={controlsVisible}
-                      onOpen={() => openCommanderSheet(player.id)}
+                      onOpen={() => openCommanderDamage(player.id)}
                     />
                   ) : null}
                 </>
@@ -2245,18 +2266,18 @@ export function TrackerView({
             )}
           />
         ) : null}
-        <AllyArrows
+        {!damageTarget && <AllyArrows
           pairs={allyPairs}
           containerRef={boardRef}
           layoutKey={`${activeBoardLayout}:${landscape ? 'l' : 'p'}:${String(state.players.length)}`}
-        />
+        />}
         {/*
           A team's life reads like a single seat's: + above the total and −
           below it. It floats over the row rather than living in a card, so it
           is measured against the grid instead of the screen or it drifts down
           onto the seat controls.
         */}
-        {sharedLifeBoard && state.teams
+        {!damageTarget && sharedLifeBoard && state.teams
           ? state.teams.map((team, index) => {
               const first = state.players.find(
                 (player) => player.id === team[0],
@@ -2316,7 +2337,7 @@ export function TrackerView({
                           player={first}
                           disabled={Boolean(state.winnerId)}
                           revealed={controlsVisible}
-                          onOpen={() => openCommanderSheet(first.id)}
+                          onOpen={() => openCommanderDamage(first.id)}
                         />
                       ) : null}
                     </div>
@@ -2403,21 +2424,6 @@ export function TrackerView({
               <Button variant="glass" onClick={() => setCommanderSelection(null)}>{t('common.cancel')}</Button>
             </div>
           </div>
-        </PlayerDialog>
-      ) : null}
-      {commanderDamageRules && commanderPlayer ? (
-        <PlayerDialog
-          label={t('tracker.commanderDamageOn', { name: commanderPlayer.name })}
-          facing={playerFacing.get(commanderPlayer.id) ?? 0}
-          onClose={closeCommanderSheet}
-        >
-          <CommanderSheet
-            state={state}
-            player={commanderPlayer}
-            disabled={Boolean(state.winnerId)}
-            dispatch={(action) => send({ type: 'action', action })}
-            onClose={closeCommanderSheet}
-          />
         </PlayerDialog>
       ) : null}
       {counterPlayer ? (
@@ -5135,9 +5141,11 @@ function IconButton({
 function CommanderArt({
   commanders,
   eliminated,
+  keepSlots = false,
 }: {
   commanders: Commander[];
   eliminated: boolean;
+  keepSlots?: boolean;
 }) {
   const art = eliminated
     ? [
@@ -5148,15 +5156,17 @@ function CommanderArt({
         },
       ]
     : commanders
-        .filter((commander) => commander.artCropUri)
+        .filter((commander) => keepSlots || commander.artCropUri)
         .map((commander) => ({ ...commander, focus: 'object-[center_15%]' }));
-  if (art.length === 0) {
+  if (!art.some(entry => entry.artCropUri)) {
     return null;
   }
   return (
     <div className="pointer-events-none absolute inset-0 z-0" aria-hidden>
       <div className="flex size-full gap-px">
-        {art.map((entry) => (
+        {art.map((entry) => !entry.artCropUri ? (
+          <span key={entry.id} className="min-w-0 flex-1" />
+        ) : (
           <img
             key={entry.id}
             src={entry.artCropUri}
@@ -5327,166 +5337,6 @@ function lossPrompt(
   return shared
     ? t('tracker.sharedLifePrompt', { subject, life: player.life, lose })
     : t('tracker.lifePrompt', { name: player.name, life: player.life });
-}
-
-/**
- * One column per opponent so a pod fits across a phone lying flat. Portrait
- * keeps two columns rather than one tall list, which is what pushes the last
- * commander under the fold.
- */
-function opponentGridClass(count: number): string {
-  if (count <= 1) {
-    return 'grid-cols-1';
-  }
-  if (count === 2) {
-    return 'grid-cols-2';
-  }
-  if (count === 3) {
-    return 'grid-cols-2 landscape:grid-cols-3';
-  }
-  if (count === 4) {
-    return 'grid-cols-2 landscape:grid-cols-4';
-  }
-  return 'grid-cols-2 landscape:grid-cols-5';
-}
-
-function CommanderSheet({
-  state,
-  player,
-  disabled,
-  dispatch,
-  onClose,
-}: {
-  state: TrackerState;
-  player: TrackerPlayer;
-  disabled: boolean;
-  dispatch: (action: TrackerAction) => void;
-  onClose: () => void;
-}) {
-  const { t } = useTranslation();
-  const opponents = commanderOpponents(state, player.id);
-  const shared = teamForPlayer(state, player.id).length > 1;
-  return (
-    <section className="flex h-full w-full flex-col">
-      <header className="mb-2 flex shrink-0 items-center justify-between gap-3">
-        <h4 className="font-display truncate text-sm leading-tight font-bold">
-          {shared
-            ? t('tracker.sharedCommanderDamage')
-            : t('tracker.commanderDamageOn', { name: player.name })}
-        </h4>
-        <button
-          type="button"
-          aria-label={t('tracker.closeCommanderDamage')}
-          onClick={onClose}
-          className="border-muted/25 text-muted hover:text-ink hover:border-muted/50 flex size-8 shrink-0 items-center justify-center rounded-full border transition tablet:size-12"
-        >
-          <X size={18} aria-hidden />
-        </button>
-      </header>
-      <div
-        className={cx(
-          'grid min-h-0 flex-1 gap-2',
-          opponentGridClass(opponents.length),
-        )}
-      >
-        {opponents.map((other) => (
-          <div key={other.id} className="flex min-h-0 flex-col gap-1">
-            <p className="text-muted truncate text-center text-xs font-semibold">
-              {other.name}
-            </p>
-            <div className="flex min-h-0 flex-1 flex-col gap-1.5">
-              {other.commanders.map((commander) => (
-                <CommanderTile
-                  key={commander.id}
-                  name={commander.name}
-                  owner={other.name}
-                  artCropUri={commander.artCropUri}
-                  value={player.commanderDamage[commander.id] ?? 0}
-                  disabled={disabled}
-                  onChange={(delta) => {
-                    dispatch({
-                      type: 'commander',
-                      commanderId: commander.id,
-                      toId: player.id,
-                      delta,
-                    });
-                  }}
-                />
-              ))}
-            </div>
-          </div>
-        ))}
-      </div>
-    </section>
-  );
-}
-
-/*
-  The art is the label, so the whole tile is the control: a wide minus half, a
-  wide plus half, and the running total between them. Names are dropped because
-  players recognise their own commander art faster than they read a row.
-*/
-function CommanderTile({
-  name,
-  owner,
-  artCropUri,
-  value,
-  disabled,
-  onChange,
-}: {
-  name: string;
-  owner: string;
-  artCropUri?: string;
-  value: number;
-  disabled: boolean;
-  onChange: (delta: number) => void;
-}) {
-  const { t } = useTranslation();
-  return (
-    <div className="border-muted/20 bg-void/60 relative min-h-16 flex-1 overflow-hidden rounded-xl border">
-      {artCropUri ? (
-        <img
-          src={artCropUri}
-          alt=""
-          loading="eager"
-          fetchPriority="high"
-          className="absolute inset-0 size-full object-[center_15%] object-cover"
-        />
-      ) : (
-        <span className="text-muted absolute inset-0 flex items-center justify-center">
-          <Shield size={22} aria-hidden />
-        </span>
-      )}
-      <div className="absolute inset-0 flex items-stretch">
-        <button
-          type="button"
-          aria-label={t('tracker.removeCommanderDamage', { owner, name })}
-          disabled={disabled || value <= 0}
-          onClick={() => onChange(-1)}
-          className="from-void/80 text-ink flex flex-1 items-center justify-center bg-gradient-to-r to-transparent transition active:from-void disabled:opacity-30"
-        >
-          <Minus size={22} aria-hidden />
-        </button>
-        <span
-          className={cx(
-            'font-display bg-void/70 pointer-events-none flex min-w-9 items-center justify-center text-xl font-bold tabular-nums',
-            value > 0 ? 'text-neon' : 'text-muted',
-          )}
-        >
-          {value}
-        </span>
-        <button
-          type="button"
-          aria-label={t('tracker.addCommanderDamage', { owner, name })}
-          disabled={disabled}
-          onClick={() => onChange(1)}
-          className="from-void/80 text-ink flex flex-1 items-center justify-center bg-gradient-to-l to-transparent transition active:from-void disabled:opacity-30"
-        >
-          <Plus size={22} aria-hidden />
-        </button>
-      </div>
-    </div>
-  );
 }
 
 export type Msg =

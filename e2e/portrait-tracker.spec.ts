@@ -293,6 +293,23 @@ for (const mode of ['Duel', 'Multiplayer']) {
         });
     }))).toBe(true);
     await page.screenshot({ path: info.outputPath('commander-controls.png') });
+    const positions = () => seats.evaluateAll(cards => cards.map(card => {
+      const { x, y, width, height } = card.getBoundingClientRect();
+      return [card.getAttribute('data-seat-id'), x, y, width, height];
+    }));
+    const before = await positions();
+    await seats.first().getByRole('button', { name: 'No commander damage on Ada' }).click();
+    await expect(seats.first().getByRole('button', { name: 'Close commander damage' })).toBeVisible();
+    expect(await positions()).toEqual(before);
+    await expect(seats.locator('[data-life-button]')).toHaveCount(0);
+    for (const [index, name] of names.entries()) {
+      if (!index) continue;
+      const source = seats.nth(index);
+      await source.getByRole('button', { name: new RegExp('^Add commander damage from ' + name) }).click();
+      await source.getByRole('button', { name: new RegExp('^Remove commander damage from ' + name) }).click();
+    }
+    await seats.first().getByRole('button', { name: 'Close commander damage' }).click();
+    await page.getByTitle('Show seat controls', { exact: true }).click();
     await seats.first().getByRole('button', { name: 'Select commander for Ada', exact: true }).click();
     await expect(page.getByRole('dialog', { name: 'Select commander for Ada', exact: true })).toBeVisible();
   });

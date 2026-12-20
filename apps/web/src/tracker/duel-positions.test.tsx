@@ -487,6 +487,28 @@ describe('four-player positions stay off the duel path', () => {
 });
 
 
+it('records damage on the existing seats and allows corrections before closing', async () => {
+  renderTracker({ players: POD, storageKey: 'damage-seats', gameMode: 'commander', rulesFormat: 'commander' });
+  await revealAndStart();
+  const seats = POD.map(player => face(player.id));
+  fireEvent.click(screen.getByTitle('Show seat controls'));
+  fireEvent.click(screen.getByRole('button', { name: 'No commander damage on Ada' }));
+  expect(screen.queryByRole('dialog')).toBeNull();
+  expect(board().querySelector('[data-life-button]')).toBeNull();
+  POD.forEach((player, index) => expect(face(player.id)).toBe(seats[index]));
+  const add = screen.getByRole('button', { name: /Add commander damage from Bea/ });
+  const remove = screen.getByRole('button', { name: /Remove commander damage from Bea/ });
+  expect(face('bea')).toContainElement(add);
+  expect(remove).toBeDisabled();
+  fireEvent.click(add);
+  expect(face('ada').querySelector('[aria-live]')).toHaveTextContent('39');
+  fireEvent.click(remove);
+  expect(face('ada').querySelector('[aria-live]')).toHaveTextContent('40');
+  expect(remove).toBeDisabled();
+  fireEvent.keyDown(window, { key: 'Escape' });
+  expect(board().querySelector('[data-life-button]')).toBeInTheDocument();
+});
+
 it('keeps commander damage open past the idle timeout until explicitly closed', async () => {
   renderTracker({ players: POD, storageKey: 'persistent-commander-damage', gameMode: 'commander', rulesFormat: 'commander' });
   await revealAndStart();

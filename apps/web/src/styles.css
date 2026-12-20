@@ -758,6 +758,15 @@ html[data-theme='sunset'] .bg-grid {
   --seat-control-gap: 0.125rem;
 }
 
+/* Follow the life controls (+ above −) where height allows, including narrow partner lanes. */
+.commander-damage-controls > button:first-child { padding-right: 17cqw; }
+.commander-damage-controls > button:last-child { padding-left: 17cqw; }
+@container (height >= 9rem) or ((width < 8rem) and (height >= 6rem)) {
+  .commander-damage-controls { flex-direction: column-reverse; }
+  .commander-damage-controls > button:first-child { padding: 18cqh 0 0; }
+  .commander-damage-controls > button:last-child { padding: 0 0 18cqh; }
+}
+
 .player-card__header {
   padding-inline: min(calc(var(--seat-control-size) * 2 + 0.625rem), 24cqw);
 }
