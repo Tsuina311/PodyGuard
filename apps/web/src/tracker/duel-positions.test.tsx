@@ -204,18 +204,23 @@ describe('duel positions on a tall phone', () => {
     expect(result).toHaveTextContent('Bea');
   });
 
-  it('changes pod facing through the selected layout', async () => {
+  it('faces each player toward their edge when switching from Wide to Around the table', async () => {
     setOrientation(true);
     renderTracker({ players: POD, storageKey: 'pod-facing', gameMode: 'commander', rulesFormat: 'commander' });
     await revealAndStart();
-    expect(board().querySelector('article .rotate-180')).not.toBeNull();
+    expect(board()).toHaveAttribute('data-board-layout', 'wide');
+    expect(face('ada')).toHaveClass('rotate-180');
     fireEvent.click(clock());
     fireEvent.click(clock());
     fireEvent.click(screen.getByRole('button', { name: 'Change layout' }));
-    fireEvent.click(screen.getByRole('button', { name: /Portrait/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Around the table/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Close' }));
-    expect(has(face('ada'), 'rotate-180')).toBe(false);
-    expect(has(face('bea'), 'rotate-180')).toBe(false);
+
+    expect(board()).toHaveAttribute('data-board-layout', 'table');
+    expect(face('ada')).toHaveClass('rotate-90');
+    expect(face('bea')).toHaveClass('rotate-180');
+    expect(face('cam')).toHaveClass('-rotate-90');
+    expect(tokens(face('dee')).filter(token => token.includes('rotate-'))).toEqual([]);
   });
 
   it('stacks portrait and turns only the upper seat around', async () => {
