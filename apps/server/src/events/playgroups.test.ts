@@ -92,6 +92,130 @@ describe('persistent identity, playgroups, saved guests, and game history', () =
     }>();
   }
 
+  it('links one guest once, adjusts only confirmed manual overlaps and shares future Quick Play results', async () => {
+    const host = await loginHost('table@example.com', 'Host');
+    const friend = await loginHost('friend@example.com', 'Friend');
+    const headers = { authorization: 'Bearer ' + host.token };
+    const theirs = { authorization: 'Bearer ' + friend.token };
+    const group = (await app.inject({ method: 'POST', url: '/playgroups', headers,
+      payload: { name: 'The Table' } })).json().playgroup;
+    const url = '/playgroups/' + group.id;
+    const guest = (await app.inject({ method: 'POST', url: url + '/guests', headers,
+      payload: { displayName: 'Friend' } })).json().guest;
+    const save = (clientGameId: string) => app.inject({ method: 'POST', url: url + '/games', headers,
+      payload: { clientGameId, gameMode: 'duel', seats: [
+        { displayName: 'Host', userAccountId: host.account.id, resultType: 'LOSS' },
+        { displayName: 'Friend', guestProfileId: guest.id, resultType: 'WIN' },
+      ] } });
+    const dashboard = async (token: string) => (await app.inject({ method: 'GET', url: '/account/me',
+      headers: { authorization: 'Bearer ' + token } })).json();
+    expect((await save('one')).statusCode).toBe(201);
+    await save('one');
+    expect((await dashboard(host.token)).stats.gamesPlayed).toBe(1);
+    expect((await dashboard(friend.token)).stats.gamesPlayed).toBe(0);
+    const previous = { gamesPlayed: 4, wins: 1, losses: 2, draws: 1 };
+    await app.inject({ method: 'PUT', url: '/account/history/previous', headers: theirs, payload: { results: previous } });
+    const issue = async () => (await app.inject({ method: 'POST', url: url + '/guests/' + guest.id + '/invite',
+      headers, payload: {} })).json().code;
+    const review = (code?: string) => app.inject({ method: 'POST', url: '/account/review-guest',
+      headers: theirs, payload: { guestProfileId: guest.id, code } });
+    expect((await review()).statusCode).toBeGreaterThanOrEqual(400);
+    const old = await issue();
+    const code = await issue();
+    expect((await review(old)).statusCode).toBeGreaterThanOrEqual(400);
+    const { games, revision } = (await review(code)).json();
+    expect(games).toHaveLength(1);
+    const claim = (included: string[]) => app.inject({ method: 'POST', url: '/account/claim-guest',
+      headers: theirs, payload: { guestProfileId: guest.id, code, revision, included } });
+    expect((await claim(['unrelated'])).statusCode).toBe(400);
+    expect((await claim([games[0].id])).statusCode).toBe(200);
+    expect((await claim([])).statusCode).toBeGreaterThanOrEqual(400);
+    const me = await dashboard(friend.token);
+    expect(me.stats).toMatchObject(previous);
+    expect(me.stats.previousResults).toEqual({ ...previous, gamesPlayed: 3, wins: 0 });
+    const mine = await dashboard(host.token);
+    expect(mine.stats.previousResults).toBeUndefined();
+    expect(mine.recentGames[0].participants[1].userAccountId).toBe(friend.account.id);
+    await save('two');
+    expect((await dashboard(friend.token)).stats.gamesPlayed).toBe(5);
+    expect((await dashboard(host.token)).stats.gamesPlayed).toBe(2);
+
+    // Removing a claimed game is personal, even after its original host syncs again.
+    const cleanup = '/account/history/cleanup';
+    const reviewCleanup = async () => (await app.inject({ method: 'GET', url: cleanup, headers: theirs })).json();
+    const snapshot = await reviewCleanup();
+    const remove = (ids: string[]) => app.inject({ method: 'POST', url: cleanup, headers: theirs,
+      payload: { ids, revision: snapshot.revision, confirm: 'DELETE', clearTotals: false } });
+    expect((await remove(['not-my-game'])).statusCode).toBe(400);
+    expect((await remove([games[0].id])).statusCode).toBe(200);
+    await save('one');
+    const cleaned = await dashboard(friend.token);
+    expect(cleaned.stats).toMatchObject(previous);
+    expect(cleaned.stats.previousResults).toEqual(me.stats.previousResults);
+    expect(cleaned.recentGames).toHaveLength(1);
+    expect((await dashboard(host.token)).stats.gamesPlayed).toBe(2);
+    expect((await app.inject({ method: 'GET', url, headers })).json().overview.recordedGamesCount).toBe(2);
+    expect((await remove([cleaned.recentGames[0].id])).statusCode).toBe(400);
+  });
+
+  it('uses the previous record once and restores deck details when it is cleared', async () => {
+    const host = await loginHost('previous@example.com', 'Alex');
+    const headers = { authorization: `Bearer ${host.token}` };
+    const previous = { gamesPlayed: 40, wins: 21, losses: 19, draws: 0 };
+    const save = (results: typeof previous | null) => app.inject({
+      method: 'PUT', url: '/account/history/previous', headers, payload: { results },
+    });
+    const dashboard = async () => (await app.inject({ method: 'GET', url: '/account/me', headers })).json();
+    expect((await save({ ...previous, wins: 22 })).statusCode).toBe(400);
+    expect((await save(previous)).statusCode).toBe(200);
+    const deck = await app.inject({
+      method: 'PUT', url: '/account/history/mythic/totals', headers,
+      payload: { commander: 'Kibo', format: 'duel-commander', wins: 1, losses: 2, draws: 1 },
+    });
+    expect(deck.statusCode).toBe(200);
+    const account = await dashboard();
+    expect(account.stats).toMatchObject({
+      ...previous, winRate: 21 / 40,
+      historyBySource: { previous, podyguard: { gamesPlayed: 0 } },
+    });
+    expect(account.recentGames).toEqual([]);
+    expect((await save(null)).statusCode).toBe(200);
+    expect((await dashboard()).stats).toMatchObject({ gamesPlayed: 4, wins: 1, losses: 2, draws: 1 });
+  });
+
+  it('requires a reviewed, confirmed full reset and only deletes the caller’s private imports and totals', async () => {
+    const host = await loginHost('cleanup@example.com', 'Alex');
+    const other = await loginHost('unrelated@example.com', 'Sam');
+    const headers = { authorization: 'Bearer ' + host.token };
+    const theirs = { authorization: 'Bearer ' + other.token };
+    const url = '/account/history/cleanup';
+    const snapshot = async (auth = headers) => (await app.inject({ method: 'GET', url, headers: auth })).json();
+    expect((await app.inject({ method: 'GET', url })).statusCode).toBe(401);
+    const game = { id: 'mythic-1', startedAt: '2026-01-01T10:00:00Z', endedAt: '2026-01-01T11:00:00Z',
+      seats: ['Alex', 'Sam'].map((name, i) => ({ name, deck: '', commander: '', mine: !i, won: !i })) };
+    for (const auth of [headers, theirs]) {
+      await app.inject({ method: 'POST', url: '/account/history/mythic', headers: auth,
+        payload: { games: [game], confirm: true } });
+    }
+    await app.inject({ method: 'PUT', url: '/account/history/previous', headers,
+      payload: { results: { gamesPlayed: 4, wins: 3, losses: 1, draws: 0 } } });
+    await app.inject({ method: 'PUT', url: '/account/history/mythic/totals', headers,
+      payload: { commander: 'Kibo', format: 'commander', wins: 1, losses: 0, draws: 0 } });
+    const { games, revision, hasTotals } = await snapshot();
+    expect(hasTotals).toBe(true);
+    expect(games).toHaveLength(1);
+    const remove = (ids: string[], confirm: string) => app.inject({ method: 'POST', url, headers,
+      payload: { ids, revision, clearTotals: true, confirm } });
+    expect((await remove([(await snapshot(theirs)).games[0].id], 'DELETE')).statusCode).toBe(400);
+    expect((await remove([], 'DELETE')).statusCode).toBe(400);
+    expect((await remove([games[0].id], 'NO')).statusCode).toBe(400);
+    expect((await remove([games[0].id], 'DELETE')).statusCode).toBe(200);
+    expect(await snapshot()).toMatchObject({ games: [], hasTotals: false });
+    expect((await snapshot(theirs)).games).toHaveLength(1);
+    const dashboard = (await app.inject({ method: 'GET', url: '/account/me', headers })).json();
+    expect(dashboard.stats).toMatchObject({ gamesPlayed: 0, wins: 0 });
+  });
+
   describe('TESTS — AUTH', () => {
     it('user can access own playgroup and cannot access another user playgroup', async () => {
       const hostA = await loginHost('host-a@example.com', 'Host A');

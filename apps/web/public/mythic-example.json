@@ -1,0 +1,19 @@
+{
+  "source": "mythic.tools",
+  "me": { "id": 101, "name": "Alex" },
+  "games": [
+    {
+      "game": {
+        "id": "sample-001",
+        "formatid": 6,
+        "started_at": "2026-10-10T18:00:00Z",
+        "ended_at": "2026-10-10T19:00:00Z",
+        "winner": 101,
+        "players": [
+          { "id": 101, "firstname": "Alex", "deck": { "name": "Angels", "commander_name": "Giada, Font of Hope" } },
+          { "id": 102, "firstname": "Sam", "deck": { "name": "Goblins", "commander_name": "Krenko, Mob Boss" } }
+        ]
+      }
+    }
+  ]
+}

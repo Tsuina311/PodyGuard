@@ -7,6 +7,7 @@ import {
   jsonb,
   pgEnum,
   pgTable,
+  primaryKey,
   text,
   timestamp,
   uniqueIndex,
@@ -151,6 +152,9 @@ export const userAccounts = pgTable(
   {
     id: uuid('id').defaultRandom().primaryKey(),
     authUserId: text('auth_user_id').notNull().unique(),
+    avatar: text('avatar').$type<import('@podyguard/shared').AvatarId>().notNull().default('initial'),
+    previousResults: jsonb('previous_results').$type<import('@podyguard/shared').PreviousResults>(),
+    mythicTotals: jsonb('mythic_totals').$type<Record<string, import('@podyguard/shared').MythicTotals>>().notNull().default({}),
     email: text('email'),
     displayName: text('display_name').notNull(),
     createdAt: timestamp('created_at', { withTimezone: true })
@@ -213,6 +217,8 @@ export const guestProfiles = pgTable(
       .notNull()
       .references(() => playgroups.id, { onDelete: 'cascade' }),
     displayName: text('display_name').notNull(),
+    claimDigest: text('claim_digest'),
+    claimExpiresAt: timestamp('claim_expires_at', { withTimezone: true }),
     linkedUserAccountId: uuid('linked_user_account_id').references(
       () => userAccounts.id,
       { onDelete: 'set null' },
@@ -963,6 +969,12 @@ export const gameRecords = pgTable(
   ],
 );
 
+// A shared game can be removed from one player's history without changing any seats.
+export const personalHistoryRemovals = pgTable('personal_history_removals', {
+  accountId: uuid('account_id').notNull().references(() => userAccounts.id, { onDelete: 'cascade' }),
+  gameId: uuid('game_id').notNull().references(() => gameRecords.id, { onDelete: 'cascade' }),
+}, table => [primaryKey({ columns: [table.accountId, table.gameId] })]);
+
 export const gameRecordParticipants = pgTable(
   'game_record_participants',
   {
@@ -988,6 +1000,7 @@ export const gameRecordParticipants = pgTable(
     ),
     deckNameSnapshot: text('deck_name_snapshot'),
     commanderNameSnapshot: text('commander_name_snapshot'),
+    commandersSnapshot: jsonb('commanders_snapshot').$type<Array<{ name: string; artCropUri: string }>>(),
     commanderScryfallIdSnapshot: text('commander_scryfall_id_snapshot'),
     bracketSnapshot: integer('bracket_snapshot'),
     resultType: text('result_type'),

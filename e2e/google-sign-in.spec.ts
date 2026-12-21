@@ -35,8 +35,14 @@ test('Google login saves the account, restores playgroups on reload, and can sig
   await page.reload();
   await expect(page.getByText('Demo Friday Friends', { exact: true }).first()).toBeVisible();
   expect(logins).toBe(1);
+  await page.getByRole('link', { name: 'Edit profile', exact: true }).click();
+  await expect(page.getByText(demo.account.email, { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Sign out' }).click();
+  await expect(page.getByRole('heading', { name: 'Google account' })).toBeVisible();
   await page.getByRole('button', { name: 'Continue with Google' }).click();
+  await expect(page.getByRole('textbox', { name: 'Display name' })).toHaveValue(demo.account.displayName);
+  await page.getByRole('button', { name: 'Navigation menu' }).click();
+  await page.getByRole('link', { name: 'My playgroups', exact: true }).click();
   await expect(page.getByText('Demo Friday Friends', { exact: true }).first()).toBeVisible();
   expect(logins).toBe(2);
 });

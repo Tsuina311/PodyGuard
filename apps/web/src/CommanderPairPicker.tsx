@@ -8,7 +8,7 @@ import { Field } from './ui/Field';
 
 export function CommanderPairPicker({
   value, onChange, disabled, searchProfile = 'commander', primaryLabel,
-  allowManual = false,
+  allowManual = false, inlineResults = false,
 }: {
   value: CommanderSelection[];
   onChange: (commanders: CommanderSelection[]) => void;
@@ -16,6 +16,7 @@ export function CommanderPairPicker({
   searchProfile?: CommanderSearchProfile;
   primaryLabel?: string;
   allowManual?: boolean;
+  inlineResults?: boolean;
 }) {
   const { t } = useTranslation();
   const [manual, setManual] = useState(false);
@@ -49,7 +50,7 @@ export function CommanderPairPicker({
         </>
       ) : (
         <>
-          <CommanderPicker label={primaryLabel ?? t('deckEditor.commander')} value={primary ?? null}
+          <CommanderPicker inlineResults={inlineResults} label={primaryLabel ?? t('deckEditor.commander')} value={primary ?? null}
             disabled={disabled} searchProfile={searchProfile} onChange={commander => {
               if (!commander) { onChange([]); return; }
               // Artwork changes keep the same Commander and its selected partner.
@@ -57,7 +58,7 @@ export function CommanderPairPicker({
               onChange(sameCommander ? [commander, ...value.slice(1)] : [commander]);
             }} />
           {primary && (value[1] || canHaveSecondCommander(primary)) ? (
-            <CommanderPicker label={t('deckEditor.secondCommander')} value={value[1] ?? null}
+            <CommanderPicker inlineResults={inlineResults} label={t('deckEditor.secondCommander')} value={value[1] ?? null}
               partnerFor={primary} disabled={disabled} searchProfile={searchProfile}
               onChange={commander => onChange(commander ? [primary, commander] : [primary])} />
           ) : null}

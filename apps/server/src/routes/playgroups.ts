@@ -1,5 +1,6 @@
 import type { FastifyPluginAsync } from 'fastify';
 import {
+  PLAYER_AVATARS,
   parseGameMode,
   parseRulesFormat,
   type CommanderSelection,
@@ -71,6 +72,56 @@ export const playgroupRoutes: FastifyPluginAsync = async (app) => {
     }
   });
 
+  app.get('/account/history/cleanup', async (request, reply) => {
+    try {
+      reply.header('Cache-Control', 'no-store');
+      return await app.events.reviewHistoryCleanup(bearerToken(request.headers.authorization));
+    } catch (error) {
+      return sendEventError(reply, error);
+    }
+  });
+
+  app.post('/account/history/cleanup', async (request, reply) => {
+    try {
+      return await app.events.removePersonalHistory(bearerToken(request.headers.authorization), request.body);
+    } catch (error) {
+      return sendEventError(reply, error);
+    }
+  });
+
+  app.put('/account/history/previous', async (request, reply) => {
+    try {
+      const body = request.body as { results?: unknown } | undefined;
+      return await app.events.savePreviousResults(bearerToken(request.headers.authorization), body?.results);
+    } catch (error) {
+      return sendEventError(reply, error);
+    }
+  });
+
+  app.delete('/account/history/mythic', async (request, reply) => {
+    try {
+      return await app.events.removeMythicGames(bearerToken(request.headers.authorization));
+    } catch (error) {
+      return sendEventError(reply, error);
+    }
+  });
+
+  app.put('/account/history/mythic/totals', async (request, reply) => {
+    try {
+      return await app.events.saveMythicTotals(bearerToken(request.headers.authorization), request.body);
+    } catch (error) {
+      return sendEventError(reply, error);
+    }
+  });
+
+  app.post('/account/history/mythic', async (request, reply) => {
+    try {
+      return await app.events.importMythicHistory(bearerToken(request.headers.authorization), request.body);
+    } catch (error) {
+      return sendEventError(reply, error);
+    }
+  });
+
   app.get('/account/me', async (request, reply) => {
     try {
       return await app.events.getMyAccount(
@@ -82,11 +133,16 @@ export const playgroupRoutes: FastifyPluginAsync = async (app) => {
   });
 
   app.patch('/account/me', async (request, reply) => {
-    const body = (request.body ?? {}) as { displayName?: unknown };
+    const body = (request.body ?? {}) as { displayName?: unknown; avatar?: unknown };
     try {
+      const avatar = PLAYER_AVATARS.find(id => id === body.avatar);
+      if (body.avatar !== undefined && !avatar) {
+        throw new InvalidEventInputError('Unknown player avatar.');
+      }
       return await app.events.updateMyAccount(
         bearerToken(request.headers.authorization),
         {
+          avatar,
           displayName:
             typeof body.displayName === 'string' ? body.displayName : '',
         },
@@ -107,17 +163,37 @@ export const playgroupRoutes: FastifyPluginAsync = async (app) => {
     }
   });
 
-  app.post('/account/claim-guest', async (request, reply) => {
-    const body = (request.body ?? {}) as { guestProfileId?: unknown };
+  app.post('/playgroups/:playgroupId/guests/:guestId/invite', async (request, reply) => {
+    const { playgroupId, guestId } = request.params as { playgroupId: string; guestId: string };
     try {
-      return await app.events.linkGuestToAccount(
-        bearerToken(request.headers.authorization),
-        typeof body.guestProfileId === 'string' ? body.guestProfileId : '',
-      );
+      return await app.events.inviteGuest(bearerToken(request.headers.authorization), playgroupId, guestId);
     } catch (error) {
       return sendEventError(reply, error);
     }
   });
+
+  for (const action of ['review-guest', 'claim-guest']) {
+    app.post('/account/' + action, async (request, reply) => {
+      const body = (request.body ?? {}) as Record<string, unknown>;
+      try {
+        if (typeof body.guestProfileId !== 'string' || !/^[0-9a-f-]{36}$/i.test(body.guestProfileId) ||
+            (body.included !== undefined && (!Array.isArray(body.included) || !body.included.every(id => typeof id === 'string')))) {
+          throw new InvalidEventInputError('Invalid player link or game selection.');
+        }
+        const token = bearerToken(request.headers.authorization);
+        const input = {
+          guestProfileId: body.guestProfileId,
+          code: typeof body.code === 'string' ? body.code : undefined,
+          revision: typeof body.revision === 'string' ? body.revision : undefined,
+          included: body.included as string[] | undefined,
+        };
+        return action === 'review-guest' ? await app.events.reviewGuestClaim(token, input)
+          : await app.events.linkGuestToAccount(token, input);
+      } catch (error) {
+        return sendEventError(reply, error);
+      }
+    });
+  }
 
   app.get('/playgroups', async (request, reply) => {
     try {

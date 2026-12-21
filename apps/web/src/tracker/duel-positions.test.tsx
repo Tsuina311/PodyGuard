@@ -204,18 +204,23 @@ describe('duel positions on a tall phone', () => {
     expect(result).toHaveTextContent('Bea');
   });
 
-  it('changes pod facing through the selected layout', async () => {
+  it('faces each player toward their edge when switching from Wide to Around the table', async () => {
     setOrientation(true);
     renderTracker({ players: POD, storageKey: 'pod-facing', gameMode: 'commander', rulesFormat: 'commander' });
     await revealAndStart();
-    expect(board().querySelector('article .rotate-180')).not.toBeNull();
+    expect(board()).toHaveAttribute('data-board-layout', 'wide');
+    expect(face('ada')).toHaveClass('rotate-180');
     fireEvent.click(clock());
     fireEvent.click(clock());
     fireEvent.click(screen.getByRole('button', { name: 'Change layout' }));
-    fireEvent.click(screen.getByRole('button', { name: /Portrait/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Around the table/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Close' }));
-    expect(has(face('ada'), 'rotate-180')).toBe(false);
-    expect(has(face('bea'), 'rotate-180')).toBe(false);
+
+    expect(board()).toHaveAttribute('data-board-layout', 'table');
+    expect(face('ada')).toHaveClass('rotate-90');
+    expect(face('bea')).toHaveClass('rotate-180');
+    expect(face('cam')).toHaveClass('-rotate-90');
+    expect(tokens(face('dee')).filter(token => token.includes('rotate-'))).toEqual([]);
   });
 
   it('stacks portrait and turns only the upper seat around', async () => {
@@ -369,7 +374,7 @@ describe('duel menu positions', () => {
     expect(wide.compareDocumentPosition(portrait) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(has(choices, 'grid-cols-2')).toBe(true);
     expect(has(choices, 'grid-rows-2')).toBe(false);
-    expect(has(wide.querySelector('.grid'), 'grid-rows-2')).toBe(true);
+    expect(has(wide.querySelector('.grid'), 'grid-cols-2')).toBe(true);
     expect(has(portrait.querySelector('.grid'), 'grid-cols-2')).toBe(true);
 
     fireEvent.click(portrait);
@@ -377,12 +382,11 @@ describe('duel menu positions', () => {
     expect(has(wide.parentElement, 'grid-cols-1')).toBe(true);
     expect(has(wide.parentElement, 'grid-rows-2')).toBe(true);
     expect(has(wide.parentElement, 'grid-cols-2')).toBe(false);
-    expect(tokens(wide.querySelector('span')).join(' ')).toContain('aspect-[2/1]');
-    expect(has(wide.querySelector('span'), 'w-44')).toBe(true);
+    expect(has(wide.querySelector('.grid'), 'aspect-[2/1]')).toBe(true);
     const bars = wide.querySelectorAll('.grid > span');
-    expect(has(bars[0], 'row-start-2')).toBe(true);
-    expect(has(bars[1], 'row-start-1')).toBe(true);
-    expect(tokens(portrait.querySelector('span')).join(' ')).toContain('aspect-[1/2]');
+    expect(has(bars[0], 'col-start-2')).toBe(true);
+    expect(has(bars[1], 'col-start-1')).toBe(true);
+    expect(has(portrait.querySelector('.grid'), 'aspect-[1/2]')).toBe(true);
     expect(has(portrait.querySelector('.grid'), 'grid-rows-2')).toBe(true);
 
     fireEvent.click(wide);
@@ -486,6 +490,50 @@ describe('four-player positions stay off the duel path', () => {
   });
 });
 
+
+it('turns the same commander damage label toward whichever side opened it', async () => {
+  setOrientation(true);
+  renderTracker({ players: POD, storageKey: 'damage-facing', gameMode: 'commander', rulesFormat: 'commander' });
+  await revealAndStart();
+  fireEvent.click(clock());
+  fireEvent.click(clock());
+  fireEvent.click(screen.getByRole('button', { name: 'Change layout' }));
+  fireEvent.click(screen.getByRole('button', { name: /Around the table/ }));
+  fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+
+  // Dee sits at the bottom, so no additional seat rotation affects her label.
+  for (const [recipient, turn] of [['Ada', 'rotate-90'], ['Cam', '-rotate-90']] as const) {
+    fireEvent.click(screen.getByTitle('Show seat controls'));
+    fireEvent.click(screen.getByRole('button', { name: 'No commander damage on ' + recipient }));
+    const add = screen.getByRole('button', { name: /Add commander damage from Dee/ });
+    const controls = add.closest('.commander-damage-controls')?.parentElement;
+    expect(controls).toHaveClass(turn);
+    expect(controls).toHaveTextContent('Dee');
+    fireEvent.click(screen.getByRole('button', { name: 'Close commander damage' }));
+  }
+});
+
+it('records damage on the existing seats and allows corrections before closing', async () => {
+  renderTracker({ players: POD, storageKey: 'damage-seats', gameMode: 'commander', rulesFormat: 'commander' });
+  await revealAndStart();
+  const seats = POD.map(player => face(player.id));
+  fireEvent.click(screen.getByTitle('Show seat controls'));
+  fireEvent.click(screen.getByRole('button', { name: 'No commander damage on Ada' }));
+  expect(screen.queryByRole('dialog')).toBeNull();
+  expect(board().querySelector('[data-life-button]')).toBeNull();
+  POD.forEach((player, index) => expect(face(player.id)).toBe(seats[index]));
+  const add = screen.getByRole('button', { name: /Add commander damage from Bea/ });
+  const remove = screen.getByRole('button', { name: /Remove commander damage from Bea/ });
+  expect(face('bea')).toContainElement(add);
+  expect(remove).toBeDisabled();
+  fireEvent.click(add);
+  expect(face('ada').querySelector('[aria-live]')).toHaveTextContent('39');
+  fireEvent.click(remove);
+  expect(face('ada').querySelector('[aria-live]')).toHaveTextContent('40');
+  expect(remove).toBeDisabled();
+  fireEvent.keyDown(window, { key: 'Escape' });
+  expect(board().querySelector('[data-life-button]')).toBeInTheDocument();
+});
 
 it('keeps commander damage open past the idle timeout until explicitly closed', async () => {
   renderTracker({ players: POD, storageKey: 'persistent-commander-damage', gameMode: 'commander', rulesFormat: 'commander' });

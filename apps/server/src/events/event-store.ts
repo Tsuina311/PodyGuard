@@ -160,7 +160,17 @@ export class SavedDeckNotFoundError extends Error {
   }
 }
 
+export type AccountPatch = {
+  avatar?: import('@podyguard/shared').AvatarId;
+  displayName?: string;
+  previousResults?: import('@podyguard/shared').PreviousResults | null;
+  mythic?: { key: string; value: import('@podyguard/shared').MythicTotals | null };
+};
+
 export type StoredUserAccount = {
+  avatar?: import('@podyguard/shared').AvatarId;
+  previousResults?: import('@podyguard/shared').PreviousResults | null;
+  mythicTotals?: Record<string, import('@podyguard/shared').MythicTotals>;
   id: string;
   authUserId: string;
   email: string | null;
@@ -189,7 +199,19 @@ export type StoredPlaygroup = {
   updatedAt: Date;
 };
 
+export type GuestClaim = {
+  guestId: string;
+  playgroupId: string;
+  accountId: string;
+  digest: string | null;
+  now: Date;
+  previous?: NonNullable<StoredUserAccount['previousResults']>;
+  adjusted?: NonNullable<StoredUserAccount['previousResults']>;
+};
+
 export type StoredGuestProfile = {
+  claimDigest?: string | null;
+  claimExpiresAt?: Date | null;
   id: string;
   playgroupId: string;
   displayName: string;
@@ -235,6 +257,7 @@ export type NewStoredSavedDeckProfile = {
 };
 
 export type StoredGameRecordParticipant = {
+  avatar?: import('@podyguard/shared').AvatarId;
   id: string;
   gameRecordId: string;
   eventParticipantId: string | null;
@@ -244,6 +267,7 @@ export type StoredGameRecordParticipant = {
   savedDeckProfileId: string | null;
   deckNameSnapshot: string | null;
   commanderNameSnapshot: string | null;
+  commandersSnapshot?: import('@podyguard/shared').GameRecordParticipant['commandersSnapshot'];
   commanderScryfallIdSnapshot: string | null;
   bracketSnapshot: number | null;
   resultType: GameResultType | null;
@@ -290,6 +314,7 @@ export type UpsertStoredGameRecordInput = {
     savedDeckProfileId?: string | null;
     deckNameSnapshot?: string | null;
     commanderNameSnapshot?: string | null;
+    commandersSnapshot?: StoredGameRecordParticipant['commandersSnapshot'];
     commanderScryfallIdSnapshot?: string | null;
     bracketSnapshot?: number | null;
     resultType?: GameResultType | null;
@@ -902,7 +927,7 @@ export interface EventStore {
   findUserAccountByEmail(email: string): Promise<StoredUserAccount | undefined>;
   updateUserAccount(
     id: string,
-    patch: { displayName?: string },
+    patch: AccountPatch,
   ): Promise<StoredUserAccount>;
   deleteUserAccount(id: string): Promise<void>;
 
@@ -936,6 +961,8 @@ export interface EventStore {
   deletePlaygroup(id: string): Promise<void>;
   listEventsByPlaygroup(playgroupId: string): Promise<StoredEvent[]>;
 
+  issueGuestClaim(id: string, digest: string, expiresAt: Date): Promise<void>;
+  claimGuest(input: GuestClaim): Promise<StoredGuestProfile>;
   insertGuestProfile(input: {
     playgroupId: string;
     displayName: string;
@@ -992,12 +1019,15 @@ export interface EventStore {
   ): Promise<StoredSavedDeckProfile>;
   deleteSavedDeckProfile(id: string): Promise<void>;
 
+  removePersonalHistory(accountId: string, shared: string[], imported: string[], clearTotals: boolean): Promise<void>;
+  removeMythicGames(accountId: string): Promise<void>;
   upsertGameRecord(
     input: UpsertStoredGameRecordInput,
   ): Promise<StoredGameRecord>;
   listGameRecordsByPlaygroup(playgroupId: string): Promise<StoredGameRecord[]>;
   listGameRecordsByEvent(eventId: string): Promise<StoredGameRecord[]>;
   listGameRecordsForIdentity(input: {
+    personalHistoryFor?: string;
     guestProfileIds?: string[];
     userAccountIds?: string[];
   }): Promise<StoredGameRecord[]>;

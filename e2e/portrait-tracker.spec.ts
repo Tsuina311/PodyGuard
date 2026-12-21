@@ -267,10 +267,24 @@ for (const mode of ['Duel', 'Multiplayer']) {
       }
     }
     await page.getByTitle('Show seat controls', { exact: true }).click();
+    // The rotated sheet must keep both ends of the grid inside its scroll area.
+    await seats.first().getByRole('button', { name: 'Open counters for Ada' }).click();
+    const sheet = page.getByRole('dialog', { name: 'Counters for Ada', exact: true });
+    const cards = sheet.getByRole('group');
+    await expect(cards).toHaveCount(11);
+    await expect.poll(() => cards.evaluateAll(items => {
+      const grid = items[0]!.parentElement!.getBoundingClientRect();
+      return items.every(item => {
+        const card = item.getBoundingClientRect();
+        return card.top >= grid.top - 1 && card.bottom <= grid.bottom + 1
+          && card.left >= grid.left - 1 && card.right <= grid.right + 1;
+      });
+    })).toBe(true);
+    await sheet.getByRole('button', { name: 'Close counters' }).click();
     await page.getByTitle('Match menu', { exact: true }).click();
     const menu = page.getByRole('dialog', { name: 'Match menu', exact: true });
     await menu.getByRole('button', { name: 'Change layout', exact: true }).click();
-    await menu.getByRole('button', { name: /^Portrait/ }).click();
+    await menu.getByRole('button', { name: mode === 'Duel' ? /^Portrait/ : /^Around the table/ }).click();
     await menu.getByRole('button', { name: 'Close', exact: true }).click();
     await page.getByTitle('Show seat controls', { exact: true }).click();
     await expect.poll(() => seats.evaluateAll(cards => cards.every(card => {
@@ -293,7 +307,69 @@ for (const mode of ['Duel', 'Multiplayer']) {
         });
     }))).toBe(true);
     await page.screenshot({ path: info.outputPath('commander-controls.png') });
+    const positions = () => seats.evaluateAll(cards => cards.map(card => {
+      const { x, y, width, height } = card.getBoundingClientRect();
+      return [card.getAttribute('data-seat-id'), x, y, width, height];
+    }));
+    const before = await positions();
+    await seats.first().getByRole('button', { name: 'No commander damage on Ada' }).click();
+    await expect(seats.first().getByRole('button', { name: 'Close commander damage' })).toBeVisible();
+    expect(await positions()).toEqual(before);
+    await expect(seats.locator('[data-life-button]')).toHaveCount(0);
+    for (const [index, name] of names.entries()) {
+      if (!index) continue;
+      const source = seats.nth(index);
+      await source.getByRole('button', { name: new RegExp('^Add commander damage from ' + name) }).click();
+      await source.getByRole('button', { name: new RegExp('^Remove commander damage from ' + name) }).click();
+    }
+    await seats.nth(1).getByRole('button', { name: /^Add commander damage from Bea/ }).click();
+    await seats.first().getByRole('button', { name: 'Close commander damage' }).click();
+    const shortcut = seats.first().getByRole('button', { name: /^Highest commander damage on Ada/ });
+    await expect.poll(() => shortcut.evaluate(button => {
+      const { width, height } = button.getBoundingClientRect();
+      return Math.min(width, height);
+    })).toBeGreaterThanOrEqual(44);
+    await shortcut.click();
+    await seats.nth(1).getByRole('button', { name: /^Remove commander damage from Bea/ }).click();
+    await seats.first().getByRole('button', { name: 'Close commander damage' }).click();
+    await page.getByTitle('Show seat controls', { exact: true }).click();
     await seats.first().getByRole('button', { name: 'Select commander for Ada', exact: true }).click();
-    await expect(page.getByRole('dialog', { name: 'Select commander for Ada', exact: true })).toBeVisible();
+    const picker = page.getByRole('dialog', { name: 'Select commander for Ada', exact: true });
+    await expect(picker).toBeVisible();
+    if (mode === 'Multiplayer') {
+      const cards = Array.from({ length: 8 }, (_, index) => ({
+        name: 'Zur ' + index, cardId: 'zur-' + index, oracleId: 'oracle-' + index,
+        typeLine: 'Legendary Creature — Human Wizard', oracleText: '', keywords: [],
+        artCropUri: '/counter-art/energy.jpg',
+      }));
+      await page.route('**/api/scryfall/commanders?**', route => route.fulfill({ json: { cards } }));
+      await page.route('**/api/scryfall/artwork?**', route => route.fulfill({ json: { artwork: [] } }));
+      const search = picker.getByRole('textbox');
+      await search.fill('zur');
+      // Model a keyboard that pans and shrinks only the visual viewport.
+      await page.evaluate(() => {
+        const viewport = window.visualViewport!;
+        Object.defineProperties(viewport, {
+          height: { value: 330, configurable: true },
+          offsetTop: { value: 40, configurable: true },
+        });
+        viewport.dispatchEvent(new Event('resize'));
+      });
+      const save = picker.getByRole('button', { name: 'Save', exact: true });
+      const first = picker.getByRole('button', { name: /^Zur 0/ });
+      await expect(first).toBeVisible();
+      for (const control of [search, first, save]) {
+        const box = (await control.boundingBox())!;
+        expect(box.x).toBeGreaterThanOrEqual(0);
+        expect(box.x + box.width).toBeLessThanOrEqual(390);
+        expect(box.y).toBeGreaterThanOrEqual(40);
+        expect(box.y + box.height).toBeLessThanOrEqual(370);
+        expect(box.width).toBeGreaterThan(box.height);
+      }
+      await picker.getByRole('button', { name: /^Zur 7/ }).click();
+      await save.click();
+      await expect(picker).toHaveCount(0);
+      await expect(seats.first().locator('img[src="/counter-art/energy.jpg"]')).toBeVisible();
+    }
   });
 }

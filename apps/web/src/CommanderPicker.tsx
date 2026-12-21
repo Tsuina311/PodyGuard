@@ -8,6 +8,7 @@ import type {
   CommanderCandidate,
   CommanderSelection,
 } from './scryfall';
+import { cx } from './ui/cx';
 import { Button } from './ui/Button';
 
 type Props = {
@@ -15,6 +16,7 @@ type Props = {
   value: CommanderSelection | null;
   partnerFor?: CommanderSelection;
   disabled?: boolean;
+  inlineResults?: boolean;
   searchProfile?: CommanderSearchProfile;
   onChange: (commander: CommanderSelection | null) => void;
 };
@@ -23,6 +25,7 @@ export function CommanderPicker({
   label,
   value,
   partnerFor,
+  inlineResults = false,
   disabled,
   searchProfile = 'commander',
   onChange,
@@ -207,7 +210,10 @@ export function CommanderPicker({
                 ? t('commanderPicker.searchPartner', { name: partnerFor.name })
                 : t('commanderPicker.searchCommander')
             }
-            className="h-10 w-full rounded-lg border border-muted/20 bg-void/70 pr-3 pl-9 text-sm outline-none placeholder:text-muted/50 focus:border-neon/70"
+            className={cx(
+              'w-full rounded-lg border border-muted/20 bg-void/70 pr-3 pl-9 outline-none placeholder:text-muted/50 focus:border-neon/70',
+              inlineResults ? 'h-11 text-base' : 'h-10 text-sm',
+            )}
             onChange={(event) => setQuery(event.target.value)}
           />
           {/*
@@ -216,7 +222,10 @@ export function CommanderPicker({
             down past the bottom of the screen.
           */}
           {searching || results.length > 0 || error ? (
-            <div className="border-muted/25 bg-void absolute top-full right-0 left-0 z-30 mt-1 max-h-[min(21rem,55dvh)] overflow-y-auto overscroll-contain rounded-xl border p-1 shadow-xl">
+            <div className={cx(
+              'border-muted/25 bg-void mt-1 rounded-xl border p-1 shadow-xl',
+              !inlineResults && 'absolute top-full right-0 left-0 z-30 max-h-[min(21rem,55dvh)] overflow-y-auto overscroll-contain',
+            )}>
               {searching ? (
                 <p className="text-muted px-3 py-2 text-xs">
                   {t('common.searching')}

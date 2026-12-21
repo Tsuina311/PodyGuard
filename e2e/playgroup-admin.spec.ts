@@ -49,3 +49,94 @@ test('admin can inspect demo results and lock the console', async ({ page }, inf
   await expect(details).toHaveCount(0);
   await expect(page.getByLabel('Admin access token')).toHaveValue('');
 });
+
+test('phone menu opens profile editing and personal history separately from playgroups', async ({ page, request }) => {
+  const demo = await (await request.get('/test/demo')).json();
+  await prepareApp(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(session => {
+    localStorage.setItem('podyguard.account.session', JSON.stringify(session));
+  }, { token: demo.token, account: demo.account });
+  // Keep the shared demo identity unchanged for other browser workers.
+  let account = { ...demo.account, authUserId: 'google:phone-profile' };
+  await page.route('**/api/account/me', async route => {
+    if (route.request().method() === 'PATCH') {
+      account = { ...account, ...route.request().postDataJSON() };
+      return route.fulfill({ json: { account } });
+    }
+    const response = await route.fetch();
+    return route.fulfill({ response, json: { ...await response.json(), account } });
+  });
+  await page.goto('/#/');
+  const open = async (name: string) => {
+    await page.getByRole('button', { name: 'Navigation menu', exact: true }).click();
+    await page.getByRole('navigation', { name: 'Navigation menu' })
+      .getByRole('link', { name, exact: true }).click();
+  };
+  await open('Profile');
+  const connection = page.getByRole('region', { name: 'Signed in with Google' });
+  await expect(connection).toContainText(demo.account.email);
+  await expect(connection.getByRole('button', { name: 'Sign out' })).toBeVisible();
+  const displayName = page.getByRole('textbox', { name: 'Display name' });
+  await expect(displayName).toHaveValue(demo.account.displayName);
+  await expect(page.getByRole('group', { name: 'Player avatar' })).toBeVisible();
+  // Every painted option comes from the same bundle, with no individual image requests.
+  const picker = page.getByRole('group', { name: 'Player avatar' });
+  const painted = picker.locator('label').filter({ has: page.locator('input[type="radio"]:not([value="initial"])') });
+  const count = await painted.count();
+  expect(count).toBeGreaterThan(0);
+  await expect(painted.locator('image[href^="data:image/webp;base64,"]')).toHaveCount(count);
+  const labels = () => picker.getByRole('radio').evaluateAll(inputs => inputs.map(input => input.getAttribute('aria-label')));
+  const paintedLabels = await labels();
+  await picker.getByRole('button', { name: 'Neon', exact: true }).click();
+  expect(await labels()).toEqual(paintedLabels);
+  await picker.locator('label').filter({ has: page.locator('input[value="rat"]') }).click();
+  await expect(picker.getByText('The Swarmmaster', { exact: true })).toBeVisible();
+  await picker.getByRole('button', { name: 'Painted', exact: true }).click();
+  const angel = page.locator('label').filter({ has: page.locator('input[value="guardian"]') });
+  await angel.click();
+  await expect(page.getByText('The Guardian', { exact: true })).toBeVisible();
+  await displayName.fill('Night Owl');
+  await page.getByRole('button', { name: 'Save profile' }).click();
+  await expect(page.getByText('Profile saved.', { exact: true })).toBeVisible();
+  await open('History');
+  await expect(page.getByRole('button', { name: 'Sign out' })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Night Owl', exact: true })).toBeVisible();
+  await expect(page.getByText('Import history', { exact: true })).toBeVisible();
+  await expect(displayName).toHaveCount(0);
+  await expect(page.getByText('Demo Friday Friends', { exact: true })).toHaveCount(0);
+  await open('My playgroups');
+  await expect(page.getByText('Demo Friday Friends', { exact: true }).first()).toBeVisible();
+  await expect(page.getByText('Import history', { exact: true })).toHaveCount(0);
+});
+
+test('personal cleanup is developer-only and requires explicit confirmation to clear totals', async ({ page, request }) => {
+  const demo = await (await request.get('/test/demo')).json();
+  await prepareApp(page);
+  await page.addInitScript(session => localStorage.setItem('podyguard.account.session', JSON.stringify(session)),
+    { token: demo.token, account: demo.account });
+  let submitted = false;
+  await page.route('**/api/account/history/cleanup', route => {
+    if (route.request().method() === 'POST') {
+      submitted = true;
+      return route.fulfill({ json: { removed: 0 } });
+    }
+    return route.fulfill({ json: { games: [], hasTotals: true, revision: 'demo' } });
+  });
+  await page.goto('/#/history');
+  await expect(page.getByText('Import history', { exact: true })).toBeVisible();
+  const cleanup = page.getByRole('button', { name: 'Clean up history' });
+  await expect(cleanup).toHaveCount(0);
+  await page.getByRole('button', { name: /PodyGuard version/ }).click();
+  await page.getByRole('button', { name: 'Developer mode off' }).click();
+  await page.keyboard.press('Escape');
+  await cleanup.click();
+  await page.getByRole('button', { name: 'Clear entire history' }).click();
+  const confirm = page.getByRole('button', { name: 'Confirm clear history' });
+  await expect(confirm).toBeDisabled();
+  await page.getByLabel('Type DELETE to confirm').fill('DELETE');
+  await expect(confirm).toBeEnabled();
+  await page.getByRole('region', { name: 'Developer history cleanup' }).getByRole('button', { name: 'Cancel' }).click();
+  await expect(cleanup).toBeVisible();
+  expect(submitted).toBe(false);
+});

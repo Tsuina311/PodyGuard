@@ -4,6 +4,7 @@ import { GameNightPage } from './game-nights/GameNights';
 import { useEffect, useState } from 'react';
 import { Link, Navigate, Route, Routes, useMatch, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { watchQuickHistory } from './quick-history';
 import { checkHealth } from './api';
 import { ConnectivityPage } from './ConnectivityPage';
 import { FeedbackProvider } from './feedback/FeedbackContext';
@@ -43,6 +44,7 @@ function LegacyLimitedDisplayRedirect() {
 }
 
 export function App() {
+  useEffect(watchQuickHistory, []);
   const { t } = useTranslation();
   // `/match` deliberately shares the player layout so it matches a real phone.
   const host = useMatch('/host/:joinCode');
@@ -105,6 +107,8 @@ export function App() {
             <Route path="/tools" element={<ToolsPage />} />
             <Route path="/watch/:id" element={<TableViewPage />} />
             <Route path="/nights/:id" element={<GameNightPage />} />
+            <Route path="/profile" element={<AccountPage key="profile" section="profile" />} />
+            <Route path="/history" element={<AccountPage key="history" section="history" />} />
             <Route path="/account" element={<AccountPage />} />
             <Route path="/admin" element={<AdminPage />} />
             <Route path="/playgroups/:playgroupId" element={<AccountPage />} />

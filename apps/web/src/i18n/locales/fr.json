@@ -68,7 +68,31 @@
     "moved": "Le suivi a été transféré sur un autre appareil.", "stale": "En attente de l’appareil principal · les totaux peuvent être anciens",
     "first": "Premier joueur", "notStarted": "Aucun suivi partagé n’a encore commencé.", "retry": "Reconnecter"
   },
-  "navigation": { "menu": "Menu de navigation", "home": "Menu principal", "playgroups": "Mes groupes" },
+  "navigation": {
+    "menu": "Menu de navigation",
+    "home": "Menu principal",
+    "playgroups": "Mes groupes",
+    "profile": "Profil",
+    "history": "Historique",
+    "profileHint": "Compte Google, nom et avatar",
+    "historyHint": "Résultats, statistiques et imports"
+  },
+  "accountPage": {
+    "settings": "Paramètres du compte",
+    "edit": "Modifier le profil",
+    "name": "Nom affiché",
+    "save": "Enregistrer",
+    "reset": "Réinitialiser",
+    "saved": "Profil enregistré.",
+    "empty": "Aucune partie. Jouez avec votre profil, récupérez vos anciennes parties ou importez vos résultats.",
+    "google": "Compte Google",
+    "googleConnected": "Connexion avec Google",
+    "account": "Compte PodyGuard",
+    "signOut": "Se déconnecter",
+    "switchHint": "Pour changer de compte, déconnectez-vous puis choisissez un autre compte Google. Vos parties restent associées à ce compte.",
+    "profileSignIn": "Connectez-vous avec Google pour gérer votre profil et synchroniser vos parties sur vos appareils.",
+    "historySignIn": "Connectez-vous pour voir vos parties, récupérer votre historique et importer vos résultats."
+  },
   "hostUx": {
     "overview": "Vue d’ensemble", "players": "Joueurs", "share": "Inviter", "settings": "Réglages",
     "views": "Vues de l’organisateur", "freeTables": "{{free}}/{{total}} tables libres", "start": "Lancer ({{count}})",
@@ -1146,6 +1170,10 @@
     "allIdentitiesChecked": "Toutes les identités vérifiées"
   },
   "tracker": {
+    "changeLayout": "Disposition des joueurs",
+    "layoutWide": "Paysage",
+    "layoutPortrait": "Portrait",
+    "layoutTable": "Autour de la table",
     "gameRules": "Règles du jeu",
     "loadingRoles": "Chargement des rôles…",
     "start": "Démarrer",

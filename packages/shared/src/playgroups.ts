@@ -42,7 +42,21 @@ export const GAME_RESULT_TYPES = [
 
 export type GameResultType = (typeof GAME_RESULT_TYPES)[number];
 
+// One picker order and a stable counterpart for each creature across styles.
+export const AVATAR_PAIRS = [
+  ['archivist', 'owl'], ['instigator', 'goblin'], ['countermage', 'human'], ['tidekeeper', 'merfolk'],
+  ['opportunist', 'fox'], ['cultivator', 'elf'], ['timekeeper', 'spirit'], ['guardian', 'angel'],
+  ['elegist', 'skeleton'], ['stitcher', 'zombie'], ['socialite', 'vampire'], ['hoarder', 'dragon'],
+  ['swarmmaster', 'rat'], ['duelist', 'cat'], ['captain', 'rhino'],
+] as const;
+export const PAINTED_AVATARS = AVATAR_PAIRS.map(([painted]) => painted);
+export const NEON_AVATARS = [...AVATAR_PAIRS.map(([, neon]) => neon), 'initial'] as const;
+// Retired choices still render in history and survive profile edits.
+export const PLAYER_AVATARS = [...NEON_AVATARS, ...PAINTED_AVATARS, 'sentinel', 'specter'] as const;
+export type AvatarId = (typeof PLAYER_AVATARS)[number];
+
 export type UserAccount = {
+  avatar?: AvatarId;
   id: string;
   authUserId: string;
   email?: string;
@@ -58,6 +72,14 @@ export type Playgroup = {
   guestIdentityVerification: GuestIdentityVerification;
   createdAt: string;
   updatedAt: string;
+};
+
+export type GuestClaimPreview = {
+  guestName: string;
+  playgroupName: string;
+  revision: string;
+  previous?: import('./mythic-totals').PreviousResults;
+  games: Array<{ id: string; date: string; mode: string; result: GameResultType; commander?: string }>;
 };
 
 export type GuestProfile = {
@@ -122,6 +144,7 @@ export type JoinSavedDeckSuggestion = {
 };
 
 export type GameRecordParticipant = {
+  avatar?: AvatarId;
   id: string;
   gameRecordId: string;
   eventParticipantId?: string;
@@ -131,6 +154,7 @@ export type GameRecordParticipant = {
   savedDeckProfileId?: string;
   deckNameSnapshot?: string;
   commanderNameSnapshot?: string;
+  commandersSnapshot?: Pick<CommanderSelection, 'name' | 'artCropUri'>[];
   commanderScryfallIdSnapshot?: string;
   bracketSnapshot?: number;
   resultType?: GameResultType;
@@ -189,6 +213,10 @@ export type LimitedDeckSession = Pick<LimitedDeckStat, 'mode' | 'eventName' | 's
 };
 
 export type DerivedStats = {
+  previousResults?: import('./mythic-totals').PreviousResults;
+  historyBySource?: { previous: DerivedStats; podyguard: DerivedStats };
+  mythicTotals?: import('./mythic-totals').MythicTotals[];
+  hasMythicGames?: boolean;
   gamesPlayed: number;
   wins: number;
   losses: number;
@@ -460,10 +488,10 @@ export function deriveStatsForIdentity(
       ) {
         continue;
       }
-      const otherKey = other.guestProfileId
-        ? `guest:${other.guestProfileId}`
-        : other.userAccountId
-          ? `user:${other.userAccountId}`
+      const otherKey = other.userAccountId
+        ? `user:${other.userAccountId}`
+        : other.guestProfileId
+          ? `guest:${other.guestProfileId}`
           : `name:${other.displayNameSnapshot.toLowerCase()}`;
       if (seenCoPlayersInGame.has(otherKey)) {
         continue;

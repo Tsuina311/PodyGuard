@@ -1,3 +1,4 @@
+import { CommanderPickerDialog } from './CommanderPickerDialog';
 import { CommanderPairPicker } from '../CommanderPairPicker';
 import { NeonLifeTotal } from './NeonLifeTotal';
 import { useControlsDismiss } from './use-controls-dismiss';
@@ -118,6 +119,7 @@ import { dealAssassinContracts } from './assassin';
 import { dealTreacheryIdentities } from './treachery';
 import { planFirstPlayerReveal, type RevealHop } from './first-player-reveal';
 import { DungeonTracker } from './DungeonTracker';
+import { CommanderDamageSeat } from './CommanderDamageSeat';
 import { PlayerCard } from './PlayerCard';
 import { PlayerDialog } from './PlayerDialog';
 import { DiceToolsSheet } from './DiceToolsSheet';
@@ -148,6 +150,9 @@ import {
   duelSeatFacing,
   facingClass,
   playerDialogTurnClass,
+  playerCardFaceClass,
+  rotateFacing,
+  tableSeats,
   sidewaysFacing,
   type PlayerFacing,
   duelSeatPlaceClass,
@@ -210,7 +215,9 @@ type Props = {
    * Direct play: start another game with the same mode using the seats as they
    * stand now (after any rearrange). Hosted event pods leave this unset.
    */
+  onLocalResult?: (seats: Array<{ id: string; name: string; commanders: CommanderSelection[]; won: boolean }>, duration: number) => void;
   onReplay?: (seats: Array<{
+    id: string;
     name: string;
     commanders: CommanderSelection[];
   }>) => void | Promise<void>;
@@ -471,6 +478,7 @@ export function TrackerView({
   players,
   persist = true,
   onFinish,
+  onLocalResult,
   onReplay,
   promptRearrange = false,
   onEditSetup,
@@ -591,9 +599,8 @@ export function TrackerView({
     if (!persist) {
       return 'wide';
     }
-    return readStored(`${storageKey}:board-layout`) === 'portrait'
-      ? 'portrait'
-      : 'wide';
+    const saved = readStored(`${storageKey}:board-layout`);
+    return saved === 'portrait' || saved === 'table' ? saved : 'wide';
   });
   useEffect(() => {
     if (!persist) {
@@ -786,13 +793,13 @@ export function TrackerView({
     setControlsVisible(true);
   }
 
-  /** Opens commander damage until the sheet is explicitly closed. */
-  function openCommanderSheet(playerId: string) {
+  /** Opens commander damage until the recipient closes it. */
+  function openCommanderDamage(playerId: string) {
     setCommanderPlayerId(playerId);
   }
 
   /** Closes commander damage and puts the dial chrome away with it. */
-  function closeCommanderSheet() {
+  function closeCommanderDamage() {
     setCommanderPlayerId(null);
     hideSeatControls();
   }
@@ -802,6 +809,22 @@ export function TrackerView({
     one, and a finished board restored from storage would be frozen from its
     first frame.
   */
+  function finalSeats() {
+    return state.players.map(player => ({
+      id: player.id,
+      name: player.name,
+      commanders: player.commanders.map(commanderSelectionFromTracker)
+        .filter((row): row is CommanderSelection => row !== null),
+    }));
+  }
+
+  function recordLocalResult(seats: ReturnType<typeof finalSeats>) {
+    if (state.winnerId) onLocalResult?.(
+      seats.map(seat => ({ ...seat, won: winnerIds.has(seat.id) })),
+      Math.floor(elapsed / 1000),
+    );
+  }
+
   async function finish() {
     if (!state.winnerId || finishing || replaying || (controller && !controller.canEdit())) {
       return;
@@ -809,6 +832,7 @@ export function TrackerView({
     setFinishing(true);
     setFinishError(null);
     try {
+      if (onLocalResult) recordLocalResult(finalSeats());
       await onFinish(state.winnerId, Math.floor(elapsed / 1000));
       removeStored(storageKey);
     } catch (caught) {
@@ -826,14 +850,9 @@ export function TrackerView({
     setReplaying(true);
     setFinishError(null);
     try {
-      await onReplay(
-        state.players.map((player) => ({
-          name: player.name,
-          commanders: player.commanders
-            .map(commanderSelectionFromTracker)
-            .filter((row): row is CommanderSelection => row !== null),
-        })),
-      );
+      const seats = finalSeats();
+      recordLocalResult(seats);
+      await onReplay(seats);
       removeStored(storageKey);
     } catch (caught) {
       setFinishError(
@@ -938,7 +957,7 @@ export function TrackerView({
         setCommanderSelection(null);
         setDungeonPlayerId(null);
         if (commanderPlayer) {
-          closeCommanderSheet();
+          closeCommanderDamage();
         }
         setCounterPlayerId(null);
         setMenuOpen(false);
@@ -997,11 +1016,11 @@ export function TrackerView({
         document.body,
       )
     : null;
-  const layoutChoices = duelBoardLayouts(state.players.length);
+  const layoutChoices = duelBoardLayouts(state.players.length, sharedLifeBoard);
   const activeBoardLayout = layoutChoices.includes(boardLayout)
     ? boardLayout
-    : 'wide';
-  const podLandscape = !duelBoard && activeBoardLayout === 'wide';
+    : boardLayout === 'portrait' && layoutChoices.includes('table') ? 'table' : 'wide';
+  const podLandscape = !duelBoard && activeBoardLayout !== 'portrait';
   const podTurned = !duelBoard && podLandscape !== landscape;
   const lifeEntryPlayerIndex = lifeEntry
     ? state.players.findIndex((player) => player.id === lifeEntry.playerId)
@@ -1009,6 +1028,7 @@ export function TrackerView({
 
   const playerFacing = new Map(state.players.map((player, index): [string, PlayerFacing] => {
     if (duelBoard) return [player.id, duelSeatFacing(activeBoardLayout, index, !landscape)];
+    if (activeBoardLayout === 'table') return [player.id, tableSeats[index]!.facing];
     const facesAway = podLandscape && seatFacesAway(
       state.players.length, index, seatLayout,
       { archenemy: archenemyBoard, archenemyId: state.archenemyId, playerId: player.id },
@@ -1019,7 +1039,7 @@ export function TrackerView({
   // The pod board itself can turn. Portaled dialogs must apply that turn too.
   function viewportFacing(playerId: string): PlayerFacing {
     const facing = playerFacing.get(playerId) ?? 0;
-    return podTurned ? (facing === 180 ? -90 : 90) : facing;
+    return podTurned ? rotateFacing(facing, 90) : facing;
   }
 
   const dungeonFacing = dungeonPlayer ? viewportFacing(dungeonPlayer.id) : 0;
@@ -1784,6 +1804,8 @@ export function TrackerView({
     );
   }
 
+  const damageTarget = commanderDamageRules ? commanderPlayer : null;
+  const damageSources = damageTarget ? commanderOpponents(state, damageTarget.id) : [];
   const dialCell = archenemyBoard ? '' : matchDialCellClass(state.players.length, activeBoardLayout);
   const matchDialPosition = cx(
     matchDialStackClass(),
@@ -1791,7 +1813,7 @@ export function TrackerView({
     dialCell,
   );
   const clockFace = duelClockFaceClass(duelBoard && activeBoardLayout === 'wide' && !landscape);
-  const matchDial = spotlight.kickoffReady ? (
+  const matchDial = damageTarget ? null : spotlight.kickoffReady ? (
     <button
       type="button"
       aria-label={t('tracker.start')}
@@ -1892,6 +1914,8 @@ export function TrackerView({
       <div
         ref={boardRef}
         data-board-layout={activeBoardLayout}
+        role={damageTarget ? 'group' : undefined}
+        aria-label={damageTarget ? t('tracker.commanderDamageOn', { name: damageTarget.name }) : undefined}
         className={cx(
           boardGridStackClass(),
           'grid min-h-0 flex-1 auto-rows-fr',
@@ -1920,10 +1944,11 @@ export function TrackerView({
                 archenemyBoard &&
                   player.id === state.archenemyId &&
                   podLandscape && 'col-span-3',
+                activeBoardLayout === 'table' && tableSeats[index]!.place,
                 seatPlacementClass(state.players.length, index, seatLayout, duelBoard ? undefined : podLandscape),
                 // Shared life floats above the grid; seats pass taps through to it
                 // except on chrome, which stacks above so designations still work.
-                sharedLifeBoard && 'pointer-events-none z-20',
+                sharedLifeBoard && !damageTarget && 'pointer-events-none z-20',
                 spotlightIds.has(player.id) && spotlightCard,
                 spotlightIds.has(player.id) &&
                   (spotlight.phase === 'sweep'
@@ -1934,11 +1959,31 @@ export function TrackerView({
                 <CommanderArt
                   commanders={player.commanders}
                   eliminated={player.eliminated}
+                  keepSlots={Boolean(damageTarget)}
+                />
+              )}
+              damageControls={damageTarget && (
+                <CommanderDamageSeat
+                  player={player}
+                  target={damageTarget}
+                  opponent={damageSources.some(source => source.id === player.id)}
+                  shared={sharedLifeBoard}
+                  controlsFacing={rotateFacing(
+                    playerFacing.get(damageTarget.id) ?? 0,
+                    -(playerFacing.get(player.id) ?? 0),
+                  )}
+                  disabled={Boolean(state.winnerId)}
+                  onChange={(commanderId, delta) => send({
+                    type: 'action',
+                    action: { type: 'commander', commanderId, toId: damageTarget.id, delta },
+                  })}
+                  onClose={closeCommanderDamage}
                 />
               )}
               life={!sharedLifeBoard && (
                 <LifeRow
                   life={player.life}
+                  tableName={showPlayerName && activeBoardLayout === 'table' ? player.name : undefined}
                   flash={lifeDeltas[player.id]?.amount ?? null}
                   flashFading={lifeDeltas[player.id]?.fading ?? false}
                   color={seatColor(player.colorIndex)}
@@ -2000,7 +2045,7 @@ export function TrackerView({
                       player={player}
                       disabled={Boolean(state.winnerId)}
                       revealed={controlsVisible}
-                      onOpen={() => openCommanderSheet(player.id)}
+                      onOpen={() => openCommanderDamage(player.id)}
                     />
                   ) : null}
                 </>
@@ -2171,7 +2216,7 @@ export function TrackerView({
                   </div>
                 </>
               ) : null}
-              {showPlayerName && !duelBoard ? (
+              {showPlayerName && !duelBoard && activeBoardLayout !== 'table' ? (
                 <div className="pointer-events-none player-card__header absolute inset-x-0 top-2 z-20 text-center tablet:top-3">
                   <PlayerNameBadge name={player.name} />
                 </div>
@@ -2230,18 +2275,18 @@ export function TrackerView({
             )}
           />
         ) : null}
-        <AllyArrows
+        {!damageTarget && <AllyArrows
           pairs={allyPairs}
           containerRef={boardRef}
           layoutKey={`${activeBoardLayout}:${landscape ? 'l' : 'p'}:${String(state.players.length)}`}
-        />
+        />}
         {/*
           A team's life reads like a single seat's: + above the total and −
           below it. It floats over the row rather than living in a card, so it
           is measured against the grid instead of the screen or it drifts down
           onto the seat controls.
         */}
-        {sharedLifeBoard && state.teams
+        {!damageTarget && sharedLifeBoard && state.teams
           ? state.teams.map((team, index) => {
               const first = state.players.find(
                 (player) => player.id === team[0],
@@ -2290,7 +2335,7 @@ export function TrackerView({
                     left and nudges the damage chip off centre.
                   */}
                   <div className="pointer-events-none absolute inset-x-10 bottom-0 z-20 flex items-center justify-center gap-3">
-                    <div className="pointer-events-auto flex items-center gap-3">
+                    <div className="flex items-center gap-3">
                       <CounterBadges
                         player={first}
                         onlyPoison
@@ -2301,7 +2346,7 @@ export function TrackerView({
                           player={first}
                           disabled={Boolean(state.winnerId)}
                           revealed={controlsVisible}
-                          onOpen={() => openCommanderSheet(first.id)}
+                          onOpen={() => openCommanderDamage(first.id)}
                         />
                       ) : null}
                     </div>
@@ -2366,44 +2411,25 @@ export function TrackerView({
           )
         : null}
       {commanderSelection && commanderSelectionPlayer ? (
-        <PlayerDialog
-          label={t('tracker.selectCommanderFor', { name: commanderSelectionPlayer.name })}
-          facing={playerFacing.get(commanderSelectionPlayer.id) ?? 0}
-          onClose={() => setCommanderSelection(null)}
-        >
-          <div className="mx-auto w-full max-w-lg overflow-y-auto p-4">
-            <h2 className="mb-3 text-lg font-semibold">
-              {t('tracker.selectCommanderFor', { name: commanderSelectionPlayer.name })}
-            </h2>
-            <CommanderPairPicker
-              value={commanderSelection.commanders}
-              searchProfile={commanderSearchProfile(gameMode)}
-              onChange={(commanders) => setCommanderSelection({ ...commanderSelection, commanders })}
-            />
-            <div className="mt-4 flex gap-2">
+        <CommanderPickerDialog
+          title={t('tracker.selectCommanderFor', { name: commanderSelectionPlayer.name })}
+          actions={(
+            <>
               <Button variant="neon" disabled={!commanderSelection.commanders.length} onClick={() => {
                 send({ type: 'action', action: { type: 'selectCommanders', ...commanderSelection } });
                 setCommanderSelection(null);
               }}>{t('common.save')}</Button>
               <Button variant="glass" onClick={() => setCommanderSelection(null)}>{t('common.cancel')}</Button>
-            </div>
-          </div>
-        </PlayerDialog>
-      ) : null}
-      {commanderDamageRules && commanderPlayer ? (
-        <PlayerDialog
-          label={t('tracker.commanderDamageOn', { name: commanderPlayer.name })}
-          facing={playerFacing.get(commanderPlayer.id) ?? 0}
-          onClose={closeCommanderSheet}
+            </>
+          )}
         >
-          <CommanderSheet
-            state={state}
-            player={commanderPlayer}
-            disabled={Boolean(state.winnerId)}
-            dispatch={(action) => send({ type: 'action', action })}
-            onClose={closeCommanderSheet}
+          <CommanderPairPicker
+            inlineResults
+            value={commanderSelection.commanders}
+            searchProfile={commanderSearchProfile(gameMode)}
+            onChange={(commanders) => setCommanderSelection({ ...commanderSelection, commanders })}
           />
-        </PlayerDialog>
+        </CommanderPickerDialog>
       ) : null}
       {counterPlayer ? (
         <PlayerDialog
@@ -2415,7 +2441,7 @@ export function TrackerView({
             player={counterPlayer}
             disabled={Boolean(state.winnerId)}
             includeCommanderTax={commanderRules}
-            turned={podLandscape || sidewaysFacing(playerFacing.get(counterPlayer.id) ?? 0)}
+            wide={landscape !== sidewaysFacing(viewportFacing(counterPlayer.id))}
             dispatch={(action) => send({ type: 'action', action })}
             onClose={() => setCounterPlayerId(null)}
           />
@@ -3288,27 +3314,27 @@ function MatchMenu({
     setConfirmWinnerId(null);
   }
 
-  const layoutChoices = duelBoardLayouts(state.players.length);
+  const layoutChoices = duelBoardLayouts(
+    state.players.length, archenemyBoard || state.teamMode === 'two-headed-giant',
+  );
 
   if (pickLayout) {
     return (
-      <section className="flex h-full w-full flex-col">
-        <header className="mb-1 flex shrink-0 items-center justify-between gap-3">
-          <h4 className="font-display truncate text-sm leading-tight font-bold">
+      <section className="mx-auto flex h-full w-full max-w-4xl flex-col gap-3 p-2">
+        <header className="flex shrink-0 items-center gap-3">
+          <LayoutGrid className="text-neon" size={22} aria-hidden />
+          <h4 className="font-display flex-1 text-lg font-bold">
             {t('tracker.changeLayout')}
           </h4>
           <button
             type="button"
             aria-label={t('common.close')}
             onClick={onClose}
-            className="border-muted/25 text-muted hover:text-ink hover:border-muted/50 flex size-8 shrink-0 items-center justify-center rounded-full border transition tablet:size-12"
+            className="border-muted/25 bg-hull/60 hover:border-neon flex size-11 shrink-0 items-center justify-center rounded-full border transition"
           >
-            <X size={18} aria-hidden />
+            <X size={20} aria-hidden />
           </button>
         </header>
-        <p className="text-muted mb-3 shrink-0 text-center text-xs">
-          {t('tracker.changeLayoutHint')}
-        </p>
         <div
           className={cx(
             'grid min-h-0 flex-1 gap-3',
@@ -3322,7 +3348,7 @@ function MatchMenu({
             <LayoutChoice
               key={layout}
               layout={layout}
-              playerCount={state.players.length}
+              state={state}
               sideways={sideways}
               selected={layout === boardLayout}
               onSelect={() => onBoardLayout(layout)}
@@ -4010,6 +4036,7 @@ function SeatPickBoard({
               archenemyBoard &&
                 seat.id === archenemyId &&
                 boardLayout === 'wide' && 'col-span-3',
+              boardLayout === 'table' && tableSeats[index]!.place,
               seatPlacementClass(players.length, index, seatLayout, players.length === 2 ? undefined : boardLayout === 'wide'),
               selected
                 ? 'border-warning ring-warning/50 ring-2'
@@ -4019,7 +4046,9 @@ function SeatPickBoard({
             <span
               className={cx(
                 '[container-type:size]',
-                players.length === 2 ? duelSeatFaceClass(facingLayout, index, sideways) : 'absolute inset-0',
+                boardLayout === 'table'
+                  ? playerCardFaceClass(tableSeats[index]!.facing)
+                  : players.length === 2 ? duelSeatFaceClass(facingLayout, index, sideways) : 'absolute inset-0',
                 players.length > 2 && boardLayout === 'wide' && seatFacesAway(
                   players.length, index, seatLayout,
                   { archenemy: archenemyBoard, archenemyId, playerId: seat.id },
@@ -4052,91 +4081,75 @@ function SeatPickBoard({
 }
 
 function LayoutChoice({
-  layout,
-  playerCount,
-  sideways,
-  selected,
-  onSelect,
+  layout, state, sideways, selected, onSelect,
 }: {
   layout: DuelBoardLayout;
-  playerCount: number;
-  /** The menu is turned with a wide board, so the thumbnail has to be drawn
-   *  in that turned space to land side by side on the phone. */
+  state: TrackerState;
   sideways: boolean;
   selected: boolean;
   onSelect: () => void;
 }) {
   const { t } = useTranslation();
-  const title =
-    layout === 'wide' ? t('tracker.layoutWide') : t('tracker.layoutPortrait');
-  const hint =
-    layout === 'wide'
-      ? t('tracker.layoutWideHint')
-      : t('tracker.layoutPortraitHint');
+  const count = state.players.length;
+  const title = layout === 'table' ? t('tracker.layoutTable')
+    : layout === 'wide' ? t('tracker.layoutWide') : t('tracker.layoutPortrait');
+  const tall = layout === 'portrait' && !sideways;
+  const star = state.starOrder.length === 5 ? 'star' : 'default';
+  const archenemy = state.teamMode === 'archenemy-commander';
   return (
     <button
       type="button"
       aria-pressed={selected}
       onClick={onSelect}
       className={cx(
-        'flex h-full min-h-0 flex-col gap-2 rounded-2xl border p-3 text-left transition',
+        'group flex min-h-0 min-w-0 flex-col gap-2 rounded-2xl border p-3 transition-colors focus-visible:outline-2 focus-visible:outline-neon',
         selected
-          ? 'border-neon bg-neon/10 ring-neon/50 ring-2'
-          : 'border-muted/25 bg-hull/40 hover:border-muted/50',
+          ? 'border-neon bg-neon/10 ring-neon/25 ring-2'
+          : 'border-muted/25 bg-hull/50 hover:border-neon/60',
       )}
     >
-      <span
-        className={cx(
-          'bg-void/70 mx-auto flex min-h-0 items-center justify-center rounded-lg p-1.5',
-          // Upright menu: portrait stays a tall stack. Wide is that same pair
-          // turned onto its side, so the bars run across the card. A turned
-          // menu keeps the wide frame, which stands up into tall columns.
-          sideways
-            ? 'aspect-[2/1] w-full shrink-0'
-            : layout === 'wide'
-              ? 'aspect-[2/1] w-44 shrink-0'
-              : 'aspect-[1/2] h-44 w-auto shrink-0',
-        )}
-      >
-        <span
-          className={cx(
-            'grid h-full w-full gap-1',
-            playerCount !== 2
-              ? seatGridClass(playerCount, layout)
-              : layout === 'wide'
-                ? 'grid-rows-2'
-                : sideways
-                  ? 'grid-cols-2'
-                  : 'grid-rows-2',
-          )}
-        >
-          {playerCount === 2 ? (
-            <>
+      <span className="flex min-h-0 w-full flex-1 items-center justify-center [container-type:size]" aria-hidden>
+        <span className={cx(
+          'grid auto-rows-fr gap-1 rounded-xl border border-ink/15 bg-void/90 p-1.5 shadow-lg',
+          tall ? 'aspect-[1/2] h-[min(100cqh,200cqw)]' : 'aspect-[2/1] w-[min(100cqw,200cqh)]',
+          archenemy ? layout === 'wide' ? 'grid-cols-3' : 'grid-cols-1'
+            : count === 2 && sideways ? 'grid-cols-2 grid-rows-1' : seatGridClass(count, layout),
+        )}>
+          {state.players.map((seat, index) => {
+            const color = seatColor(seat.colorIndex);
+            const facing = layout === 'table' ? tableSeats[index]!.facing
+              : count === 2 ? duelSeatFacing(layout, index, sideways)
+              : layout === 'wide' && seatFacesAway(count, index, star, {
+                  archenemy, archenemyId: state.archenemyId, playerId: seat.id,
+                }) ? 180 : 0;
+            return (
               <span
-                className={cx('rounded-sm', layout === 'wide' && !sideways && 'row-start-2')}
-                style={{ backgroundColor: seatColor(0) }}
-              />
-              <span
-                className={cx('rounded-sm', layout === 'wide' && !sideways && 'row-start-1')}
-                style={{ backgroundColor: seatColor(1) }}
-              />
-            </>
-          ) : Array.from({ length: playerCount }, (_, index) => (
-              <span key={index} className="rounded-sm" style={{ backgroundColor: seatColor(index) }} />
-            ))}
+                key={seat.id}
+                className={cx(
+                  'flex min-h-0 min-w-0 items-center justify-center overflow-hidden rounded-md border [container-type:size]',
+                  layout === 'table' && tableSeats[index]!.place,
+                  count === 2 && duelSeatPlaceClass(layout, index),
+                  archenemy && seat.id === state.archenemyId && layout === 'wide' && 'col-span-3',
+                  seatPlacementClass(count, index, star, layout === 'wide'),
+                )}
+                style={{ color, borderColor: color + '80', backgroundColor: color + '20' }}
+              >
+                <span className={cx('font-display text-[min(46cqmin,2rem)] leading-none font-bold tabular-nums', facingClass(facing))}>
+                  {seat.life}
+                </span>
+              </span>
+            );
+          })}
         </span>
       </span>
-      <span className="font-display text-sm font-bold">{title}</span>
-      <span className="text-muted text-xs leading-snug">{hint}</span>
-      <span
-        aria-hidden={!selected}
-        className={cx(
-          'mt-auto inline-flex items-center gap-1 text-xs font-semibold',
-          selected ? 'text-neon' : 'invisible',
-        )}
-      >
-        <Check size={14} aria-hidden />
-        {t('tracker.layoutSelected')}
+      <span className="flex w-full items-center justify-between gap-2 text-left">
+        <span className="font-display text-base font-bold">{title}</span>
+        <span className={cx(
+          'flex size-6 shrink-0 items-center justify-center rounded-full border',
+          selected ? 'bg-neon border-neon text-void' : 'border-muted/50',
+        )}>
+          {selected && <Check size={16} strokeWidth={3} aria-hidden />}
+        </span>
       </span>
     </button>
   );
@@ -4160,6 +4173,7 @@ function playerSeatIndex(
 
 function LifeRow({
   life,
+  tableName,
   flash,
   flashFading = false,
   disabled = false,
@@ -4172,6 +4186,7 @@ function LifeRow({
   colors,
 }: {
   life: number;
+  tableName?: string;
   flash: number | null;
   flashFading?: boolean;
   disabled?: boolean;
@@ -4213,14 +4228,14 @@ function LifeRow({
           <LifeButton
             delta={1}
             disabled={disabled}
-            className={cx('h-1/2 min-h-0 w-full shrink-0 items-start', duel ? 'pt-[clamp(1.5rem,8cqh,3rem)]' : 'pt-3')}
+            className={cx('h-1/2 min-h-0 w-full shrink-0 items-start', duel ? 'pt-[clamp(1.5rem,8cqh,3rem)]' : 'pt-3', tableName && 'pr-[55%]')}
             onClick={() => onStep?.(1)}
             onLongPress={() => onEnter?.(1)}
           />
           <LifeButton
             delta={-1}
             disabled={disabled}
-            className={cx('h-1/2 min-h-0 w-full shrink-0 items-end', duel ? 'pb-[clamp(1.5rem,8cqh,3rem)]' : 'pb-3')}
+            className={cx('h-1/2 min-h-0 w-full shrink-0 items-end', duel ? 'pb-[clamp(1.5rem,8cqh,3rem)]' : 'pb-3', tableName && 'pr-[55%]')}
             onClick={() => onStep?.(-1)}
             onLongPress={() => onEnter?.(-1)}
           />
@@ -4229,10 +4244,17 @@ function LifeRow({
       <div className="pointer-events-none absolute inset-0 z-[1] flex items-center justify-center">
         <div className="relative flex max-w-full flex-col items-center">
           <NeonLifeTotal value={life} colors={palette} className={lifeSize} />
+          {/* Place the name on the player's edge without shifting the life total. */}
+          {tableName && (
+            <span className="absolute top-full w-max max-w-[50cqw] truncate rounded-xl bg-void/65 px-2 py-0.5 text-[clamp(0.75rem,4cqh,1.125rem)] leading-tight font-semibold text-ink backdrop-blur-sm">
+              {tableName}
+            </span>
+          )}
           {flash && flash !== 0 ? (
             <p
               className={cx(
-                'font-display absolute top-full mt-1 text-sm leading-none font-bold tabular-nums transition-opacity duration-300',
+                'font-display absolute text-sm leading-none font-bold tabular-nums transition-opacity duration-300',
+                tableName ? 'left-full top-1/2 ml-1 -translate-y-1/2' : 'top-full mt-1',
                 flash > 0 ? 'text-gain' : 'text-danger',
                 flashFading ? 'opacity-0' : 'opacity-100',
                 onArt,
@@ -4537,7 +4559,7 @@ function Counter({
       role="group"
       aria-label={`${label}: ${String(value)}`}
       className={cx(
-        'relative grid min-h-24 min-w-0 touch-manipulation grid-cols-2 overflow-hidden rounded-xl border bg-hull/75 select-none',
+        'relative grid min-h-0 min-w-0 touch-manipulation grid-cols-2 overflow-hidden rounded-xl border bg-hull/75 select-none',
         value > 0 ? 'border-neon/35' : 'border-muted/20',
       )}
       style={artwork?.background ? { backgroundColor: artwork.background } : undefined}
@@ -4566,7 +4588,7 @@ function Counter({
         disabled={disabled || value <= 0}
         onClick={() => onChange(-step)}
         className={cx(
-          'flex min-h-24 min-w-0 items-end justify-start px-2.5 pb-4 transition-transform hover:bg-ink/5 focus-visible:z-20 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-neon active:bg-neon/15 disabled:opacity-30',
+          'flex min-h-0 min-w-0 items-end justify-start px-2.5 pb-3 transition-transform hover:bg-ink/5 focus-visible:z-20 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-neon active:bg-neon/15 disabled:opacity-30',
           artwork ? 'text-white hover:text-white' : 'text-muted hover:text-ink',
         )}
       >
@@ -4579,17 +4601,17 @@ function Counter({
         disabled={disabled || (maximum !== undefined && value >= maximum)}
         onClick={() => onChange(step)}
         className={cx(
-          'flex min-h-24 min-w-0 items-end justify-end px-2.5 pb-4 transition-transform hover:bg-neon/10 focus-visible:z-20 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-neon active:bg-neon/20 disabled:opacity-30',
+          'flex min-h-0 min-w-0 items-end justify-end px-2.5 pb-3 transition-transform hover:bg-neon/10 focus-visible:z-20 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-neon active:bg-neon/20 disabled:opacity-30',
           artwork ? 'text-white hover:text-white' : 'text-muted hover:text-neon',
         )}
       >
         <Plus size={18} aria-hidden />
       </button>
-      <span aria-hidden className={cx('pointer-events-none absolute inset-x-2 top-2.5 z-10 text-center text-xs leading-tight font-semibold', artwork ? 'text-white' : 'text-muted')}>
+      <span aria-hidden className={cx('pointer-events-none absolute inset-x-2 top-2 z-10 text-center text-xs leading-tight font-semibold', artwork ? 'text-white' : 'text-muted')}>
         <span className={artwork ? 'rounded-md bg-black/65 px-2 py-1 shadow-sm' : undefined}>{displayLabel}</span>
       </span>
       <span className={cx(
-        'pointer-events-none absolute inset-x-7 bottom-3 z-10 flex min-w-0 items-center justify-center gap-1.5',
+        'pointer-events-none absolute inset-x-7 bottom-2 z-10 flex min-w-0 items-center justify-center gap-1.5',
         tone || (artwork ? 'text-white' : value > 0 ? 'text-neon' : 'text-ink'),
       )}>
         {!artwork ? <span className={cx('inline-flex shrink-0', tone || 'text-neon')}>{children}</span> : null}
@@ -4794,18 +4816,13 @@ function CounterBadges({
             name: player.name,
             value,
           })}
-          /*
-            Readouts rather than controls: pill-shaped and a size down from the
-            buttons along the bottom. pointer-events-none so life taps pass
-            through; only the counters button opens the sheet.
-          */
           className={cx(
             plate,
-            'pointer-events-none flex shrink-0 items-center gap-0.5 rounded-full border border-muted/20 px-1.5 py-0.5 font-mono text-[0.6rem] leading-none',
+            'pointer-events-none flex shrink-0 items-center gap-1 rounded-full border border-muted/20 px-2 py-1 font-mono text-[clamp(0.8125rem,7cqh,1rem)] leading-none font-semibold',
             tabletCounterBadgeClass(),
           )}
         >
-          {definition.icon(11)}
+          {definition.icon(17)}
           <span className={cx('tabular-nums', tone)}>{value}</span>
         </span>
       ))}
@@ -4920,15 +4937,15 @@ function CounterSheet({
   dispatch,
   onClose,
   includeCommanderTax = true,
-  turned = false,
+  wide,
 }: {
   player: TrackerPlayer;
   disabled: boolean;
   dispatch: (action: TrackerAction) => void;
   onClose: () => void;
   includeCommanderTax?: boolean;
-  /** Wide board: the sheet is turned, so it has the wide side to lay cards on. */
-  turned?: boolean;
+  /** Orientation after both board and seat rotations. */
+  wide: boolean;
 }) {
   const { t } = useTranslation();
   const counters = counterDefinitions(t).filter(
@@ -4936,7 +4953,7 @@ function CounterSheet({
   );
   return (
     <section className="flex h-full w-full flex-col">
-      <header className="mb-3 flex min-h-12 shrink-0 items-center justify-between gap-3 border-b border-muted/20 pb-3">
+      <header className="mb-2 flex shrink-0 items-center justify-between gap-3 border-b border-muted/20 pb-2">
         <h4 className="font-display min-w-0 text-xl leading-tight font-bold break-words">
           {t('tracker.countersTitle', { name: player.name })}
         </h4>
@@ -4944,15 +4961,16 @@ function CounterSheet({
           type="button"
           aria-label={t('tracker.closeCounters')}
           onClick={onClose}
-          className="border-muted/30 bg-hull/75 text-ink hover:border-neon/50 flex size-12 shrink-0 touch-manipulation items-center justify-center rounded-full border transition-transform"
+          className="border-muted/30 bg-hull/75 text-ink hover:border-neon/50 flex size-11 shrink-0 touch-manipulation items-center justify-center rounded-full border transition-transform"
         >
           <X size={24} aria-hidden />
         </button>
       </header>
       <div
         className={cx(
-          'grid min-h-0 flex-1 content-center gap-2 overflow-y-auto',
-          turned ? 'grid-cols-4' : 'grid-cols-2',
+          // Shrink rows together, then scroll from the first row on very short screens.
+          'grid min-h-0 flex-1 auto-rows-[minmax(4.5rem,1fr)] content-start gap-2 overflow-y-auto',
+          wide ? 'grid-cols-4' : 'grid-cols-2',
         )}
       >
         {counters.map((counter) => (
@@ -5025,6 +5043,7 @@ function CommanderDamageChip({
       onClick={onOpen}
       className={cx(
         hidden && 'opacity-0',
+        !revealed && interactive && 'commander-damage-shortcut',
         revealed && 'min-h-16 min-w-16 justify-center text-xl [&_svg]:size-8',
       )}
     >
@@ -5120,9 +5139,11 @@ function IconButton({
 function CommanderArt({
   commanders,
   eliminated,
+  keepSlots = false,
 }: {
   commanders: Commander[];
   eliminated: boolean;
+  keepSlots?: boolean;
 }) {
   const art = eliminated
     ? [
@@ -5133,15 +5154,17 @@ function CommanderArt({
         },
       ]
     : commanders
-        .filter((commander) => commander.artCropUri)
+        .filter((commander) => keepSlots || commander.artCropUri)
         .map((commander) => ({ ...commander, focus: 'object-[center_15%]' }));
-  if (art.length === 0) {
+  if (!art.some(entry => entry.artCropUri)) {
     return null;
   }
   return (
     <div className="pointer-events-none absolute inset-0 z-0" aria-hidden>
       <div className="flex size-full gap-px">
-        {art.map((entry) => (
+        {art.map((entry) => !entry.artCropUri ? (
+          <span key={entry.id} className="min-w-0 flex-1" />
+        ) : (
           <img
             key={entry.id}
             src={entry.artCropUri}
@@ -5314,166 +5337,6 @@ function lossPrompt(
     : t('tracker.lifePrompt', { name: player.name, life: player.life });
 }
 
-/**
- * One column per opponent so a pod fits across a phone lying flat. Portrait
- * keeps two columns rather than one tall list, which is what pushes the last
- * commander under the fold.
- */
-function opponentGridClass(count: number): string {
-  if (count <= 1) {
-    return 'grid-cols-1';
-  }
-  if (count === 2) {
-    return 'grid-cols-2';
-  }
-  if (count === 3) {
-    return 'grid-cols-2 landscape:grid-cols-3';
-  }
-  if (count === 4) {
-    return 'grid-cols-2 landscape:grid-cols-4';
-  }
-  return 'grid-cols-2 landscape:grid-cols-5';
-}
-
-function CommanderSheet({
-  state,
-  player,
-  disabled,
-  dispatch,
-  onClose,
-}: {
-  state: TrackerState;
-  player: TrackerPlayer;
-  disabled: boolean;
-  dispatch: (action: TrackerAction) => void;
-  onClose: () => void;
-}) {
-  const { t } = useTranslation();
-  const opponents = commanderOpponents(state, player.id);
-  const shared = teamForPlayer(state, player.id).length > 1;
-  return (
-    <section className="flex h-full w-full flex-col">
-      <header className="mb-2 flex shrink-0 items-center justify-between gap-3">
-        <h4 className="font-display truncate text-sm leading-tight font-bold">
-          {shared
-            ? t('tracker.sharedCommanderDamage')
-            : t('tracker.commanderDamageOn', { name: player.name })}
-        </h4>
-        <button
-          type="button"
-          aria-label={t('tracker.closeCommanderDamage')}
-          onClick={onClose}
-          className="border-muted/25 text-muted hover:text-ink hover:border-muted/50 flex size-8 shrink-0 items-center justify-center rounded-full border transition tablet:size-12"
-        >
-          <X size={18} aria-hidden />
-        </button>
-      </header>
-      <div
-        className={cx(
-          'grid min-h-0 flex-1 gap-2',
-          opponentGridClass(opponents.length),
-        )}
-      >
-        {opponents.map((other) => (
-          <div key={other.id} className="flex min-h-0 flex-col gap-1">
-            <p className="text-muted truncate text-center text-xs font-semibold">
-              {other.name}
-            </p>
-            <div className="flex min-h-0 flex-1 flex-col gap-1.5">
-              {other.commanders.map((commander) => (
-                <CommanderTile
-                  key={commander.id}
-                  name={commander.name}
-                  owner={other.name}
-                  artCropUri={commander.artCropUri}
-                  value={player.commanderDamage[commander.id] ?? 0}
-                  disabled={disabled}
-                  onChange={(delta) => {
-                    dispatch({
-                      type: 'commander',
-                      commanderId: commander.id,
-                      toId: player.id,
-                      delta,
-                    });
-                  }}
-                />
-              ))}
-            </div>
-          </div>
-        ))}
-      </div>
-    </section>
-  );
-}
-
-/*
-  The art is the label, so the whole tile is the control: a wide minus half, a
-  wide plus half, and the running total between them. Names are dropped because
-  players recognise their own commander art faster than they read a row.
-*/
-function CommanderTile({
-  name,
-  owner,
-  artCropUri,
-  value,
-  disabled,
-  onChange,
-}: {
-  name: string;
-  owner: string;
-  artCropUri?: string;
-  value: number;
-  disabled: boolean;
-  onChange: (delta: number) => void;
-}) {
-  const { t } = useTranslation();
-  return (
-    <div className="border-muted/20 bg-void/60 relative min-h-16 flex-1 overflow-hidden rounded-xl border">
-      {artCropUri ? (
-        <img
-          src={artCropUri}
-          alt=""
-          loading="eager"
-          fetchPriority="high"
-          className="absolute inset-0 size-full object-[center_15%] object-cover"
-        />
-      ) : (
-        <span className="text-muted absolute inset-0 flex items-center justify-center">
-          <Shield size={22} aria-hidden />
-        </span>
-      )}
-      <div className="absolute inset-0 flex items-stretch">
-        <button
-          type="button"
-          aria-label={t('tracker.removeCommanderDamage', { owner, name })}
-          disabled={disabled || value <= 0}
-          onClick={() => onChange(-1)}
-          className="from-void/80 text-ink flex flex-1 items-center justify-center bg-gradient-to-r to-transparent transition active:from-void disabled:opacity-30"
-        >
-          <Minus size={22} aria-hidden />
-        </button>
-        <span
-          className={cx(
-            'font-display bg-void/70 pointer-events-none flex min-w-9 items-center justify-center text-xl font-bold tabular-nums',
-            value > 0 ? 'text-neon' : 'text-muted',
-          )}
-        >
-          {value}
-        </span>
-        <button
-          type="button"
-          aria-label={t('tracker.addCommanderDamage', { owner, name })}
-          disabled={disabled}
-          onClick={() => onChange(1)}
-          className="from-void/80 text-ink flex flex-1 items-center justify-center bg-gradient-to-l to-transparent transition active:from-void disabled:opacity-30"
-        >
-          <Plus size={22} aria-hidden />
-        </button>
-      </div>
-    </div>
-  );
-}
-
 export type Msg =
   | { type: 'action'; action: TrackerAction }
   | { type: 'first'; playerId?: string }
@@ -5600,7 +5463,12 @@ function normalizePlayer(
     if (typeof value !== 'number') {
       continue;
     }
-    if (commanders.some((row) => row.id === key)) {
+    // Damage is stored on the recipient, but the commander belongs to the source.
+    if (withCommanders && roster.some((source) =>
+      source.commanders?.length
+        ? source.commanders.some((commander) => commander.id === key)
+        : primaryCommanderId(source.id) === key,
+    )) {
       commanderDamage[key] = value;
       continue;
     }

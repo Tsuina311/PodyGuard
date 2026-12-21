@@ -9,6 +9,8 @@ import {
   duelSeatPlaceClass,
   seatFacesAway,
   seatGridClass,
+  tableSeats,
+  rotateFacing,
   matchDialCellClass,
 } from './seat-layout';
 
@@ -20,9 +22,16 @@ describe('duel seat layout', () => {
     expect(seatFacesAway(2, 1)).toBe(false);
   });
 
+  it('faces each table edge and keeps opposite seats across from one another', () => {
+    expect(duelBoardLayouts(4)).toEqual(['wide', 'table']);
+    expect(tableSeats.map(seat => seat.facing)).toEqual([90, 180, -90, 0]);
+    expect(tableSeats.map(seat => rotateFacing(seat.facing, 90))).toEqual([180, -90, 0, 90]);
+    expect(rotateFacing(-90, -180)).toBe(90);
+  });
+
   it('turns a wide board sideways and leaves portrait upright', () => {
     expect(duelBoardLayouts(2)).toEqual(['wide', 'portrait']);
-    expect(duelBoardLayouts(4)).toEqual(['wide', 'portrait']);
+    expect(duelBoardLayouts(4, true)).toEqual(['wide', 'portrait']);
     expect(seatGridClass(4, 'wide')).toBe('grid-cols-2 grid-rows-2');
     expect(seatGridClass(4, 'portrait')).toBe('grid-cols-1');
     expect(duelBoardFrameClass('wide')).toBe('');

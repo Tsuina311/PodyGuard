@@ -1,3 +1,5 @@
+import { validPreviousResults, mythicKey, type MythicTotals } from '@podyguard/shared';
+import { importMythicGames } from './mythic-history.js';
 import {
   buildTableAreas,
   limitedTableGroups,
@@ -90,7 +92,8 @@ import {
   typicalGameDurationSeconds,
   currentEventRound,
 } from '@podyguard/shared';
-import { randomUUID } from 'node:crypto';
+import { acceptClaim, inviteGuest, prepareClaim, type ClaimRequest } from './guest-claims.js';
+import { createHash, randomUUID } from 'node:crypto';
 import { EventManagementForbiddenError } from '../authorization/index.js';
 import {
   InvalidAccountSessionError,
@@ -132,6 +135,7 @@ import {
   assertPlaygroupName,
   AuthChallengeInvalidError,
   AuthChallengeRateLimitedError,
+  personalHistoryRecords,
   buildAccountDashboard,
   buildPlaygroupOverview,
   getJoinGuestDecksForEvent,
@@ -565,6 +569,9 @@ export class EventService {
       ) {
         throw new GuestProfileNotFoundError();
       }
+      if (userAccountId && guest.linkedUserAccountId && guest.linkedUserAccountId !== userAccountId) {
+        throw new InvalidEventInputError('This saved player is linked to a different account.');
+      }
       guestProfileId = guest.id;
       if (!userAccountId && guest.linkedUserAccountId) {
         userAccountId = guest.linkedUserAccountId;
@@ -623,7 +630,7 @@ export class EventService {
       const exactMatch = existingGuests.find(
         (g) => g.displayName.toLowerCase() === name.toLowerCase(),
       );
-      if (exactMatch) {
+      if (exactMatch && (!exactMatch.linkedUserAccountId || exactMatch.linkedUserAccountId === userAccountId)) {
         guestProfileId = exactMatch.id;
         await this.store.updateGuestProfile(exactMatch.id, {
           lastSeenAt: this.now(),
@@ -4323,6 +4330,87 @@ export class EventService {
     return loginWithNeonAuthFlow(this.store, this.identity, input);
   }
 
+  async savePreviousResults(token: string, input: unknown) {
+    const account = await requireAuthenticatedAccount(this.store, this.identity, token);
+    if (input === null) {
+      await this.store.updateUserAccount(account.id, { previousResults: null });
+    } else {
+      if (!validPreviousResults(input)) throw new InvalidEventInputError('Check your game and result counts.');
+      const { gamesPlayed, wins, losses, draws } = input;
+      await this.store.updateUserAccount(account.id, { previousResults: { gamesPlayed, wins, losses, draws } });
+    }
+    return { ok: true };
+  }
+
+  // Developer mode controls discoverability only. Limit every operation to the
+  // signed-in account and derive eligible games from the same query as its stats.
+  async reviewHistoryCleanup(token: string) {
+    const account = await requireAuthenticatedAccount(this.store, this.identity, token);
+    const guests = await this.store.listGuestProfilesByLinkedUser(account.id);
+    const games = await personalHistoryRecords(this.store, account, guests.map(g => g.id));
+    const revision = createHash('sha256').update(JSON.stringify([
+      account.id, games.map(game => game.id).sort(), account.previousResults, account.mythicTotals,
+    ])).digest('hex');
+    return { accountId: account.id, games, revision, hasTotals: Boolean(account.previousResults || Object.keys(account.mythicTotals ?? {}).length) };
+  }
+
+  async removePersonalHistory(token: string, body: unknown) {
+    const input = (body ?? {}) as { revision?: unknown; ids?: unknown; clearTotals?: unknown; confirm?: unknown };
+    if (input.confirm !== 'DELETE' || typeof input.clearTotals !== 'boolean' || !Array.isArray(input.ids) ||
+        !input.ids.every(id => typeof id === 'string') || (!input.ids.length && !input.clearTotals)) {
+      throw new InvalidEventInputError('Confirm which history to remove.');
+    }
+    const { accountId, games, revision } = await this.reviewHistoryCleanup(token);
+    const ids = new Set(input.ids);
+    const selected = games.filter(game => ids.has(game.id));
+    if (input.revision !== revision || selected.length !== ids.size ||
+        (input.clearTotals && selected.length !== games.length)) {
+      throw new InvalidEventInputError('History changed. Reopen cleanup to review your games.');
+    }
+    const shared: string[] = [];
+    const imported: string[] = [];
+    for (const game of selected) {
+      if (game.source === 'MYTHIC_TOOLS' && game.sourceType === 'MANUAL' && game.sourceId.startsWith(accountId + ':')) {
+        imported.push(game.id);
+      } else {
+        shared.push(game.id);
+      }
+    }
+    await this.store.removePersonalHistory(accountId, shared, imported, input.clearTotals);
+    return { removed: selected.length };
+  }
+
+  async removeMythicGames(token: string) {
+    const account = await requireAuthenticatedAccount(this.store, this.identity, token);
+    await this.store.removeMythicGames(account.id);
+    return { ok: true };
+  }
+
+  async saveMythicTotals(token: string, body: unknown) {
+    const account = await requireAuthenticatedAccount(this.store, this.identity, token);
+    const input = (body ?? {}) as Partial<MythicTotals> & { remove?: boolean };
+    const { commander, format, wins, losses, draws } = input;
+    if (typeof commander !== 'string' || !commander.trim() || commander.length > 150 ||
+        /[\x00-\x1f]/.test(commander) ||
+        (format !== 'commander' && format !== 'duel-commander') ||
+        typeof wins !== 'number' || typeof losses !== 'number' || typeof draws !== 'number' ||
+        ![wins, losses, draws].every(n => Number.isInteger(n) && n >= 0) ||
+        wins + losses + draws < 1 || wins + losses + draws > 1000000) {
+      throw new InvalidEventInputError('Invalid deck totals.');
+    }
+    const row = { commander: commander.trim(), format, wins, losses, draws } satisfies MythicTotals;
+    const key = mythicKey(row);
+    await this.store.updateUserAccount(account.id, {
+      mythic: { key, value: input.remove === true ? null : row },
+    });
+    return { ok: true };
+  }
+
+  async importMythicHistory(token: string, body: unknown) {
+    const account = await requireAuthenticatedAccount(this.store, this.identity, token);
+    return importMythicGames(this.store, account.id, body);
+  }
+
   async getMyAccount(accountToken: string): Promise<{
     account: UserAccount;
     playgroups: Playgroup[];
@@ -4341,7 +4429,7 @@ export class EventService {
 
   async updateMyAccount(
     accountToken: string,
-    input: { displayName: string },
+    input: { displayName: string; avatar?: UserAccount['avatar'] },
   ): Promise<{ account: UserAccount }> {
     const account = await requireAuthenticatedAccount(
       this.store,
@@ -4351,6 +4439,7 @@ export class EventService {
     const displayName = assertDisplayName(input.displayName);
     const updated = await this.store.updateUserAccount(account.id, {
       displayName,
+      avatar: input.avatar,
     });
     return { account: toPublicUserAccount(updated) };
   }
@@ -4364,23 +4453,19 @@ export class EventService {
     await this.store.deleteUserAccount(account.id);
   }
 
-  async linkGuestToAccount(
-    accountToken: string,
-    guestProfileId: string,
-  ): Promise<{ guest: GuestProfile }> {
-    const account = await requireAuthenticatedAccount(
-      this.store,
-      this.identity,
-      accountToken,
-    );
-    const guest = await this.store.findGuestProfileById(guestProfileId);
-    if (!guest || guest.archivedAt !== null) {
-      throw new GuestProfileNotFoundError();
-    }
-    const updated = await this.store.updateGuestProfile(guest.id, {
-      linkedUserAccountId: account.id,
-    });
-    return { guest: toPublicGuestProfile(updated) };
+  async inviteGuest(accountToken: string, playgroupId: string, guestId: string) {
+    await requireOwnedPlaygroup(this.store, this.identity, accountToken, playgroupId);
+    return inviteGuest(this.store, playgroupId, guestId, this.now());
+  }
+
+  async reviewGuestClaim(token: string, input: ClaimRequest) {
+    const account = await requireAuthenticatedAccount(this.store, this.identity, token);
+    return (await prepareClaim(this.store, account, input, this.now())).preview;
+  }
+
+  async linkGuestToAccount(token: string, input: ClaimRequest) {
+    const account = await requireAuthenticatedAccount(this.store, this.identity, token);
+    return acceptClaim(this.store, account, input, this.now());
   }
 
   async createPlaygroup(
@@ -4566,6 +4651,10 @@ export class EventService {
         'Choose two different guest profiles to merge.',
       );
     }
+    const [source, target] = await Promise.all([sourceGuestId, targetGuestId].map(id => this.store.findGuestProfileById(id)));
+    if (source?.linkedUserAccountId && target?.linkedUserAccountId && source.linkedUserAccountId !== target.linkedUserAccountId) {
+      throw new InvalidEventInputError('Cannot merge players linked to different accounts.');
+    }
     const merged = await this.store.mergeGuestProfiles({
       playgroupId: playgroup.id,
       sourceGuestId,
@@ -4723,7 +4812,7 @@ export class EventService {
       }>;
     },
   ): Promise<GameRecord> {
-    const { playgroup } = await requireOwnedPlaygroup(
+    const { account, playgroup } = await requireOwnedPlaygroup(
       this.store,
       this.identity,
       accountToken,
@@ -4739,22 +4828,30 @@ export class EventService {
       );
     }
     const now = this.now();
+    const seenGuests = new Set<string>();
+    const seenAccounts = new Set<string>();
+    const accounts = new Map<string, string | null>();
     for (const seat of input.seats) {
+      let id: string | null = null;
       if (seat.guestProfileId) {
         const guest = await this.store.findGuestProfileById(seat.guestProfileId);
-        if (guest && guest.playgroupId === playgroup.id) {
-          await this.store.updateGuestProfile(guest.id, { lastSeenAt: now });
+        if (!guest || guest.archivedAt || guest.playgroupId !== playgroup.id || seenGuests.has(guest.id)) {
+          throw new InvalidEventInputError('Select a different saved player for each seat in this playgroup.');
         }
+        seenGuests.add(guest.id);
+        id = guest.linkedUserAccountId;
+        accounts.set(guest.id, id);
+      } else if (seat.userAccountId === account.id) {
+        id = account.id;
       }
+      if ((seat.userAccountId && seat.userAccountId !== id) || (id && seenAccounts.has(id))) {
+        throw new InvalidEventInputError('Account does not match this seat or is already playing.');
+      }
+      if (id) seenAccounts.add(id);
       if (seat.savedDeckProfileId) {
-        const deck = await this.store.findSavedDeckProfileById(
-          seat.savedDeckProfileId,
-        );
-        if (deck && deck.playgroupId === playgroup.id) {
-          await this.store.updateSavedDeckProfile(deck.id, {
-            timesUsed: deck.timesUsed + 1,
-            lastUsedAt: now,
-          });
+        const deck = await this.store.findSavedDeckProfileById(seat.savedDeckProfileId);
+        if (!deck || deck.playgroupId !== playgroup.id || deck.guestProfileId !== seat.guestProfileId) {
+          throw new InvalidEventInputError('Deck does not belong to this player.');
         }
       }
     }
@@ -4770,7 +4867,7 @@ export class EventService {
       startedAt: input.startedAt ? new Date(input.startedAt) : null,
       endedAt: input.endedAt ? new Date(input.endedAt) : now,
       participants: input.seats.map((seat) => ({
-        userAccountId: seat.userAccountId ?? null,
+        userAccountId: seat.guestProfileId ? accounts.get(seat.guestProfileId) : seat.userAccountId ?? null,
         guestProfileId: seat.guestProfileId ?? null,
         displayNameSnapshot: assertDisplayName(seat.displayName),
         savedDeckProfileId: seat.savedDeckProfileId ?? null,

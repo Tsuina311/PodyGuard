@@ -1,10 +1,13 @@
 import { CommanderBracketPicker } from './CommanderBracketPicker';
+import { MythicHistoryImport } from "./MythicHistoryImport";
 import { GameNightsPanel } from './game-nights/GameNights';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import {
   bracketFromPoolId,
   poolIdFromBracket,
+  type AvatarId,
   isLimitedMode,
   poolShortLabel,
   type DerivedStats,
@@ -28,7 +31,6 @@ import {
 } from 'lucide-react';
 import {
   ApiError,
-  claimGuestHistory,
   clearAccountSession,
   createGuestProfile,
   createPlaygroup,
@@ -58,12 +60,26 @@ import { Panel } from './ui/Panel';
 import { ThemeToggleCorner } from './ui/ThemeToggle';
 import { cx } from './ui/cx';
 import { GoogleSignInButton } from './GoogleSignInButton';
-import { LIMITED_MODE_LABELS } from './limited/limited-view';
+import { ClaimPanel, GuestInvite } from './GuestHistory';
+import { historyChanged, syncGames } from './quick-history';
+import { warmPortraits } from './ui/portraits';
+import { AvatarPicker, PlayerAvatar } from './ui/PlayerAvatar';
+import { useDeveloperMode } from './developer-mode';
+import { HistoryCleanup } from './history/HistoryCleanup';
+import { GameHistoryList, type HistoryViewer } from './history/GameHistoryList';
 
 const inputClass =
   'h-10 w-full rounded-lg border border-muted/20 bg-void/70 px-3 text-sm outline-none placeholder:text-muted/50 focus:border-neon/70';
 
-export function AccountPage() {
+export function AccountPage({ section = 'playgroups' }: {
+  section?: 'profile' | 'history' | 'playgroups';
+}) {
+  const { t } = useTranslation();
+  const [developerMode] = useDeveloperMode();
+  const [params] = useSearchParams();
+  // Older invitation links use /account?guest=… and must still open the review.
+  const page = section === 'playgroups' && params.has('guest') ? 'history' : section;
+  const showGroups = page === 'playgroups';
   const navigate = useNavigate();
   const { playgroupId: routePlaygroupId } = useParams();
   const [session, setSession] = useState(() => loadAccountSession());
@@ -76,6 +92,7 @@ export function AccountPage() {
   );
   const [overview, setOverview] = useState<PlaygroupOverview | null>(null);
   const [personalStats, setPersonalStats] = useState<DerivedStats | null>(null);
+  const [linkedGuests, setLinkedGuests] = useState<GuestProfile[]>([]);
   const [personalGames, setPersonalGames] = useState<GameRecord[]>([]);
   const [claimableGuests, setClaimableGuests] = useState<
     Array<{ guest: GuestProfile; playgroupName: string }>
@@ -89,17 +106,25 @@ export function AccountPage() {
     null,
   );
   const [expandedGuestId, setExpandedGuestId] = useState<string | null>(null);
-  const [editingAccountName, setEditingAccountName] = useState(false);
-  const [accountNameDraft, setAccountNameDraft] = useState('');
+  const [profileDraft, setProfileDraft] = useState<{ name: string; avatar: AvatarId } | null>(null);
+  const [saved, setSaved] = useState(false);
+  const name = profileDraft?.name ?? account?.displayName ?? '';
+  const avatar = profileDraft?.avatar ?? account?.avatar ?? 'initial';
+  const dirty = name.trim() !== account?.displayName || avatar !== (account?.avatar ?? 'initial');
   const [deleteAccountArmed, setDeleteAccountArmed] = useState(false);
 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  useEffect(() => {
+    if (page === 'profile') warmPortraits();
+  }, [page]);
+
   const loadPlaygroup = useCallback(
     async (token: string, pgId: string) => {
       try {
         const res = await getPlaygroupOverview(token, pgId);
+        if (loadAccountSession()?.token !== token) return;
         setOverview(res.overview);
         savePreferredPlaygroupId(pgId);
       } catch (caught) {
@@ -121,11 +146,13 @@ export function AccountPage() {
     async (token: string, preferredPgId?: string | null) => {
       try {
         const me = await getMyAccount(token);
+        if (loadAccountSession()?.token !== token) return;
         setAccount(me.account);
         saveAccountSession({ token, account: me.account });
         setPlaygroups(me.playgroups);
         setPersonalStats(me.stats);
         setPersonalGames(me.recentGames);
+        setLinkedGuests(me.linkedGuests ?? []);
         setClaimableGuests(me.claimableGuests);
 
         const targetPgId =
@@ -136,16 +163,20 @@ export function AccountPage() {
           me.playgroups[0]?.id ??
           null;
         setSelectedPlaygroupId(targetPgId);
-        if (targetPgId) {
+        if (showGroups && targetPgId) {
           await loadPlaygroup(token, targetPgId);
         } else {
           setOverview(null);
         }
       } catch (caught) {
+        if (loadAccountSession()?.token !== token) return;
         if (caught instanceof ApiError && caught.status === 401) {
           clearAccountSession();
           setSession(null);
           setAccount(null);
+          setProfileDraft(null);
+          setSaved(false);
+          setDeleteAccountArmed(false);
           return;
         }
         setError(
@@ -155,7 +186,7 @@ export function AccountPage() {
         );
       }
     },
-    [loadPlaygroup],
+    [loadPlaygroup, showGroups],
   );
 
   useEffect(() => {
@@ -166,14 +197,38 @@ export function AccountPage() {
     );
   }, [refreshDashboard, routePlaygroupId, session?.token]);
 
+  useEffect(() => {
+    if (!session?.token) return;
+    const refresh = () => {
+      if (!document.hidden && navigator.onLine) void refreshDashboard(session.token, selectedPlaygroupId);
+    };
+    void syncGames();
+    window.addEventListener(historyChanged, refresh);
+    window.addEventListener('focus', refresh);
+    document.addEventListener('visibilitychange', refresh);
+    const timer = window.setInterval(refresh, 60000);
+    return () => {
+      window.removeEventListener(historyChanged, refresh);
+      window.removeEventListener('focus', refresh);
+      document.removeEventListener('visibilitychange', refresh);
+      window.clearInterval(timer);
+    };
+  }, [session?.token, selectedPlaygroupId, refreshDashboard]);
+
   function onSignOut() {
     clearAccountSession();
+    setError(null);
     setSession(null);
     setAccount(null);
     setPlaygroups([]);
     setOverview(null);
     setPersonalStats(null);
     setPersonalGames([]);
+    setProfileDraft(null);
+    setSaved(false);
+    setDeleteAccountArmed(false);
+    setLinkedGuests([]);
+    setClaimableGuests([]);
   }
 
   async function onCreatePlaygroup(submit: FormEvent) {
@@ -235,39 +290,24 @@ export function AccountPage() {
     }
   }
 
-  async function onClaimGuest(guestProfileId: string) {
-    if (!session?.token) return;
+  async function onSaveAccountName(submit: FormEvent) {
+    submit.preventDefault();
+    if (!session?.token || !name.trim() || !dirty || busy) return;
     setBusy(true);
     setError(null);
     try {
-      await claimGuestHistory(session.token, guestProfileId);
+      const res = await updateMyAccount(session.token, name.trim(), avatar);
+      if (loadAccountSession()?.token !== session.token) return;
+      setAccount(res.account);
+      saveAccountSession({ token: session.token, account: res.account });
+      setProfileDraft(null);
+      setSaved(true);
       await refreshDashboard(session.token, selectedPlaygroupId);
     } catch (caught) {
       setError(
         caught instanceof ApiError
           ? caught.message
-          : 'Could not claim guest history.',
-      );
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function onSaveAccountName(submit: FormEvent) {
-    submit.preventDefault();
-    if (!session?.token || !accountNameDraft.trim()) return;
-    setBusy(true);
-    setError(null);
-    try {
-      const res = await updateMyAccount(session.token, accountNameDraft.trim());
-      setAccount(res.account);
-      saveAccountSession({ token: session.token, account: res.account });
-      setEditingAccountName(false);
-    } catch (caught) {
-      setError(
-        caught instanceof ApiError
-          ? caught.message
-          : 'Could not update display name.',
+          : 'Could not update profile.',
       );
     } finally {
       setBusy(false);
@@ -304,17 +344,15 @@ export function AccountPage() {
         <ThemeToggleCorner />
         <header>
           <h1 className="font-display mb-2 text-3xl font-bold tracking-tight">
-            Host Account & Playgroups
+            {t('navigation.' + page)}
           </h1>
           <p className="text-muted mb-6 text-sm">
-            Create or sign in to a persistent account to manage playgroups, seed
-            saved guests and their Commanders, and track game history. Players
-            joining your events never need an account.
+            {showGroups ? 'Manage saved players, decks and game nights. Players joining your events never need an account.'
+              : t(page === 'profile' ? 'accountPage.profileSignIn' : 'accountPage.historySignIn')}
           </p>
         </header>
 
-        <Panel title="Sign in or create account">
-          <p className="text-muted mb-4 text-sm">Continue with Google to create your account or return to your saved playgroups. You can change your display name afterwards.</p>
+        <Panel title={t('accountPage.google')}>
           <GoogleSignInButton onSignedIn={res => {
             const nextSession = { token: res.token, account: res.account };
             saveAccountSession(nextSession);
@@ -335,218 +373,244 @@ export function AccountPage() {
     );
   }
 
+  const googleConnected = account.authUserId?.startsWith('google:');
+  const viewer: HistoryViewer = {
+    accountId: account.id,
+    guestIds: new Set(linkedGuests.filter(g => g.linkedUserAccountId === account.id).map(g => g.id)),
+  };
+
   return (
     <>
       <ThemeToggleCorner />
       <header>
         <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h1 className="font-display text-3xl font-bold tracking-tight">
-              {account.displayName}
-            </h1>
-            {account.email ? (
-              <p className="text-muted text-xs">{account.email}</p>
-            ) : null}
+          <div className="flex min-w-0 items-center gap-2">
+            <PlayerAvatar name={account.displayName} avatar={account.avatar} className="size-14 shrink-0" />
+            <div className="min-w-0 [overflow-wrap:anywhere]">
+              <h1 className="font-display text-3xl font-bold tracking-tight">
+                {account.displayName}
+              </h1>
+              {page !== 'profile' && account.email ? (
+                <p className="text-muted text-xs">{account.email}</p>
+              ) : null}
+            </div>
           </div>
-          <div className="flex items-center gap-2">
-            <Link to="/admin" className="text-muted text-xs underline">Administration</Link>
-            <Button
-              size="sm"
-              variant="glass"
-              onClick={() => {
-                setAccountNameDraft(account.displayName);
-                setEditingAccountName((v) => !v);
-              }}
-            >
-              Edit profile
-            </Button>
-            <Button size="sm" variant="ghost" onClick={onSignOut}>
-              <LogOut size={14} aria-hidden />
-              Sign out
-            </Button>
-          </div>
+          {page !== 'profile' && (
+            <Link to="/profile" className="inline-flex min-h-11 items-center rounded-xl border border-neon/40 px-3 text-sm font-semibold text-neon">
+              {t('accountPage.edit')}
+            </Link>
+          )}
         </div>
       </header>
 
-      {editingAccountName ? (
-        <Panel title="Profile" onSubmit={onSaveAccountName}>
-          <Field
-            label="Display name"
-            value={accountNameDraft}
-            onChange={(e) => setAccountNameDraft(e.target.value)}
-            required
-          />
-          <div className="flex flex-wrap gap-2">
-            <Button type="submit" size="sm" variant="neon" disabled={busy}>
-              Save name
-            </Button>
-            <Button
-              type="button"
-              size="sm"
-              variant="ghost"
-              onClick={() => setEditingAccountName(false)}
-            >
-              Cancel
-            </Button>
-            <Button
-              type="button"
-              size="sm"
-              variant="danger"
-              className="ml-auto"
-              onClick={() => void onDeleteAccount()}
-              onBlur={() => setDeleteAccountArmed(false)}
-            >
-              {deleteAccountArmed
-                ? 'Confirm delete account'
-                : 'Delete account'}
-            </Button>
-          </div>
-        </Panel>
-      ) : null}
-
-      {claimableGuests.length > 0 ? (
-        <Panel title="Claim saved player history" aside="Identity link">
-          <div className="space-y-2">
-            {claimableGuests.map(({ guest, playgroupName }) => (
-              <div
-                key={guest.id}
-                className="border-neon/30 bg-neon/5 flex items-center justify-between gap-3 rounded-xl border p-3 text-sm"
-              >
-                <div>
-                  <p className="font-semibold">
-                    This saved player looks like you: {guest.displayName}
-                  </p>
-                  <p className="text-muted text-xs">
-                    Playgroup: {playgroupName}
-                  </p>
-                </div>
-                <Button
-                  size="sm"
-                  variant="neon"
-                  disabled={busy}
-                  onClick={() => void onClaimGuest(guest.id)}
-                >
-                  <UserCheck size={14} aria-hidden />
-                  Claim history
-                </Button>
-              </div>
-            ))}
-          </div>
-        </Panel>
-      ) : null}
-
-      <Panel
-        title={
-          <span className="inline-flex items-center gap-2">
-            <Users size={18} aria-hidden />
-            My Playgroups
-          </span>
-        }
-        aside={`${playgroups.length}`}
-      >
-        {playgroups.length > 0 ? (
-          <div className="mb-4 flex flex-wrap gap-2">
-            {playgroups.map((pg) => (
-              <button
-                key={pg.id}
-                type="button"
-                onClick={() => void onSelectPlaygroup(pg.id)}
-                className={cx(
-                  'rounded-xl border px-3 py-2 text-sm font-semibold transition',
-                  selectedPlaygroupId === pg.id
-                    ? 'border-neon bg-neon/15 text-neon'
-                    : 'border-muted/20 text-muted hover:border-muted/40 hover:text-ink',
-                )}
-              >
-                {pg.name}
-              </button>
-            ))}
-            <Button
-              type="button"
-              size="sm"
-              variant="ghost"
-              onClick={() => setShowNewPlaygroupForm((v) => !v)}
-            >
-              <Plus size={14} aria-hidden />
-              New playgroup
-            </Button>
-          </div>
-        ) : (
-          <p className="text-muted mb-4 text-sm">
-            Create your first playgroup (for example, &ldquo;Friday Friends&rdquo;)
-            to seed your friends&apos; names and their Commanders before tonight&apos;s
-            game.
-          </p>
-        )}
-
-        {playgroups.length === 0 || showNewPlaygroupForm ? (
-          <form onSubmit={onCreatePlaygroup} className="space-y-3">
-            <Field
-              label="Playgroup name"
-              value={newPlaygroupName}
-              onChange={(e) => setNewPlaygroupName(e.target.value)}
-              placeholder="Friday Friends"
-              required
-            />
-            <div className="flex gap-2">
-              <Button type="submit" variant="neon" disabled={busy}>
-                Create playgroup
-              </Button>
-              {playgroups.length > 0 ? (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  onClick={() => setShowNewPlaygroupForm(false)}
-                >
-                  Cancel
-                </Button>
-              ) : null}
+      {page === 'profile' && <>
+        <section aria-labelledby="account-connection" className="rounded-2xl border border-muted/20 bg-hull/65 p-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="min-w-0 [overflow-wrap:anywhere]">
+              <h2 id="account-connection" className="flex items-center gap-2 text-sm font-semibold">
+                <Check size={16} aria-hidden className="shrink-0 text-neon" />
+                {t(googleConnected ? 'accountPage.googleConnected' : 'accountPage.account')}
+              </h2>
+              {account.email && <p className="mt-1 text-sm text-ink">{account.email}</p>}
             </div>
-          </form>
+            <Button size="sm" variant="glass" disabled={busy} onClick={onSignOut}>
+              <LogOut size={14} aria-hidden />
+              {t('accountPage.signOut')}
+            </Button>
+          </div>
+          <p className="mt-2 text-xs text-muted">{t('accountPage.switchHint')}</p>
+        </section>
+        <Panel title={t('accountPage.edit')} onSubmit={onSaveAccountName}>
+          <fieldset className="min-w-0" disabled={busy}>
+            <Field label={t('accountPage.name')} value={name} required
+              onChange={event => {
+                setSaved(false);
+                setProfileDraft({ name: event.target.value, avatar });
+              }} />
+            <AvatarPicker name={name} value={avatar} onChange={next => {
+              setSaved(false);
+              setProfileDraft({ name, avatar: next });
+            }} />
+            <div className="flex flex-wrap gap-2">
+              <Button type="submit" variant="neon" disabled={!dirty || !name.trim()}>
+                {t('accountPage.save')}
+              </Button>
+              {dirty && <Button type="button" variant="ghost" onClick={() => {
+                setProfileDraft(null);
+                setError(null);
+              }}>{t('accountPage.reset')}</Button>}
+            </div>
+            {saved && <p role="status" className="mt-2 text-sm text-neon">{t('accountPage.saved')}</p>}
+          </fieldset>
+        </Panel>
+        <details className="text-sm text-muted">
+          <summary className="mb-2 cursor-pointer">{t('accountPage.settings')}</summary>
+          <Link to="/admin" className="mr-4 inline-flex min-h-11 items-center underline">Administration</Link>
+          <Button
+            type="button"
+            size="sm"
+            variant="danger"
+            disabled={busy}
+            onClick={() => void onDeleteAccount()}
+            onBlur={() => setDeleteAccountArmed(false)}
+          >
+            {deleteAccountArmed
+              ? 'Confirm delete account'
+              : 'Delete account'}
+          </Button>
+        </details>
+      </>}
+
+      {page === 'history' && <>
+        <ClaimPanel session={session} refresh={() => refreshDashboard(session.token, selectedPlaygroupId)} />
+        {claimableGuests.length > 0 ? (
+          <Panel title="Claim saved player history" aside="Identity link">
+            <div className="space-y-2">
+              {claimableGuests.map(({ guest, playgroupName }) => (
+                <div
+                  key={guest.id}
+                  className="border-neon/30 bg-neon/5 flex items-center justify-between gap-3 rounded-xl border p-3 text-sm"
+                >
+                  <div>
+                    <p className="font-semibold">
+                      This saved player looks like you: {guest.displayName}
+                    </p>
+                    <p className="text-muted text-xs">
+                      Playgroup: {playgroupName}
+                    </p>
+                  </div>
+                  <Button
+                    size="sm"
+                    variant="neon"
+                    disabled={busy}
+                    onClick={() => { navigate('/history?guest=' + guest.id); window.scrollTo(0, 0); }}
+                  >
+                    <UserCheck size={14} aria-hidden />
+                    Claim history
+                  </Button>
+                </div>
+              ))}
+            </div>
+          </Panel>
         ) : null}
-      </Panel>
 
-      {overview ? (
-        <PlaygroupDetailSection
-          token={session.token}
-          overview={overview}
-          newGuestName={newGuestName}
-          setNewGuestName={(v) => {
-            setNewGuestName(v);
-            setDuplicateArmedName(null);
-          }}
-          duplicateArmedName={duplicateArmedName}
-          onAddGuest={onAddGuest}
-          expandedGuestId={expandedGuestId}
-          setExpandedGuestId={setExpandedGuestId}
-          busy={busy}
-          onRefresh={() => loadPlaygroup(session.token, overview.playgroup.id)}
-          onDeletedPlaygroup={() => refreshDashboard(session.token, null)}
-          onError={setError}
-        />
-      ) : null}
+        {developerMode && <HistoryCleanup key={account.id} viewer={viewer} token={session.token}
+          refresh={() => refreshDashboard(session.token, selectedPlaygroupId)} />}
+        <MythicHistoryImport key={session.account.id} token={session.token} stats={personalStats}
+          refresh={() => refreshDashboard(session.token, selectedPlaygroupId)} />
 
-      {personalStats && personalStats.gamesPlayed > 0 ? (
+        {personalStats && personalStats.gamesPlayed > 0 ? (
+          <Panel
+            title={
+              <span className="inline-flex items-center gap-2">
+                <History size={18} aria-hidden />
+                {t('navigation.history')}
+              </span>
+            }
+            aside={`${personalStats.gamesPlayed} games`}
+          >
+            <PersonalHistory viewer={viewer} stats={personalStats} records={personalGames} />
+          </Panel>
+        ) : personalStats ? (
+          <Panel title={t('navigation.history')}>
+            <p className="text-sm text-muted">{t('accountPage.empty')}</p>
+          </Panel>
+        ) : null}
+      </>}
+
+      {showGroups && <>
         <Panel
           title={
             <span className="inline-flex items-center gap-2">
-              <History size={18} aria-hidden />
-              My Personal History
+              <Users size={18} aria-hidden />
+              {t('navigation.playgroups')}
             </span>
           }
-          aside={`${personalStats.gamesPlayed} games`}
+          aside={`${playgroups.length}`}
         >
-          <StatsSummaryGrid stats={personalStats} />
-          {personalGames.length > 0 ? (
-            <div className="mt-4">
-              <p className="text-muted mb-2 text-xs font-medium tracking-wider uppercase">
-                Recent Games
-              </p>
-              <GameHistoryList records={personalGames.slice(0, 8)} />
+          {playgroups.length > 0 ? (
+            <div className="mb-4 flex flex-wrap gap-2">
+              {playgroups.map((pg) => (
+                <button
+                  key={pg.id}
+                  type="button"
+                  onClick={() => void onSelectPlaygroup(pg.id)}
+                  className={cx(
+                    'rounded-xl border px-3 py-2 text-sm font-semibold transition',
+                    selectedPlaygroupId === pg.id
+                      ? 'border-neon bg-neon/15 text-neon'
+                      : 'border-muted/20 text-muted hover:border-muted/40 hover:text-ink',
+                  )}
+                >
+                  {pg.name}
+                </button>
+              ))}
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                onClick={() => setShowNewPlaygroupForm((v) => !v)}
+              >
+                <Plus size={14} aria-hidden />
+                New playgroup
+              </Button>
             </div>
+          ) : (
+            <p className="text-muted mb-4 text-sm">
+              Create your first playgroup (for example, &ldquo;Friday Friends&rdquo;)
+              to seed your friends&apos; names and their Commanders before tonight&apos;s
+              game.
+            </p>
+          )}
+
+          {playgroups.length === 0 || showNewPlaygroupForm ? (
+            <form onSubmit={onCreatePlaygroup} className="space-y-3">
+              <Field
+                label="Playgroup name"
+                value={newPlaygroupName}
+                onChange={(e) => setNewPlaygroupName(e.target.value)}
+                placeholder="Friday Friends"
+                required
+              />
+              <div className="flex gap-2">
+                <Button type="submit" variant="neon" disabled={busy}>
+                  Create playgroup
+                </Button>
+                {playgroups.length > 0 ? (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    onClick={() => setShowNewPlaygroupForm(false)}
+                  >
+                    Cancel
+                  </Button>
+                ) : null}
+              </div>
+            </form>
           ) : null}
         </Panel>
-      ) : null}
+
+        {overview ? (
+          <PlaygroupDetailSection
+            viewer={viewer}
+            token={session.token}
+            overview={overview}
+            newGuestName={newGuestName}
+            setNewGuestName={(v) => {
+              setNewGuestName(v);
+              setDuplicateArmedName(null);
+            }}
+            duplicateArmedName={duplicateArmedName}
+            onAddGuest={onAddGuest}
+            expandedGuestId={expandedGuestId}
+            setExpandedGuestId={setExpandedGuestId}
+            busy={busy}
+            onRefresh={() => loadPlaygroup(session.token, overview.playgroup.id)}
+            onDeletedPlaygroup={() => refreshDashboard(session.token, null)}
+            onError={setError}
+          />
+        ) : null}
+      </>}
 
       {error ? <p className="text-danger text-sm">{error}</p> : null}
 
@@ -560,6 +624,7 @@ export function AccountPage() {
 }
 
 function PlaygroupDetailSection({
+  viewer,
   token,
   overview,
   newGuestName,
@@ -574,6 +639,7 @@ function PlaygroupDetailSection({
   onError,
 }: {
   token: string;
+  viewer: HistoryViewer;
   overview: PlaygroupOverview;
   newGuestName: string;
   setNewGuestName: (value: string) => void;
@@ -765,7 +831,7 @@ function PlaygroupDetailSection({
           }
           aside={`${overview.recordedGamesCount} total`}
         >
-          <GameHistoryList records={overview.recentGames.slice(0, 15)} />
+          <GameHistoryList viewer={viewer} records={overview.recentGames.slice(0, 15)} />
         </Panel>
       ) : null}
     </>
@@ -1011,13 +1077,14 @@ function PlaygroupGuestCard({
             variant={expanded ? 'neon' : 'glass'}
             onClick={onToggleExpand}
           >
-            {expanded ? 'Done' : 'Decks, stats & edit'}
+            {expanded ? 'Done' : 'Share, decks & edit'}
           </Button>
         </div>
       </div>
 
       {expanded ? (
         <div className="border-muted/15 mt-4 space-y-4 border-t pt-4">
+          <GuestInvite guest={guest} token={token} />
           {stats.gamesPlayed > 0 ? (
             <div>
               <p className="text-muted mb-2 text-xs font-medium tracking-wider uppercase">
@@ -1351,6 +1418,47 @@ function SavedDeckRowEditor({
   );
 }
 
+function PersonalHistory({ stats, records, viewer }: { viewer: HistoryViewer; stats: DerivedStats; records: GameRecord[] }) {
+  const [filter, setFilter] = useState<'lifetime' | 'previous' | 'podyguard'>('lifetime');
+  const sources = stats.historyBySource;
+  const active = sources ? filter : 'lifetime';
+  const visible = records.filter(record => active === 'lifetime' ||
+    (active === 'podyguard' ? record.source === 'PODYGUARD' : record.source !== 'PODYGUARD'));
+  const selected = sources && active !== 'lifetime' ? sources[active] : stats;
+  const labels = { lifetime: 'Lifetime', previous: 'Previous history', podyguard: 'PodyGuard' };
+
+  return (
+    <>
+      {sources && (
+        <div className="mb-4 space-y-1 text-xs" role="group" aria-label="Filter personal statistics">
+          <div className="grid grid-cols-[2fr_1fr_1fr_1fr] px-2 text-right text-muted">
+            <span className="text-left">Source</span><span>Games</span><span>Wins</span><span>Win rate</span>
+          </div>
+          {(['previous', 'podyguard', 'lifetime'] as const).map(key => {
+            const row = key === 'lifetime' ? stats : sources[key];
+            return (
+              <button key={key} type="button" aria-pressed={active === key} onClick={() => setFilter(key)}
+                className={cx('grid min-h-11 w-full grid-cols-[2fr_1fr_1fr_1fr] items-center rounded-lg border px-2 text-right tabular-nums',
+                  active === key ? 'border-neon/60 bg-neon/10 text-neon' : 'border-muted/20 hover:border-muted/50')}>
+                <span className="text-left font-semibold">{labels[key]}</span>
+                <span>{row.gamesPlayed}</span><span>{row.wins}</span>
+                <span>{row.winRate === null ? '—' : Math.round(row.winRate * 100) + '%'}</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+      <StatsSummaryGrid stats={selected} />
+      {visible.length > 0 && (
+        <div className="mt-4">
+          <p className="text-muted mb-2 text-xs font-medium tracking-wider uppercase">Recent Games</p>
+          <GameHistoryList viewer={viewer} records={visible.slice(0, 8)} />
+        </div>
+      )}
+    </>
+  );
+}
+
 function StatsSummaryGrid({ stats }: { stats: DerivedStats }) {
   const formats = Object.keys(stats.gamesByFormat);
   const hasLimited = formats.some(isLimitedMode);
@@ -1410,53 +1518,5 @@ function StatsSummaryGrid({ stats }: { stats: DerivedStats }) {
         </section>
       ) : null}
     </>
-  );
-}
-
-function GameHistoryList({ records }: { records: GameRecord[] }) {
-  return (
-    <ul className="divide-y divide-ink/5 text-sm">
-      {records.map((record) => (
-        <li key={record.id} className="py-2.5">
-          <div className="mb-1 flex items-center justify-between gap-2 text-xs">
-            <span className="text-neon font-semibold uppercase">
-              {isLimitedMode(record.gameMode) ? LIMITED_MODE_LABELS[record.gameMode] : record.gameMode}
-              {record.poolId ? ` · ${poolShortLabel(record.poolId)}` : ''}
-            </span>
-            <span className="text-muted">
-              {record.endedAt
-                ? new Date(record.endedAt).toLocaleDateString(undefined, {
-                    month: 'short',
-                    day: 'numeric',
-                    hour: 'numeric',
-                    minute: '2-digit',
-                  })
-                : ''}
-            </span>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            {record.participants.map((p) => (
-              <span
-                key={p.id}
-                className={cx(
-                  'rounded-lg border px-2 py-1 text-xs',
-                  p.resultType === 'WIN'
-                    ? 'border-neon/50 bg-neon/10 text-neon font-semibold'
-                    : 'border-muted/20 text-muted',
-                )}
-              >
-                {p.displayNameSnapshot}
-                {p.commanderNameSnapshot ? ` (${p.commanderNameSnapshot})` : ''}
-                {p.resultType === 'WIN'
-                  ? ' ★'
-                  : p.resultType === 'DRAW'
-                    ? ' (Draw)'
-                    : ''}
-              </span>
-            ))}
-          </div>
-        </li>
-      ))}
-    </ul>
   );
 }

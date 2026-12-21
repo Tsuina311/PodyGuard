@@ -329,6 +329,10 @@ export {
   GUEST_IDENTITY_VERIFICATION_MODES,
   LARGE_PLAYGROUP_SEARCH_LIMIT,
   SMALL_PLAYGROUP_SUGGESTION_LIMIT,
+  AVATAR_PAIRS,
+  NEON_AVATARS,
+  PAINTED_AVATARS,
+  PLAYER_AVATARS,
   bracketFromPoolId,
   buildFallbackCommanderSelection,
   deriveStatsForIdentity,
@@ -346,12 +350,14 @@ export type {
   GameSource,
   GameSourceType,
   GuestIdentityVerification,
+  GuestClaimPreview,
   GuestProfile,
   JoinGuestSuggestion,
   JoinGuestSuggestionsResponse,
   JoinSavedDeckSuggestion,
   PlayedWithStat,
   Playgroup,
+  AvatarId,
   PlaygroupGuestOverview,
   PlaygroupOverview,
   RecentPlaygroupEventConfig,
@@ -364,3 +370,5 @@ export * from './table-view';
 export * from './event-tracker';
 export * from './table-layout';
 export * from './link-transfer';
+export { readMythicHistory, type MythicGame } from './mythic-history';
+export * from './mythic-totals';

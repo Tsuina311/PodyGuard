@@ -1,3 +1,4 @@
+import type { AccountPatch, GuestClaim } from './event-store.js';
 import { randomUUID } from 'node:crypto';
 import type {
   ChallengePack,
@@ -86,6 +87,7 @@ export class MemoryEventStore implements EventStore {
   private readonly playgroups = new Map<string, StoredPlaygroup>();
   private readonly guestProfiles = new Map<string, StoredGuestProfile>();
   private readonly savedDeckProfiles = new Map<string, StoredSavedDeckProfile>();
+  private readonly historyRemovals = new Map<string, Set<string>>();
   private readonly gameRecords = new Map<string, StoredGameRecord>();
 
   async insertEvent(input: NewStoredEvent): Promise<StoredEvent> {
@@ -1649,11 +1651,19 @@ export class MemoryEventStore implements EventStore {
 
   async updateUserAccount(
     id: string,
-    patch: { displayName?: string },
+    patch: AccountPatch,
   ): Promise<StoredUserAccount> {
     const user = this.userAccounts.get(id);
     if (!user) {
       throw new Error('User account not found.');
+    }
+    if (patch.avatar !== undefined) user.avatar = patch.avatar;
+    if (patch.previousResults !== undefined) user.previousResults = patch.previousResults;
+    if (patch.mythic) {
+      const { key, value } = patch.mythic;
+      user.mythicTotals ??= {};
+      if (value) user.mythicTotals[key] = value;
+      else delete user.mythicTotals[key];
     }
     if (patch.displayName !== undefined) {
       user.displayName = patch.displayName.trim();
@@ -1663,6 +1673,7 @@ export class MemoryEventStore implements EventStore {
   }
 
   async deleteUserAccount(id: string): Promise<void> {
+    this.historyRemovals.delete(id);
     this.userAccounts.delete(id);
     for (const event of this.events.values()) {
       if (event.ownerUserId === id) {
@@ -1881,6 +1892,36 @@ export class MemoryEventStore implements EventStore {
     );
   }
 
+  async issueGuestClaim(id: string, digest: string, expiresAt: Date) {
+    const guest = this.guestProfiles.get(id);
+    if (!guest || guest.archivedAt || guest.linkedUserAccountId) throw new GuestProfileNotFoundError();
+    guest.claimDigest = digest;
+    guest.claimExpiresAt = expiresAt;
+  }
+
+  async claimGuest(input: GuestClaim) {
+    const guest = this.guestProfiles.get(input.guestId);
+    const account = this.userAccounts.get(input.accountId);
+    if (!guest || !account || guest.playgroupId !== input.playgroupId || guest.archivedAt ||
+        guest.linkedUserAccountId || (input.digest && (guest.claimDigest !== input.digest ||
+        !guest.claimExpiresAt || guest.claimExpiresAt <= input.now))) throw new GuestProfileNotFoundError();
+    if (input.adjusted) {
+      if (JSON.stringify(account.previousResults) !== JSON.stringify(input.previous)) throw new GuestProfileNotFoundError();
+      account.previousResults = input.adjusted;
+    }
+    guest.claimDigest = null;
+    guest.claimExpiresAt = null;
+    guest.linkedUserAccountId = account.id;
+    guest.updatedAt = input.now;
+    for (const game of this.gameRecords.values()) {
+      if (game.source !== 'PODYGUARD' || game.playgroupId !== guest.playgroupId) continue;
+      for (const seat of game.participants) {
+        if (seat.guestProfileId === guest.id && !seat.userAccountId) seat.userAccountId = account.id;
+      }
+    }
+    return guest;
+  }
+
   async updateGuestProfile(
     id: string,
     patch: {
@@ -1896,6 +1937,10 @@ export class MemoryEventStore implements EventStore {
     }
     if (patch.displayName !== undefined) {
       row.displayName = patch.displayName;
+    }
+    if (patch.displayName !== undefined || patch.archivedAt !== undefined) {
+      row.claimDigest = null;
+      row.claimExpiresAt = null;
     }
     if (patch.linkedUserAccountId !== undefined) {
       row.linkedUserAccountId = patch.linkedUserAccountId;
@@ -1968,6 +2013,8 @@ export class MemoryEventStore implements EventStore {
         }
       }
     }
+    target.claimDigest = null;
+    target.claimExpiresAt = null;
     if (!target.linkedUserAccountId && source.linkedUserAccountId) {
       target.linkedUserAccountId = source.linkedUserAccountId;
     }
@@ -2108,6 +2155,30 @@ export class MemoryEventStore implements EventStore {
     }
   }
 
+  async removePersonalHistory(accountId: string, shared: string[], imported: string[], clearTotals: boolean) {
+    const removed = this.historyRemovals.get(accountId) ?? new Set<string>();
+    for (const id of shared) removed.add(id);
+    this.historyRemovals.set(accountId, removed);
+    for (const id of imported) {
+      const row = this.gameRecords.get(id);
+      if (row?.source === 'MYTHIC_TOOLS' && row.sourceType === 'MANUAL' &&
+          row.sourceId.startsWith(accountId + ':')) this.gameRecords.delete(id);
+    }
+    const account = this.userAccounts.get(accountId);
+    if (account && clearTotals) {
+      account.previousResults = null;
+      account.mythicTotals = {};
+      account.updatedAt = new Date();
+    }
+  }
+
+  async removeMythicGames(accountId: string) {
+    for (const [id, game] of this.gameRecords) {
+      if (game.source === 'MYTHIC_TOOLS' && game.sourceType === 'MANUAL' &&
+          game.sourceId.startsWith(accountId + ':')) this.gameRecords.delete(id);
+    }
+  }
+
   async upsertGameRecord(
     input: UpsertStoredGameRecordInput,
   ): Promise<StoredGameRecord> {
@@ -2118,6 +2189,18 @@ export class MemoryEventStore implements EventStore {
         row.sourceId === input.sourceId,
     );
     const now = new Date();
+    if (input.sourceType === 'LOCAL_PLAY') {
+      if (existing) return this.withAvatars(existing);
+      for (const seat of input.participants) {
+        const guest = seat.guestProfileId && this.guestProfiles.get(seat.guestProfileId);
+        if (guest) guest.lastSeenAt = now;
+        const deck = seat.savedDeckProfileId && this.savedDeckProfiles.get(seat.savedDeckProfileId);
+        if (deck) {
+          deck.lastUsedAt = now;
+          deck.timesUsed++;
+        }
+      }
+    }
     const recordId = existing?.id ?? randomUUID();
     const participants = input.participants.map((p) => ({
       id: randomUUID(),
@@ -2129,6 +2212,7 @@ export class MemoryEventStore implements EventStore {
       savedDeckProfileId: p.savedDeckProfileId ?? null,
       deckNameSnapshot: p.deckNameSnapshot ?? null,
       commanderNameSnapshot: p.commanderNameSnapshot ?? null,
+      commandersSnapshot: p.commandersSnapshot ?? undefined,
       commanderScryfallIdSnapshot: p.commanderScryfallIdSnapshot ?? null,
       bracketSnapshot: p.bracketSnapshot ?? null,
       resultType: p.resultType ?? null,
@@ -2157,21 +2241,34 @@ export class MemoryEventStore implements EventStore {
     return record;
   }
 
+  private withAvatars(record: StoredGameRecord): StoredGameRecord {
+    return {
+      ...record,
+      participants: record.participants.map(p => {
+        const id = p.userAccountId ?? (p.guestProfileId && this.guestProfiles.get(p.guestProfileId)?.linkedUserAccountId);
+        return { ...p, userAccountId: id || null, avatar: id ? this.userAccounts.get(id)?.avatar : undefined };
+      }),
+    };
+  }
+
   async listGameRecordsByPlaygroup(
     playgroupId: string,
   ): Promise<StoredGameRecord[]> {
     return [...this.gameRecords.values()]
       .filter((row) => row.playgroupId === playgroupId)
-      .sort((a, b) => b.endedAt.getTime() - a.endedAt.getTime());
+      .sort((a, b) => b.endedAt.getTime() - a.endedAt.getTime())
+      .map(row => this.withAvatars(row));
   }
 
   async listGameRecordsByEvent(eventId: string): Promise<StoredGameRecord[]> {
     return [...this.gameRecords.values()]
       .filter((row) => row.eventId === eventId)
-      .sort((a, b) => b.endedAt.getTime() - a.endedAt.getTime());
+      .sort((a, b) => b.endedAt.getTime() - a.endedAt.getTime())
+      .map(row => this.withAvatars(row));
   }
 
   async listGameRecordsForIdentity(input: {
+    personalHistoryFor?: string;
     guestProfileIds?: string[];
     userAccountIds?: string[];
   }): Promise<StoredGameRecord[]> {
@@ -2180,7 +2277,9 @@ export class MemoryEventStore implements EventStore {
     if (guestSet.size === 0 && userSet.size === 0) {
       return [];
     }
+    const removed = input.personalHistoryFor ? this.historyRemovals.get(input.personalHistoryFor) : undefined;
     return [...this.gameRecords.values()]
+      .filter(record => !removed?.has(record.id))
       .filter((record) =>
         record.participants.some(
           (p) =>
@@ -2188,7 +2287,8 @@ export class MemoryEventStore implements EventStore {
             (p.userAccountId && userSet.has(p.userAccountId)),
         ),
       )
-      .sort((a, b) => b.endedAt.getTime() - a.endedAt.getTime());
+      .sort((a, b) => b.endedAt.getTime() - a.endedAt.getTime())
+      .map(row => this.withAvatars(row));
   }
 
   private findPod(podId: string): StoredPod | undefined {

@@ -60,6 +60,11 @@ self.addEventListener('fetch', (event) => {
     (async () => {
       const cache = await caches.open(SHELL);
       const key = asset ? request : shellUrl();
+      // The public portrait bundle gets a new fingerprint when any artwork changes.
+      if (asset && /\/portrait-art-[A-Za-z0-9_-]{8}\.js$/.test(url.pathname)) {
+        const hit = await cache.match(key, { ignoreVary: true });
+        if (hit?.ok) return hit;
+      }
       try {
         const response = await fetch(request);
         if (response.ok) await cache.put(key, response.clone());

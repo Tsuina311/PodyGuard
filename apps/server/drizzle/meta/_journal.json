@@ -267,6 +267,41 @@
       "when": 1796342400000,
       "tag": "0037_winston_draft",
       "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1796428800000,
+      "tag": "0038_mythic_totals",
+      "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "7",
+      "when": 1797512400000,
+      "tag": "0039_history_commander_art",
+      "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1797598800000,
+      "tag": "0040_player_avatar",
+      "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1797685200000,
+      "tag": "0041_guest_claims",
+      "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1797771600000,
+      "tag": "0042_personal_history_removals",
+      "breakpoints": true
     }
   ]
 }

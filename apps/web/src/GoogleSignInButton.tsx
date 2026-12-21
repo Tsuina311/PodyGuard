@@ -84,7 +84,7 @@ export function GoogleSignInButton({ onSignedIn }: {
           });
         },
       });
-      google.renderButton(target, { type: 'standard', theme: 'outline', size: 'large', text: 'continue_with', width: 280 });
+      google.renderButton(target, { type: 'standard', theme: 'outline', size: 'large', text: 'continue_with', width: Math.min(280, target.clientWidth || 280) });
       setStatus('ready');
     })().catch(caught => {
       if (cancelled) return;
