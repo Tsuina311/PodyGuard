@@ -1,3 +1,4 @@
+import { CommanderPickerDialog } from './CommanderPickerDialog';
 import { CommanderPairPicker } from '../CommanderPairPicker';
 import { NeonLifeTotal } from './NeonLifeTotal';
 import { useControlsDismiss } from './use-controls-dismiss';
@@ -2410,29 +2411,25 @@ export function TrackerView({
           )
         : null}
       {commanderSelection && commanderSelectionPlayer ? (
-        <PlayerDialog
-          label={t('tracker.selectCommanderFor', { name: commanderSelectionPlayer.name })}
-          facing={playerFacing.get(commanderSelectionPlayer.id) ?? 0}
-          onClose={() => setCommanderSelection(null)}
-        >
-          <div className="mx-auto w-full max-w-lg overflow-y-auto p-4">
-            <h2 className="mb-3 text-lg font-semibold">
-              {t('tracker.selectCommanderFor', { name: commanderSelectionPlayer.name })}
-            </h2>
-            <CommanderPairPicker
-              value={commanderSelection.commanders}
-              searchProfile={commanderSearchProfile(gameMode)}
-              onChange={(commanders) => setCommanderSelection({ ...commanderSelection, commanders })}
-            />
-            <div className="mt-4 flex gap-2">
+        <CommanderPickerDialog
+          title={t('tracker.selectCommanderFor', { name: commanderSelectionPlayer.name })}
+          actions={(
+            <>
               <Button variant="neon" disabled={!commanderSelection.commanders.length} onClick={() => {
                 send({ type: 'action', action: { type: 'selectCommanders', ...commanderSelection } });
                 setCommanderSelection(null);
               }}>{t('common.save')}</Button>
               <Button variant="glass" onClick={() => setCommanderSelection(null)}>{t('common.cancel')}</Button>
-            </div>
-          </div>
-        </PlayerDialog>
+            </>
+          )}
+        >
+          <CommanderPairPicker
+            inlineResults
+            value={commanderSelection.commanders}
+            searchProfile={commanderSearchProfile(gameMode)}
+            onChange={(commanders) => setCommanderSelection({ ...commanderSelection, commanders })}
+          />
+        </CommanderPickerDialog>
       ) : null}
       {counterPlayer ? (
         <PlayerDialog
