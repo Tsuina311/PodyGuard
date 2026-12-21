@@ -267,6 +267,20 @@ for (const mode of ['Duel', 'Multiplayer']) {
       }
     }
     await page.getByTitle('Show seat controls', { exact: true }).click();
+    // The rotated sheet must keep both ends of the grid inside its scroll area.
+    await seats.first().getByRole('button', { name: 'Open counters for Ada' }).click();
+    const sheet = page.getByRole('dialog', { name: 'Counters for Ada', exact: true });
+    const cards = sheet.getByRole('group');
+    await expect(cards).toHaveCount(11);
+    await expect.poll(() => cards.evaluateAll(items => {
+      const grid = items[0]!.parentElement!.getBoundingClientRect();
+      return items.every(item => {
+        const card = item.getBoundingClientRect();
+        return card.top >= grid.top - 1 && card.bottom <= grid.bottom + 1
+          && card.left >= grid.left - 1 && card.right <= grid.right + 1;
+      });
+    })).toBe(true);
+    await sheet.getByRole('button', { name: 'Close counters' }).click();
     await page.getByTitle('Match menu', { exact: true }).click();
     const menu = page.getByRole('dialog', { name: 'Match menu', exact: true });
     await menu.getByRole('button', { name: 'Change layout', exact: true }).click();
@@ -320,6 +334,42 @@ for (const mode of ['Duel', 'Multiplayer']) {
     await seats.first().getByRole('button', { name: 'Close commander damage' }).click();
     await page.getByTitle('Show seat controls', { exact: true }).click();
     await seats.first().getByRole('button', { name: 'Select commander for Ada', exact: true }).click();
-    await expect(page.getByRole('dialog', { name: 'Select commander for Ada', exact: true })).toBeVisible();
+    const picker = page.getByRole('dialog', { name: 'Select commander for Ada', exact: true });
+    await expect(picker).toBeVisible();
+    if (mode === 'Multiplayer') {
+      const cards = Array.from({ length: 8 }, (_, index) => ({
+        name: 'Zur ' + index, cardId: 'zur-' + index, oracleId: 'oracle-' + index,
+        typeLine: 'Legendary Creature — Human Wizard', oracleText: '', keywords: [],
+        artCropUri: '/counter-art/energy.jpg',
+      }));
+      await page.route('**/api/scryfall/commanders?**', route => route.fulfill({ json: { cards } }));
+      await page.route('**/api/scryfall/artwork?**', route => route.fulfill({ json: { artwork: [] } }));
+      const search = picker.getByRole('textbox');
+      await search.fill('zur');
+      // Model a keyboard that pans and shrinks only the visual viewport.
+      await page.evaluate(() => {
+        const viewport = window.visualViewport!;
+        Object.defineProperties(viewport, {
+          height: { value: 330, configurable: true },
+          offsetTop: { value: 40, configurable: true },
+        });
+        viewport.dispatchEvent(new Event('resize'));
+      });
+      const save = picker.getByRole('button', { name: 'Save', exact: true });
+      const first = picker.getByRole('button', { name: /^Zur 0/ });
+      await expect(first).toBeVisible();
+      for (const control of [search, first, save]) {
+        const box = (await control.boundingBox())!;
+        expect(box.x).toBeGreaterThanOrEqual(0);
+        expect(box.x + box.width).toBeLessThanOrEqual(390);
+        expect(box.y).toBeGreaterThanOrEqual(40);
+        expect(box.y + box.height).toBeLessThanOrEqual(370);
+        expect(box.width).toBeGreaterThan(box.height);
+      }
+      await picker.getByRole('button', { name: /^Zur 7/ }).click();
+      await save.click();
+      await expect(picker).toHaveCount(0);
+      await expect(seats.first().locator('img[src="/counter-art/energy.jpg"]')).toBeVisible();
+    }
   });
 }

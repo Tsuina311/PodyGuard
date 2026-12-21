@@ -1,3 +1,4 @@
+import { CommanderPickerDialog } from './CommanderPickerDialog';
 import { CommanderPairPicker } from '../CommanderPairPicker';
 import { NeonLifeTotal } from './NeonLifeTotal';
 import { useControlsDismiss } from './use-controls-dismiss';
@@ -2410,29 +2411,25 @@ export function TrackerView({
           )
         : null}
       {commanderSelection && commanderSelectionPlayer ? (
-        <PlayerDialog
-          label={t('tracker.selectCommanderFor', { name: commanderSelectionPlayer.name })}
-          facing={playerFacing.get(commanderSelectionPlayer.id) ?? 0}
-          onClose={() => setCommanderSelection(null)}
-        >
-          <div className="mx-auto w-full max-w-lg overflow-y-auto p-4">
-            <h2 className="mb-3 text-lg font-semibold">
-              {t('tracker.selectCommanderFor', { name: commanderSelectionPlayer.name })}
-            </h2>
-            <CommanderPairPicker
-              value={commanderSelection.commanders}
-              searchProfile={commanderSearchProfile(gameMode)}
-              onChange={(commanders) => setCommanderSelection({ ...commanderSelection, commanders })}
-            />
-            <div className="mt-4 flex gap-2">
+        <CommanderPickerDialog
+          title={t('tracker.selectCommanderFor', { name: commanderSelectionPlayer.name })}
+          actions={(
+            <>
               <Button variant="neon" disabled={!commanderSelection.commanders.length} onClick={() => {
                 send({ type: 'action', action: { type: 'selectCommanders', ...commanderSelection } });
                 setCommanderSelection(null);
               }}>{t('common.save')}</Button>
               <Button variant="glass" onClick={() => setCommanderSelection(null)}>{t('common.cancel')}</Button>
-            </div>
-          </div>
-        </PlayerDialog>
+            </>
+          )}
+        >
+          <CommanderPairPicker
+            inlineResults
+            value={commanderSelection.commanders}
+            searchProfile={commanderSearchProfile(gameMode)}
+            onChange={(commanders) => setCommanderSelection({ ...commanderSelection, commanders })}
+          />
+        </CommanderPickerDialog>
       ) : null}
       {counterPlayer ? (
         <PlayerDialog
@@ -2444,7 +2441,7 @@ export function TrackerView({
             player={counterPlayer}
             disabled={Boolean(state.winnerId)}
             includeCommanderTax={commanderRules}
-            turned={podLandscape || sidewaysFacing(playerFacing.get(counterPlayer.id) ?? 0)}
+            wide={landscape !== sidewaysFacing(viewportFacing(counterPlayer.id))}
             dispatch={(action) => send({ type: 'action', action })}
             onClose={() => setCounterPlayerId(null)}
           />
@@ -4562,7 +4559,7 @@ function Counter({
       role="group"
       aria-label={`${label}: ${String(value)}`}
       className={cx(
-        'relative grid min-h-24 min-w-0 touch-manipulation grid-cols-2 overflow-hidden rounded-xl border bg-hull/75 select-none',
+        'relative grid min-h-0 min-w-0 touch-manipulation grid-cols-2 overflow-hidden rounded-xl border bg-hull/75 select-none',
         value > 0 ? 'border-neon/35' : 'border-muted/20',
       )}
       style={artwork?.background ? { backgroundColor: artwork.background } : undefined}
@@ -4591,7 +4588,7 @@ function Counter({
         disabled={disabled || value <= 0}
         onClick={() => onChange(-step)}
         className={cx(
-          'flex min-h-24 min-w-0 items-end justify-start px-2.5 pb-4 transition-transform hover:bg-ink/5 focus-visible:z-20 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-neon active:bg-neon/15 disabled:opacity-30',
+          'flex min-h-0 min-w-0 items-end justify-start px-2.5 pb-3 transition-transform hover:bg-ink/5 focus-visible:z-20 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-neon active:bg-neon/15 disabled:opacity-30',
           artwork ? 'text-white hover:text-white' : 'text-muted hover:text-ink',
         )}
       >
@@ -4604,17 +4601,17 @@ function Counter({
         disabled={disabled || (maximum !== undefined && value >= maximum)}
         onClick={() => onChange(step)}
         className={cx(
-          'flex min-h-24 min-w-0 items-end justify-end px-2.5 pb-4 transition-transform hover:bg-neon/10 focus-visible:z-20 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-neon active:bg-neon/20 disabled:opacity-30',
+          'flex min-h-0 min-w-0 items-end justify-end px-2.5 pb-3 transition-transform hover:bg-neon/10 focus-visible:z-20 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-neon active:bg-neon/20 disabled:opacity-30',
           artwork ? 'text-white hover:text-white' : 'text-muted hover:text-neon',
         )}
       >
         <Plus size={18} aria-hidden />
       </button>
-      <span aria-hidden className={cx('pointer-events-none absolute inset-x-2 top-2.5 z-10 text-center text-xs leading-tight font-semibold', artwork ? 'text-white' : 'text-muted')}>
+      <span aria-hidden className={cx('pointer-events-none absolute inset-x-2 top-2 z-10 text-center text-xs leading-tight font-semibold', artwork ? 'text-white' : 'text-muted')}>
         <span className={artwork ? 'rounded-md bg-black/65 px-2 py-1 shadow-sm' : undefined}>{displayLabel}</span>
       </span>
       <span className={cx(
-        'pointer-events-none absolute inset-x-7 bottom-3 z-10 flex min-w-0 items-center justify-center gap-1.5',
+        'pointer-events-none absolute inset-x-7 bottom-2 z-10 flex min-w-0 items-center justify-center gap-1.5',
         tone || (artwork ? 'text-white' : value > 0 ? 'text-neon' : 'text-ink'),
       )}>
         {!artwork ? <span className={cx('inline-flex shrink-0', tone || 'text-neon')}>{children}</span> : null}
@@ -4940,15 +4937,15 @@ function CounterSheet({
   dispatch,
   onClose,
   includeCommanderTax = true,
-  turned = false,
+  wide,
 }: {
   player: TrackerPlayer;
   disabled: boolean;
   dispatch: (action: TrackerAction) => void;
   onClose: () => void;
   includeCommanderTax?: boolean;
-  /** Wide board: the sheet is turned, so it has the wide side to lay cards on. */
-  turned?: boolean;
+  /** Orientation after both board and seat rotations. */
+  wide: boolean;
 }) {
   const { t } = useTranslation();
   const counters = counterDefinitions(t).filter(
@@ -4956,7 +4953,7 @@ function CounterSheet({
   );
   return (
     <section className="flex h-full w-full flex-col">
-      <header className="mb-3 flex min-h-12 shrink-0 items-center justify-between gap-3 border-b border-muted/20 pb-3">
+      <header className="mb-2 flex shrink-0 items-center justify-between gap-3 border-b border-muted/20 pb-2">
         <h4 className="font-display min-w-0 text-xl leading-tight font-bold break-words">
           {t('tracker.countersTitle', { name: player.name })}
         </h4>
@@ -4964,15 +4961,16 @@ function CounterSheet({
           type="button"
           aria-label={t('tracker.closeCounters')}
           onClick={onClose}
-          className="border-muted/30 bg-hull/75 text-ink hover:border-neon/50 flex size-12 shrink-0 touch-manipulation items-center justify-center rounded-full border transition-transform"
+          className="border-muted/30 bg-hull/75 text-ink hover:border-neon/50 flex size-11 shrink-0 touch-manipulation items-center justify-center rounded-full border transition-transform"
         >
           <X size={24} aria-hidden />
         </button>
       </header>
       <div
         className={cx(
-          'grid min-h-0 flex-1 content-center gap-2 overflow-y-auto',
-          turned ? 'grid-cols-4' : 'grid-cols-2',
+          // Shrink rows together, then scroll from the first row on very short screens.
+          'grid min-h-0 flex-1 auto-rows-[minmax(4.5rem,1fr)] content-start gap-2 overflow-y-auto',
+          wide ? 'grid-cols-4' : 'grid-cols-2',
         )}
       >
         {counters.map((counter) => (
