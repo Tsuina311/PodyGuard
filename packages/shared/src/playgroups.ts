@@ -1,5 +1,6 @@
 import type { CommanderSelection, PublicEvent } from './event-api';
 import type { LimitedMode } from './limited';
+import { COMMANDER_POOLS, OPEN_POOL_ID } from './pools';
 import { usesCommanderRules, type GameMode, type RulesFormat } from './treachery';
 
 export const GUEST_IDENTITY_VERIFICATION_MODES = [
@@ -263,20 +264,12 @@ export const SMALL_PLAYGROUP_SUGGESTION_LIMIT = 12;
 export const LARGE_PLAYGROUP_SEARCH_LIMIT = 10;
 
 export function poolIdFromBracket(bracket?: number | null): string {
-  if (bracket === 1 || bracket === 2 || bracket === 3 || bracket === 4) {
-    return `b${bracket}`;
-  }
-  return 'open';
+  return COMMANDER_POOLS.find((pool) => pool.bracket === bracket)?.id ?? OPEN_POOL_ID;
 }
 
 export function bracketFromPoolId(poolId?: string | null): number | undefined {
-  if (!poolId) return undefined;
-  const normalized = poolId.trim().toLowerCase();
-  if (normalized === 'b1') return 1;
-  if (normalized === 'b2') return 2;
-  if (normalized === 'b3') return 3;
-  if (normalized === 'b4') return 4;
-  return undefined;
+  const normalized = poolId?.trim().toLowerCase();
+  return COMMANDER_POOLS.find((pool) => pool.id === normalized)?.bracket;
 }
 
 /**
@@ -318,7 +311,7 @@ export function isSavedDeckCompatibleWithEvent(
       return false;
     }
     const bracket = deck.bracket ?? bracketFromPoolId(deck.poolId);
-    if (bracket !== undefined && (bracket < 1 || bracket > 4)) {
+    if (bracket !== undefined && poolIdFromBracket(bracket) === OPEN_POOL_ID) {
       return false;
     }
     return true;
