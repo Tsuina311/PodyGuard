@@ -267,6 +267,20 @@ for (const mode of ['Duel', 'Multiplayer']) {
       }
     }
     await page.getByTitle('Show seat controls', { exact: true }).click();
+    // The rotated sheet must keep both ends of the grid inside its scroll area.
+    await seats.first().getByRole('button', { name: 'Open counters for Ada' }).click();
+    const sheet = page.getByRole('dialog', { name: 'Counters for Ada', exact: true });
+    const cards = sheet.getByRole('group');
+    await expect(cards).toHaveCount(11);
+    await expect.poll(() => cards.evaluateAll(items => {
+      const grid = items[0]!.parentElement!.getBoundingClientRect();
+      return items.every(item => {
+        const card = item.getBoundingClientRect();
+        return card.top >= grid.top - 1 && card.bottom <= grid.bottom + 1
+          && card.left >= grid.left - 1 && card.right <= grid.right + 1;
+      });
+    })).toBe(true);
+    await sheet.getByRole('button', { name: 'Close counters' }).click();
     await page.getByTitle('Match menu', { exact: true }).click();
     const menu = page.getByRole('dialog', { name: 'Match menu', exact: true });
     await menu.getByRole('button', { name: 'Change layout', exact: true }).click();
