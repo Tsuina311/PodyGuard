@@ -270,7 +270,7 @@ for (const mode of ['Duel', 'Multiplayer']) {
     await page.getByTitle('Match menu', { exact: true }).click();
     const menu = page.getByRole('dialog', { name: 'Match menu', exact: true });
     await menu.getByRole('button', { name: 'Change layout', exact: true }).click();
-    await menu.getByRole('button', { name: /^Portrait/ }).click();
+    await menu.getByRole('button', { name: mode === 'Duel' ? /^Portrait/ : /^Around the table/ }).click();
     await menu.getByRole('button', { name: 'Close', exact: true }).click();
     await page.getByTitle('Show seat controls', { exact: true }).click();
     await expect.poll(() => seats.evaluateAll(cards => cards.every(card => {
@@ -293,6 +293,32 @@ for (const mode of ['Duel', 'Multiplayer']) {
         });
     }))).toBe(true);
     await page.screenshot({ path: info.outputPath('commander-controls.png') });
+    const positions = () => seats.evaluateAll(cards => cards.map(card => {
+      const { x, y, width, height } = card.getBoundingClientRect();
+      return [card.getAttribute('data-seat-id'), x, y, width, height];
+    }));
+    const before = await positions();
+    await seats.first().getByRole('button', { name: 'No commander damage on Ada' }).click();
+    await expect(seats.first().getByRole('button', { name: 'Close commander damage' })).toBeVisible();
+    expect(await positions()).toEqual(before);
+    await expect(seats.locator('[data-life-button]')).toHaveCount(0);
+    for (const [index, name] of names.entries()) {
+      if (!index) continue;
+      const source = seats.nth(index);
+      await source.getByRole('button', { name: new RegExp('^Add commander damage from ' + name) }).click();
+      await source.getByRole('button', { name: new RegExp('^Remove commander damage from ' + name) }).click();
+    }
+    await seats.nth(1).getByRole('button', { name: /^Add commander damage from Bea/ }).click();
+    await seats.first().getByRole('button', { name: 'Close commander damage' }).click();
+    const shortcut = seats.first().getByRole('button', { name: /^Highest commander damage on Ada/ });
+    await expect.poll(() => shortcut.evaluate(button => {
+      const { width, height } = button.getBoundingClientRect();
+      return Math.min(width, height);
+    })).toBeGreaterThanOrEqual(44);
+    await shortcut.click();
+    await seats.nth(1).getByRole('button', { name: /^Remove commander damage from Bea/ }).click();
+    await seats.first().getByRole('button', { name: 'Close commander damage' }).click();
+    await page.getByTitle('Show seat controls', { exact: true }).click();
     await seats.first().getByRole('button', { name: 'Select commander for Ada', exact: true }).click();
     await expect(page.getByRole('dialog', { name: 'Select commander for Ada', exact: true })).toBeVisible();
   });

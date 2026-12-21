@@ -7,9 +7,10 @@
  */
 
 /** How the board uses the screen. */
-export type DuelBoardLayout = 'wide' | 'portrait';
+export type DuelBoardLayout = 'wide' | 'portrait' | 'table';
 
-export function duelBoardLayouts(count: number): DuelBoardLayout[] {
+export function duelBoardLayouts(count: number, sharedLife = false): DuelBoardLayout[] {
+  if (count === 4 && !sharedLife) return ['wide', 'table'];
   return count >= 2 ? ['wide', 'portrait'] : ['wide'];
 }
 
@@ -37,6 +38,20 @@ export function duelSeatPlaceClass(
 }
 
 export type PlayerFacing = -90 | 0 | 90 | 180;
+
+// Clockwise around the table, starting on the left. The whole board
+// turns on a tall phone, putting seat one at the top.
+export const tableSeats = [
+  { place: 'col-start-1 row-start-1 row-span-2', facing: 90 },
+  { place: 'col-start-2 row-start-1', facing: 180 },
+  { place: 'col-start-3 row-start-1 row-span-2', facing: -90 },
+  { place: 'col-start-2 row-start-2', facing: 0 },
+] as const;
+
+export function rotateFacing(facing: PlayerFacing, degrees: number): PlayerFacing {
+  const turn = (facing + degrees + 360) % 360;
+  return turn === 270 ? -90 : turn as PlayerFacing;
+}
 
 export function duelSeatFacing(
   layout: DuelBoardLayout,
@@ -103,6 +118,7 @@ export function seatGridClass(
   count: number,
   duelLayout?: DuelBoardLayout,
 ): string {
+  if (count === 4 && duelLayout === 'table') return 'grid-cols-[3fr_4.5fr_3fr] grid-rows-2';
   if (count === 2) {
     return duelLayout === 'wide'
       ? 'grid-cols-2 grid-rows-1'

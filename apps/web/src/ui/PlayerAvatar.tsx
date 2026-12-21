@@ -1,24 +1,36 @@
-import { useState } from 'react';
-import { NEON_AVATARS, PAINTED_AVATARS, type AvatarId } from '@podyguard/shared';
-import { isPortrait, portraits } from './portraits';
+import { useState, useSyncExternalStore } from 'react';
+import { AVATAR_PAIRS, type AvatarId } from '@podyguard/shared';
+import { getPortraits, isPortrait, portraits, subscribeToPortraits, type PortraitId } from './portraits';
 import { cx } from './cx';
 import { avatarArt } from './avatarArt';
+
+function PortraitImage({ avatar }: { avatar: PortraitId }) {
+  const artwork = useSyncExternalStore(subscribeToPortraits, getPortraits, getPortraits);
+  if (!artwork) return null;
+  return (
+    <image key={avatar} href={artwork[avatar]} width="100" height="100"
+      style={{ clipPath: "polygon(50% 0, 94% 24%, 94% 76%, 50% 100%, 6% 76%, 6% 24%)" }} />
+  );
+}
 
 export function PlayerAvatar({ name, avatar = 'initial', className }: {
   name: string;
   avatar?: AvatarId;
   className?: string;
 }) {
+  const initial = Array.from(name.trim())[0]?.toUpperCase() || '?';
   if (isPortrait(avatar)) {
     return (
       <svg role="img" aria-label={name} viewBox="0 0 100 100" className={className}>
-        <image href={portraits[avatar].src} width="100" height="100"
-          style={{ clipPath: "polygon(50% 0, 94% 24%, 94% 76%, 50% 100%, 6% 76%, 6% 24%)" }} />
+        {/* Opaque portraits cover the initial as soon as they paint. Keep it on slow or failed loads. */}
+        <path d="M50 1 94 25V75L50 99 6 75V25Z" className="fill-void" />
+        <text aria-hidden="true" x="50" y="52" dominantBaseline="central" textAnchor="middle"
+          className="fill-neon font-mono font-bold" fontSize="48">{initial}</text>
+        <PortraitImage avatar={avatar} />
         <path d="M50 1 94 25V75L50 99 6 75V25Z" fill="none" className="stroke-neon/70" vectorEffect="non-scaling-stroke" />
       </svg>
     );
   }
-  const initial = Array.from(name.trim())[0]?.toUpperCase() || '?';
   return (
     <svg role="img" aria-label={name} viewBox="0 0 48 48" className={cx('text-neon', className)}>
       <path d="M24 2 44 13v22L24 46 4 35V13Z" className="fill-void stroke-current" />
@@ -39,15 +51,17 @@ export function AvatarPicker({ name, value, onChange }: {
   onChange: (avatar: AvatarId) => void;
 }) {
   const [painted, setPainted] = useState(value === 'initial' || isPortrait(value));
-  const options = painted ? [...PAINTED_AVATARS, 'initial'] as const : NEON_AVATARS;
-  const label = (id: AvatarId) => isPortrait(id) ? portraits[id].label : id === 'owl' ? 'Bird' : id;
+  const current = AVATAR_PAIRS.find(([portrait, neon]) => portrait === value || neon === value);
+  const options = AVATAR_PAIRS.map(([portrait, neon]) => ({
+    id: painted ? portrait : neon, label: portraits[portrait].label,
+  }));
   return (
     <fieldset className="my-4 max-w-sm">
       <legend className="text-sm font-medium">Player avatar</legend>
       <div className="my-2 flex items-center gap-3">
         <PlayerAvatar name={name} avatar={value} className="size-20 shrink-0" />
         <div aria-live="polite">
-          <p className="font-display font-semibold capitalize">{isPortrait(value) ? portraits[value].title : label(value)}</p>
+          <p className="font-display font-semibold capitalize">{current ? portraits[current[0]].title : value}</p>
           {value !== 'initial' && (
             <button type="button" className="py-2 text-xs text-neon underline" onClick={() => onChange('initial')}>
               Use my initial
@@ -69,13 +83,13 @@ export function AvatarPicker({ name, value, onChange }: {
         })}
       </div>
       <div className="grid grid-cols-4 gap-1.5">
-        {options.map(id => (
+        {[...options, { id: 'initial' as const, label: 'Initial' }].map(({ id, label }) => (
           <label key={id} className="min-w-0 cursor-pointer">
-            <input type="radio" name="avatar" value={id} checked={value === id}
+            <input type="radio" name="avatar" aria-label={label} value={id} checked={value === id}
               onChange={() => onChange(id)} className="peer sr-only" />
             <span className="flex h-full flex-col items-center rounded-xl border border-muted/25 bg-void/60 py-1 text-center text-[11px] capitalize peer-checked:border-neon peer-checked:bg-neon/10 peer-checked:text-neon peer-focus-visible:outline-2">
               <span aria-hidden className="w-full max-w-16"><PlayerAvatar name={name} avatar={id} className="w-full" /></span>
-              {label(id)}
+              {label}
             </span>
           </label>
         ))}

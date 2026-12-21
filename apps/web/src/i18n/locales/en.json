@@ -1475,6 +1475,7 @@
     "allIdentitiesChecked": "All identities checked"
   },
   "tracker": {
+    "layoutTable": "Around the table",
     "gameRules": "Game rules",
     "loadingRoles": "Loading roles…",
     "start": "Start",

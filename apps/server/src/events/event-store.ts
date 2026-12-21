@@ -1019,6 +1019,7 @@ export interface EventStore {
   ): Promise<StoredSavedDeckProfile>;
   deleteSavedDeckProfile(id: string): Promise<void>;
 
+  removePersonalHistory(accountId: string, shared: string[], imported: string[], clearTotals: boolean): Promise<void>;
   removeMythicGames(accountId: string): Promise<void>;
   upsertGameRecord(
     input: UpsertStoredGameRecordInput,
@@ -1026,6 +1027,7 @@ export interface EventStore {
   listGameRecordsByPlaygroup(playgroupId: string): Promise<StoredGameRecord[]>;
   listGameRecordsByEvent(eventId: string): Promise<StoredGameRecord[]>;
   listGameRecordsForIdentity(input: {
+    personalHistoryFor?: string;
     guestProfileIds?: string[];
     userAccountIds?: string[];
   }): Promise<StoredGameRecord[]>;

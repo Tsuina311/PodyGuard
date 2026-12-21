@@ -758,6 +758,15 @@ html[data-theme='sunset'] .bg-grid {
   --seat-control-gap: 0.125rem;
 }
 
+/* Follow the life controls (+ above −) where height allows, including narrow partner lanes. */
+.commander-damage-controls > button:first-child { padding-right: 17cqw; }
+.commander-damage-controls > button:last-child { padding-left: 17cqw; }
+@container (height >= 9rem) or ((width < 8rem) and (height >= 6rem)) {
+  .commander-damage-controls { flex-direction: column-reverse; }
+  .commander-damage-controls > button:first-child { padding: 18cqh 0 0; }
+  .commander-damage-controls > button:last-child { padding: 0 0 18cqh; }
+}
+
 .player-card__header {
   padding-inline: min(calc(var(--seat-control-size) * 2 + 0.625rem), 24cqw);
 }
@@ -816,6 +825,21 @@ html[data-theme='sunset'] .bg-grid {
   width: calc(var(--seat-control-size) * 0.5);
   height: calc(var(--seat-control-size) * 0.5);
   transition: width 220ms ease, height 220ms ease;
+}
+
+/* The damage shortcut remains tappable while the other seat controls shrink. */
+button.commander-damage-shortcut {
+  --seat-control-size: clamp(2.75rem, 18cqmin, 3.5rem);
+  min-width: calc(var(--seat-control-size) + 0.5rem);
+  min-height: var(--seat-control-size);
+  justify-content: center;
+  font-size: calc(var(--seat-control-size) * 0.38);
+  font-weight: 700;
+}
+
+button.commander-damage-shortcut svg {
+  width: calc(var(--seat-control-size) * 0.44);
+  height: calc(var(--seat-control-size) * 0.44);
 }
 
 /* Four 44px targets plus gaps need 12rem. Short seats use two columns. */

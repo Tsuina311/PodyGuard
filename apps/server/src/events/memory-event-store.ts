@@ -87,6 +87,7 @@ export class MemoryEventStore implements EventStore {
   private readonly playgroups = new Map<string, StoredPlaygroup>();
   private readonly guestProfiles = new Map<string, StoredGuestProfile>();
   private readonly savedDeckProfiles = new Map<string, StoredSavedDeckProfile>();
+  private readonly historyRemovals = new Map<string, Set<string>>();
   private readonly gameRecords = new Map<string, StoredGameRecord>();
 
   async insertEvent(input: NewStoredEvent): Promise<StoredEvent> {
@@ -1672,6 +1673,7 @@ export class MemoryEventStore implements EventStore {
   }
 
   async deleteUserAccount(id: string): Promise<void> {
+    this.historyRemovals.delete(id);
     this.userAccounts.delete(id);
     for (const event of this.events.values()) {
       if (event.ownerUserId === id) {
@@ -2153,6 +2155,23 @@ export class MemoryEventStore implements EventStore {
     }
   }
 
+  async removePersonalHistory(accountId: string, shared: string[], imported: string[], clearTotals: boolean) {
+    const removed = this.historyRemovals.get(accountId) ?? new Set<string>();
+    for (const id of shared) removed.add(id);
+    this.historyRemovals.set(accountId, removed);
+    for (const id of imported) {
+      const row = this.gameRecords.get(id);
+      if (row?.source === 'MYTHIC_TOOLS' && row.sourceType === 'MANUAL' &&
+          row.sourceId.startsWith(accountId + ':')) this.gameRecords.delete(id);
+    }
+    const account = this.userAccounts.get(accountId);
+    if (account && clearTotals) {
+      account.previousResults = null;
+      account.mythicTotals = {};
+      account.updatedAt = new Date();
+    }
+  }
+
   async removeMythicGames(accountId: string) {
     for (const [id, game] of this.gameRecords) {
       if (game.source === 'MYTHIC_TOOLS' && game.sourceType === 'MANUAL' &&
@@ -2249,6 +2268,7 @@ export class MemoryEventStore implements EventStore {
   }
 
   async listGameRecordsForIdentity(input: {
+    personalHistoryFor?: string;
     guestProfileIds?: string[];
     userAccountIds?: string[];
   }): Promise<StoredGameRecord[]> {
@@ -2257,7 +2277,9 @@ export class MemoryEventStore implements EventStore {
     if (guestSet.size === 0 && userSet.size === 0) {
       return [];
     }
+    const removed = input.personalHistoryFor ? this.historyRemovals.get(input.personalHistoryFor) : undefined;
     return [...this.gameRecords.values()]
+      .filter(record => !removed?.has(record.id))
       .filter((record) =>
         record.participants.some(
           (p) =>

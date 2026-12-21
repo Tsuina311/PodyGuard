@@ -60,7 +60,10 @@ import { cx } from './ui/cx';
 import { GoogleSignInButton } from './GoogleSignInButton';
 import { ClaimPanel, GuestInvite } from './GuestHistory';
 import { historyChanged, syncGames } from './quick-history';
+import { warmPortraits } from './ui/portraits';
 import { AvatarPicker, PlayerAvatar } from './ui/PlayerAvatar';
+import { useDeveloperMode } from './developer-mode';
+import { HistoryCleanup } from './history/HistoryCleanup';
 import { GameHistoryList, type HistoryViewer } from './history/GameHistoryList';
 
 const inputClass =
@@ -70,6 +73,7 @@ export function AccountPage({ section = 'playgroups' }: {
   section?: 'profile' | 'history' | 'playgroups';
 }) {
   const { t } = useTranslation();
+  const [developerMode] = useDeveloperMode();
   const [params] = useSearchParams();
   // Older invitation links use /account?guest=… and must still open the review.
   const page = section === 'playgroups' && params.has('guest') ? 'history' : section;
@@ -109,6 +113,10 @@ export function AccountPage({ section = 'playgroups' }: {
 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (page === 'profile') warmPortraits();
+  }, [page]);
 
   const loadPlaygroup = useCallback(
     async (token: string, pgId: string) => {
@@ -484,6 +492,8 @@ export function AccountPage({ section = 'playgroups' }: {
           </Panel>
         ) : null}
 
+        {developerMode && <HistoryCleanup key={account.id} viewer={viewer} token={session.token}
+          refresh={() => refreshDashboard(session.token, selectedPlaygroupId)} />}
         <MythicHistoryImport key={session.account.id} token={session.token} stats={personalStats}
           refresh={() => refreshDashboard(session.token, selectedPlaygroupId)} />
 
