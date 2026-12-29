@@ -1,4 +1,24 @@
 {
+  "connection": {
+    "reuse": "Reprendre les derniers réglages · {{count}} places",
+    "connecting": "Connexion en cours…",
+    "offline": "Serveur indisponible",
+    "connected": "Connexion établie",
+    "local": "Jouez ou préparez un événement dès maintenant.",
+    "prepare": "Préparez votre nom et votre deck pendant la vérification des règles.",
+    "restoring": "Reconnexion à votre place enregistrée…",
+    "recent": "Choix récents sur cet appareil",
+    "noMatch": "Aucun résultat enregistré. Réessayez une fois connecté."
+  },
+  "homeDraft": {
+    "saved": "Réglages enregistrés sur cet appareil, sans le code PIN.",
+    "temporary": "Gardez cet onglet ouvert. Le navigateur ne peut pas conserver vos réglages.",
+    "title": "Reprendre la préparation ?",
+    "message": "Vos réglages sont sur cet appareil. Saisissez à nouveau le code PIN avant de créer l’événement.",
+    "resume": "Reprendre",
+    "discard": "Supprimer",
+    "waitingForServer": "Continuez à modifier vos réglages. La création sera disponible à la reconnexion."
+  },
   "localLimited": {
     "winstonShortHint": "Deux joueurs partagent six boosters et choisissent des piles à tour de rôle.",
     "winstonHint": "Mélangez sans les regarder les cartes de six boosters en une pioche face cachée. Formez trois piles avec une carte chacune. À tour de rôle, regardez une pile : prenez-la et remplacez-la par une carte, ou ajoutez une carte et passez à la suivante. Si vous refusez les trois piles, piochez la première carte de la pioche. Continuez jusqu’à épuisement de la pioche et des piles, puis construisez des decks de 40 cartes."

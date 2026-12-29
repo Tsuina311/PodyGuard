@@ -1,4 +1,24 @@
 {
+  "connection": {
+    "reuse": "Riutilizza la configurazione · {{count}} posti",
+    "connecting": "Connessione…",
+    "offline": "Server non disponibile",
+    "connected": "Connessione stabilita",
+    "local": "Gioca subito o prepara un evento.",
+    "prepare": "Prepara il nome e il mazzo mentre verifichiamo le regole dell’evento.",
+    "restoring": "Riconnessione al posto salvato…",
+    "recent": "Scelte recenti sul dispositivo",
+    "noMatch": "Nessun risultato salvato. Riprova quando torni online."
+  },
+  "homeDraft": {
+    "saved": "Impostazioni salvate sul dispositivo, PIN escluso.",
+    "temporary": "Tieni aperta questa scheda. Il browser non può salvare una copia permanente.",
+    "title": "Riprendere la preparazione?",
+    "message": "Le impostazioni sono su questo dispositivo. Reinserisci il PIN prima di creare l’evento.",
+    "resume": "Riprendi",
+    "discard": "Elimina",
+    "waitingForServer": "Puoi continuare a modificare le impostazioni. Crea l’evento quando torni online."
+  },
   "breadcrumbs": {
     "label": "Percorso di navigazione",
     "preparation": "Preparazione della partita",

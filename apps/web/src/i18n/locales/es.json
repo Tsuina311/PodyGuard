@@ -1,4 +1,24 @@
 {
+  "connection": {
+    "reuse": "Usar la última configuración · {{count}} plazas",
+    "connecting": "Conectando…",
+    "offline": "Servidor no disponible",
+    "connected": "Conexión establecida",
+    "local": "Juega ahora o prepara un evento.",
+    "prepare": "Prepara tu nombre y tu mazo mientras comprobamos las reglas del evento.",
+    "restoring": "Recuperando tu asiento guardado…",
+    "recent": "Selecciones recientes en este dispositivo",
+    "noMatch": "No hay resultados guardados. Vuelve a buscar cuando tengas conexión."
+  },
+  "homeDraft": {
+    "saved": "Ajustes guardados en este dispositivo sin el PIN.",
+    "temporary": "Mantén abierta esta pestaña. El navegador no pudo guardar una copia permanente.",
+    "title": "¿Continuar con la configuración?",
+    "message": "Los ajustes están en este dispositivo. Vuelve a introducir el PIN antes de crear el evento.",
+    "resume": "Continuar",
+    "discard": "Descartar",
+    "waitingForServer": "Puedes seguir editando. Crea el evento cuando vuelvas a tener conexión."
+  },
   "tableShare": {
     "open": "Compartir marcador en directo",
     "stop": "Dejar de compartir",

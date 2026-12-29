@@ -70,7 +70,7 @@ export function CommanderSeatPickers({
             ) : (
               <p className="text-sm font-medium">{playerLabel}</p>
             )}
-            <CommanderPairPicker value={seat} disabled={disabled} searchProfile={searchProfile}
+            <CommanderPairPicker allowManual value={seat} disabled={disabled} searchProfile={searchProfile}
               onChange={value => setSeatCommanders(index, value)} />
           </div>
         );

@@ -1,3 +1,4 @@
+import { ServerReady } from './server-ready';
 import { useSavedPlayers } from './use-saved-players';
 import { HostOverviewBar, type HostTab, type HostView } from './HostOverviewBar';
 import { HostPlayersPanel } from './HostPlayersPanel';
@@ -5,7 +6,7 @@ import { MatchPreviewPanel } from './game-nights/MatchPreviewPanel';
 import { Agreement } from './game-nights/Agreement';
 import type { MatchPreview } from '@podyguard/shared';
 import { request } from './api';
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useContext, useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import type {
@@ -83,6 +84,7 @@ import { cx } from './ui/cx';
 import { LIMITED_MODE_LABELS, limitedSessionInProgress } from './limited/limited-view';
 
 export function HostPage() {
+  const serverReady = useContext(ServerReady);
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { joinCode = '' } = useParams();
@@ -160,7 +162,9 @@ export function HostPage() {
 
   useEventLive(code, Boolean(event), onSnapshot);
 
+  const canVerify = serverReady || event !== null;
   useEffect(() => {
+    if (!canVerify) return;
     const token = loadHostToken(code) ?? loadAccountToken();
     if (!token) {
       return;
@@ -188,7 +192,7 @@ export function HostPage() {
     return () => {
       cancelled = true;
     };
-  }, [code, refresh, refreshMetrics]);
+  }, [code, refresh, refreshMetrics, canVerify]);
 
   useEffect(() => {
     if (event) {
@@ -198,6 +202,7 @@ export function HostPage() {
 
   async function onUnlock(submit: FormEvent) {
     submit.preventDefault();
+    if (!serverReady || busy) return;
     setBusy(true);
     setError(null);
     try {
@@ -713,7 +718,7 @@ export function HostPage() {
             className="font-mono tracking-[0.3em]"
             required
           />
-          <Button type="submit" size="lg" block disabled={busy}>
+          <Button type="submit" size="lg" block disabled={busy || !serverReady}>
             {busy ? t('common.checking') : t('host.unlockHostDesk')}
           </Button>
         </Panel>

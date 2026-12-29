@@ -7,10 +7,55 @@ import './i18n';
 import { clearAccountSession } from './api';
 import { FeedbackProvider } from './feedback/FeedbackContext';
 import { HomePage } from './HomePage';
+import { ServerReady } from './server-ready';
+import { clearEventSetupDraft, loadEventSetupDraft } from './event-setup-draft';
 
 beforeEach(() => {
+  clearEventSetupDraft();
   clearAccountSession();
   vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+});
+
+it('keeps event setup editable before connection and restores it without the PIN', () => {
+  const home = (ready: boolean) => (
+    <MemoryRouter><FeedbackProvider><ServerReady.Provider value={ready}>
+      <HomePage />
+    </ServerReady.Provider></FeedbackProvider></MemoryRouter>
+  );
+  const first = render(home(false));
+  choose('tab', 'Host event');
+  choose('tab', 'Constructed');
+  choose('button', 'Classic');
+  choose('radio', 'Duel');
+  choose('radio', /Rolling play/);
+  fireEvent.change(screen.getByLabelText('Event name'), { target: { value: 'Friday duel' } });
+  fireEvent.change(screen.getByLabelText(/Host PIN/), { target: { value: '7391' } });
+  expect(screen.getByRole('button', { name: 'Create event' })).toBeDisabled();
+  expect(loadEventSetupDraft()).toMatchObject({ name: 'Friday duel', hostBaseMode: 'duel' });
+  expect(JSON.stringify(loadEventSetupDraft())).not.toContain('7391');
+  expect(loadEventSetupDraft('another-account')).toBeNull();
+  first.unmount();
+  const second = render(home(false));
+  choose('tab', 'Host event');
+  choose('button', 'Resume setup');
+  expect(screen.getByLabelText(/Host PIN/)).toHaveValue('');
+  second.rerender(home(true));
+  expect(screen.getByLabelText('Event name')).toHaveValue('Friday duel');
+  expect(screen.getByRole('button', { name: 'Create event' })).toBeEnabled();
+});
+
+it('allows a saved Limited setup to be discarded without starting an event', () => {
+  openHome();
+  choose('tab', 'Host event');
+  choose('tab', 'Limited');
+  choose('radio', 'Sealed');
+  expect(loadEventSetupDraft()?.formatTab).toBe('limited');
+  cleanup();
+  openHome();
+  choose('tab', 'Host event');
+  choose('button', 'Discard');
+  expect(loadEventSetupDraft()).toBeNull();
+  expect(screen.getByRole('tab', { name: 'Limited' })).toBeEnabled();
 });
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 function openHome() {
