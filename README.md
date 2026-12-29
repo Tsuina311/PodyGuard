@@ -75,10 +75,27 @@ page interactive, including event setup and QR join preparation.
 Host event saves one unfinished setup per account on the device (one shared
 guest draft for signed-out hosts). Resume or discard it under Host event.
 Invitation details are included, but host PINs and credentials are excluded.
-Creation and joining require a live server and an explicit submission.
+While disconnected, select **Create when connected** and leave the setup
+screen open. PodyGuard retries this request when the server is ready. If the
+browser closes, reopen the app and enter the same PIN to recover the request.
+The server checks the request key, original settings, account and PIN before
+returning the same event. Only share the code after the host desk opens.
+Scheduled invitations and joining still need a live server.
 Returning players can reopen saved seats once the server verifies them.
 Quick Play can reuse the previous local setup and recently selected commanders.
 Card artwork and new searches can still require a network connection.
+
+After confirming a result offline, leave the tracker open or reopen the same
+game on the controlling device. The tracker sends the winning state before
+finishing the game. A device that lost control cannot replay the result.
+Unsynced participant actions stay with their saved seat. A failed action can
+be retried or explicitly discarded without dropping the rest of the queue.
+Older unscoped actions require review because their original game is unknown.
+
+Deploy the API and migration `0043_event_creation_keys` before the web client.
+Old clients can continue using `POST /events`. New clients use
+`POST /events/create-once` and never fall back to a second creation request
+on the old endpoint.
 
 Opening the app without internet requires a previous online visit and the
 browser's cached shell. Clearing site data removes drafts and offline data.

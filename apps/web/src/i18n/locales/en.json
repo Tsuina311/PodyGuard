@@ -1,4 +1,22 @@
 {
+  "sync": {
+    "queue": "Create when connected",
+    "waiting": "Keep this screen open. Your event will be created automatically when the server connects.",
+    "resume": "Enter the original host PIN to continue this request.",
+    "retry": "Retry",
+    "edit": "Edit setup",
+    "abandon": "The server may already have created this event. Retry with the original PIN to recover it. Start a separate request instead?",
+    "changed": "The account or request changed. Reopen the app to continue.",
+    "result": "Game result",
+    "saving": "Saving your result. If you close the app, reopen this game to resume syncing.",
+    "failed": "This action could not sync. Review the game before retrying.",
+    "synced": "Synced",
+    "pending": "Waiting to sync · {{count}}",
+    "discard": "Discard failed action",
+    "confirmDiscard": "Discard this unsynced action? This cannot be undone.",
+    "history": "Results waiting to sync · {{count}}",
+    "check": "Check your account and playgroup, then retry."
+  },
   "connection": {
     "reuse": "Reuse last setup · {{count}} seats",
     "connecting": "Connecting…",

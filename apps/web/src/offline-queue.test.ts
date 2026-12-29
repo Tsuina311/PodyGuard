@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { clearPending, enqueuePending, listPending } from './offline-queue';
+import { clearPending, discardFirstPending, enqueuePending, listPending } from './offline-queue';
 
 describe('offline pending queue', () => {
   it('stores result and challenge ops until they are flushed', () => {
@@ -100,4 +100,15 @@ it('tolerates malformed stored data', async () => {
   const send = vi.fn();
   await flushPending('REPLAY', send);
   expect(send).not.toHaveBeenCalled();
+});
+
+it('keeps rejected operations until explicitly discarded without losing later actions', async () => {
+  enqueuePending('REPLAY', result('a'));
+  enqueuePending('REPLAY', result('b'));
+  const failed = vi.fn();
+  await flushPending('REPLAY', async () => { throw new ApiError(409, 'STALE_GAME', 'stale'); }, failed);
+  expect(failed).toHaveBeenCalledWith(result('a'));
+  expect(listPending('REPLAY')).toHaveLength(2);
+  discardFirstPending('REPLAY');
+  expect(listPending('REPLAY')).toEqual([result('b')]);
 });

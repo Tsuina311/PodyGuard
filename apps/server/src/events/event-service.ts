@@ -113,6 +113,7 @@ import {
   InvalidHostPinError,
   InvalidParticipantTransitionError,
   JoinCodeConflictError,
+  EventCreationConflictError,
   LimitedPersistenceConflictError,
   ParticipantNotFoundError,
   PlaygroupForbiddenError,
@@ -237,6 +238,7 @@ export type CreateEventInput = {
   playgroupId?: string | null;
   showReturningPlayerSuggestions?: boolean;
   guestIdentityVerification?: GuestIdentityVerification;
+  creationKey?: string;
 };
 
 export type JoinEventOptions = {
@@ -424,54 +426,72 @@ export class EventService {
           })
         : null;
 
-    let stored: StoredEvent | undefined;
-    for (let attempt = 0; attempt < JOIN_CODE_ATTEMPTS; attempt += 1) {
-      try {
-        stored = await this.store.insertEvent({
-          name,
-          joinCode: generateJoinCode(),
-          hostCredentialHash,
-          pregameAgreement,
-          gameNightId: input.gameNightId,
-          gameMode,
-          rulesFormat,
-          allowThreePods,
-          allowFivePods,
-          preferredPodSize,
-          tournamentFormat,
-          tournamentState: initialTournamentState,
-          limitedModeConfigs,
-          operationMode,
-          roundState: initialRoundState,
-          ownerUserId,
-          playgroupId,
-          showReturningPlayerSuggestions,
-          guestIdentityVerification,
-          expiresAt,
-          createdAt,
-        });
-        break;
-      } catch (error) {
-        if (
-          error instanceof JoinCodeConflictError &&
-          attempt < JOIN_CODE_ATTEMPTS - 1
-        ) {
-          continue;
+    const create = async (): Promise<StoredEvent> => {
+      let stored: StoredEvent | undefined;
+      for (let attempt = 0; attempt < JOIN_CODE_ATTEMPTS; attempt += 1) {
+        try {
+          stored = await this.store.insertEvent({
+            name,
+            joinCode: generateJoinCode(),
+            hostCredentialHash,
+            pregameAgreement,
+            gameNightId: input.gameNightId,
+            gameMode,
+            rulesFormat,
+            allowThreePods,
+            allowFivePods,
+            preferredPodSize,
+            tournamentFormat,
+            tournamentState: initialTournamentState,
+            limitedModeConfigs,
+            operationMode,
+            roundState: initialRoundState,
+            ownerUserId,
+            playgroupId,
+            showReturningPlayerSuggestions,
+            guestIdentityVerification,
+            expiresAt,
+            createdAt,
+          });
+          break;
+        } catch (error) {
+          if (error instanceof JoinCodeConflictError && attempt < JOIN_CODE_ATTEMPTS - 1) continue;
+          throw error;
         }
-        throw error;
       }
-    }
-    if (!stored) {
-      throw new JoinCodeConflictError();
-    }
+      if (!stored) throw new JoinCodeConflictError();
 
-    for (const [index, entry] of (areas ?? labels.map(label => ({ label, area: undefined }))).entries()) {
-      await this.store.insertTable({
-        eventId: stored.id,
-        label: entry.label,
-        area: entry.area,
-        sortOrder: index,
+      for (const [index, entry] of (areas ?? labels.map(label => ({ label, area: undefined }))).entries()) {
+        await this.store.insertTable({ eventId: stored.id, label: entry.label, area: entry.area, sortOrder: index });
+      }
+      return stored;
+    };
+
+    let stored: StoredEvent;
+    if (input.creationKey) {
+      const keyHash = createHash('sha256').update(input.creationKey).digest('hex');
+      const fingerprint = createHash('sha256').update(JSON.stringify({
+        name, tableCount: input.tableCount, tableLayouts: input.tableLayouts ?? null, lifetimeHours,
+        gameMode, rulesFormat, allowThreePods, allowFivePods, preferredPodSize, tournamentFormat,
+        tournamentOptions, limitedModeConfigs, operationMode, roundCount, playgroupId, ownerUserId,
+        showReturningPlayerSuggestions, guestIdentityVerification,
+      })).digest('hex');
+      stored = await this.store.creationTransaction(async () => {
+        const claim = await this.store.claimEventCreation(keyHash, fingerprint);
+        if (claim.fingerprint !== fingerprint) throw new EventCreationConflictError();
+        if (claim.eventId) {
+          const existing = await this.store.findEventById(claim.eventId);
+          if (!existing || existing.status !== 'open') throw new EventCreationConflictError();
+          if (!(await verifyHostPin(hostPin, existing.hostCredentialHash))) throw new EventCreationConflictError();
+          if (existing.expiresAt.getTime() <= this.now().getTime()) throw new EventCreationConflictError();
+          return existing;
+        }
+        const created = await create();
+        await this.store.completeEventCreation(keyHash, created.id);
+        return created;
       });
+    } else {
+      stored = await create();
     }
 
     const { token } = this.identity.hostEventSessions.issue(stored.id);
@@ -2584,6 +2604,7 @@ export class EventService {
     joinCode: string,
     participantToken: string,
     trackerUsed: boolean,
+    expectedGameId?: string,
   ): Promise<PublicParticipant> {
     const stored = await this.requireByJoinCode(joinCode);
     const participant = await this.requireParticipant(
@@ -2600,6 +2621,7 @@ export class EventService {
     if (!seat) {
       return this.present(participant);
     }
+    if (expectedGameId && expectedGameId !== seat.podId) throw new InvalidEventInputError('This game has changed.');
     // Once any phone opens the tracker the pod used it, even if another phone
     // reports "without tracker" a moment later.
     const measuredUse = seat.trackerUsed === true || trackerUsed;
@@ -2617,6 +2639,8 @@ export class EventService {
     participantToken: string,
     input: {
       challengeId: string;
+      expectedGameId?: string;
+      operationId?: string;
       targetParticipantId: string;
       source: 'automatic' | 'confirmation' | 'manual';
       confirmed?: boolean;
@@ -2659,7 +2683,13 @@ export class EventService {
       reporter.id,
       input.targetParticipantId,
     )?.id;
-    const podId = activePodId ?? finishedPodId;
+    const podId = input.expectedGameId
+      ? activePodId === input.expectedGameId ? activePodId : games.find(game =>
+          game.id === input.expectedGameId && game.memberIds.includes(reporter.id) &&
+          game.memberIds.includes(input.targetParticipantId))?.id
+      : activePodId ?? finishedPodId;
+    if (input.operationId !== undefined && (typeof input.operationId !== 'string' ||
+        !/^[a-f0-9-]{36}$/i.test(input.operationId))) throw new InvalidEventInputError('Invalid challenge operation.');
     if (
       !podId ||
       !target ||
@@ -2675,7 +2705,7 @@ export class EventService {
         ? 'event'
         : challenge.repeatRule === 'once-per-game'
           ? podId
-          : `${podId}:${randomUUID()}`;
+          : `${podId}:${input.operationId ?? randomUUID()}`;
     const result = await this.store.insertChallengeCompletion({
       eventId: stored.id,
       participantId: target.id,
@@ -3143,6 +3173,7 @@ export class EventService {
     joinCode: string,
     participantToken: string,
     rating: PodRating,
+    expectedGameId?: string,
   ): Promise<{ rating: PodRating; alreadyRecorded: boolean }> {
     const stored = await this.requireByJoinCode(joinCode);
     const participant = await this.requireParticipant(
@@ -3151,7 +3182,7 @@ export class EventService {
     );
     const games = await this.store.listCompletedGames(stored.id);
     const latest = games.find((game) =>
-      game.memberIds.includes(participant.id),
+      game.memberIds.includes(participant.id) && (!expectedGameId || game.id === expectedGameId),
     );
     if (!latest) {
       throw new PodNotFoundError();

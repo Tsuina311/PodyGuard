@@ -147,6 +147,7 @@ export function createEvent(
   hostPin: string,
   tableCount: number,
   options?: {
+    creationKey?: string;
     gameMode?: GameMode;
     tableLayouts?: import('@podyguard/shared').TableLayout[];
     rulesFormat?: 'normal' | 'commander';
@@ -166,8 +167,9 @@ export function createEvent(
 ) {
   const { accountToken, ...rest } = options ?? {};
   const token = accountToken ?? loadAccountToken();
-  return request<{ event: PublicEvent; hostToken: string }>('/events', {
+  return request<{ event: PublicEvent; hostToken: string }>(rest.creationKey ? '/events/create-once' : '/events', {
     method: 'POST',
+    signal: rest.creationKey ? AbortSignal.timeout(20_000) : undefined,
     headers: token ? { Authorization: `Bearer ${token}` } : {},
     body: JSON.stringify({ name, hostPin, tableCount, ...rest }),
   });
@@ -636,13 +638,14 @@ export function chooseGameTracker(
   joinCode: string,
   token: string,
   trackerUsed: boolean,
+  expectedGameId?: string,
 ) {
   return request<{ participant: PublicParticipant }>(
     `/events/${joinCode}/tracker-choice`,
     {
       method: 'POST',
       headers: { Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ trackerUsed }),
+      body: JSON.stringify({ trackerUsed, expectedGameId }),
     },
   );
 }
@@ -652,13 +655,14 @@ export function reportGameResult(
   token: string,
   winnerParticipantId: string,
   durationSeconds: number,
+  expectedGameId?: string,
 ) {
   return request<{ participant: PublicParticipant }>(
     `/events/${joinCode}/result`,
     {
       method: 'POST',
       headers: { Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ winnerParticipantId, durationSeconds }),
+      body: JSON.stringify({ winnerParticipantId, durationSeconds, expectedGameId }),
     },
   );
 }
@@ -669,6 +673,8 @@ export function completeChallenge(
   challengeId: string,
   input: {
     targetParticipantId: string;
+    operationId?: string;
+    expectedGameId?: string;
     source: 'automatic' | 'confirmation' | 'manual';
     confirmed?: boolean;
   },
@@ -1054,13 +1060,13 @@ export function getEventMetrics(joinCode: string, token: string) {
   });
 }
 
-export function ratePod(joinCode: string, token: string, rating: PodRating) {
+export function ratePod(joinCode: string, token: string, rating: PodRating, expectedGameId?: string) {
   return request<{ rating: PodRating; alreadyRecorded: boolean }>(
     `/events/${joinCode}/pod-rating`,
     {
       method: 'POST',
       headers: { Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ rating }),
+      body: JSON.stringify({ rating, expectedGameId }),
     },
   );
 }

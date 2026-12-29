@@ -14,6 +14,7 @@ import {
   SavedDeckNotFoundError,
   TableNotFoundError,
   type EventStore,
+  type EventCreationClaim,
   type CompletePodInput,
   type NewStoredEvent,
   type NewStoredParticipant,
@@ -58,8 +59,16 @@ import {
 } from './table-authority.js';
 
 export class MemoryEventStore implements EventStore {
+  // Match the database's serialization of concurrent creation attempts in memory.
+  private creationTail: Promise<void> = Promise.resolve();
+  creationTransaction<T>(work: () => Promise<T>): Promise<T> {
+    const next = this.creationTail.then(work);
+    this.creationTail = next.then(() => undefined, () => undefined);
+    return next;
+  }
   private completingPods = new Set<string>();
   private readonly events = new Map<string, StoredEvent>();
+  private readonly creationKeys = new Map<string, EventCreationClaim>();
   private readonly byJoinCode = new Map<string, string>();
   private readonly participants = new Map<string, StoredParticipant[]>();
   private readonly tables = new Map<string, StoredTable[]>();
@@ -133,6 +142,19 @@ export class MemoryEventStore implements EventStore {
     this.packVersions.set(event.id, []);
     this.productEvents.set(event.id, []);
     return event;
+  }
+
+  async claimEventCreation(keyHash: string, fingerprint: string): Promise<EventCreationClaim> {
+    const existing = this.creationKeys.get(keyHash);
+    if (existing) return existing;
+    const claim = { fingerprint, eventId: null };
+    this.creationKeys.set(keyHash, claim);
+    return claim;
+  }
+
+  async completeEventCreation(keyHash: string, eventId: string): Promise<void> {
+    const claim = this.creationKeys.get(keyHash);
+    if (claim) claim.eventId = eventId;
   }
 
   async findEventByJoinCode(joinCode: string): Promise<StoredEvent | undefined> {

@@ -19,7 +19,7 @@ test('event setup saves an invitation, calendar details and nickname RSVP, then 
     localStorage.setItem('podyguard.account.preferredPlaygroupId', id);
   }, { token: demo.token, account: demo.account, id: playgroup.id });
   let liveEventsCreated = 0;
-  page.on('request', request => { if (request.url().endsWith('/api/events') && request.method() === 'POST') liveEventsCreated++; });
+  page.on('request', request => { if (/\/api\/events(?:\/create-once)?$/.test(request.url()) && request.method() === 'POST') liveEventsCreated++; });
   await page.goto('/');
   await page.getByRole('tab', { name: 'Host event', exact: true }).click();
   await page.getByRole('tab', { name: 'Constructed' }).click();

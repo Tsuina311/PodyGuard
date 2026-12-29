@@ -7,6 +7,7 @@ import './i18n';
 import { clearAccountSession } from './api';
 import { FeedbackProvider } from './feedback/FeedbackContext';
 import { HomePage } from './HomePage';
+import { readCreation, forgetCreation } from './event-creation';
 import { ServerReady } from './server-ready';
 import { clearEventSetupDraft, loadEventSetupDraft } from './event-setup-draft';
 
@@ -30,9 +31,9 @@ it('keeps event setup editable before connection and restores it without the PIN
   choose('radio', /Rolling play/);
   fireEvent.change(screen.getByLabelText('Event name'), { target: { value: 'Friday duel' } });
   fireEvent.change(screen.getByLabelText(/Host PIN/), { target: { value: '7391' } });
-  expect(screen.getByRole('button', { name: 'Create event' })).toBeDisabled();
+  expect(screen.getByRole('button', { name: 'Create when connected' })).toBeEnabled();
   expect(loadEventSetupDraft()).toMatchObject({ name: 'Friday duel', hostBaseMode: 'duel' });
-  expect(JSON.stringify(loadEventSetupDraft())).not.toContain('7391');
+  expect(loadEventSetupDraft()).not.toHaveProperty('hostPin');
   expect(loadEventSetupDraft('another-account')).toBeNull();
   first.unmount();
   const second = render(home(false));
@@ -42,6 +43,28 @@ it('keeps event setup editable before connection and restores it without the PIN
   second.rerender(home(true));
   expect(screen.getByLabelText('Event name')).toHaveValue('Friday duel');
   expect(screen.getByRole('button', { name: 'Create event' })).toBeEnabled();
+});
+
+it('requires confirmation before queueing and asks for the PIN again on reload', () => {
+  const view = <MemoryRouter><FeedbackProvider><ServerReady.Provider value={false}>
+    <HomePage />
+  </ServerReady.Provider></FeedbackProvider></MemoryRouter>;
+  const first = render(view);
+  choose('tab', 'Host event');
+  choose('tab', 'Limited');
+  choose('radio', 'Sealed');
+  fireEvent.change(screen.getByLabelText(/Host PIN/), { target: { value: '730916' } });
+  expect(readCreation()).toBeNull();
+  choose('button', 'Create when connected');
+  const pending = readCreation();
+  expect(pending?.key).toBe(loadEventSetupDraft()?.creationKey);
+  expect(pending).not.toHaveProperty('hostPin');
+  expect(pending?.options).not.toHaveProperty('accountToken');
+  first.unmount();
+  render(view);
+  expect(screen.getByLabelText(/Host PIN/)).toHaveValue('');
+  expect(readCreation()?.key).toBe(pending?.key);
+  forgetCreation(undefined, pending!.key);
 });
 
 it('allows a saved Limited setup to be discarded without starting an event', () => {

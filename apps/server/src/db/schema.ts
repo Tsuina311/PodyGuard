@@ -358,6 +358,14 @@ export const events = pgTable('events', {
     .notNull(),
 });
 
+/** Durable idempotency records for explicitly retry-safe event creation. */
+export const eventCreationKeys = pgTable('event_creation_keys', {
+  keyHash: text('key_hash').primaryKey(),
+  fingerprint: text('fingerprint').notNull(),
+  eventId: uuid('event_id').references(() => events.id, { onDelete: 'set null' }),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+});
+
 export const physicalTables = pgTable('physical_tables', {
   area: jsonb('area').$type<import('@podyguard/shared').TableArea>(),
   id: uuid('id').defaultRandom().primaryKey(),

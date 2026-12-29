@@ -1,7 +1,7 @@
 import { ApiError } from './api';
 import { readStored, removeStored, writeStored } from './device-storage';
 
-export type PendingOp =
+export type PendingOp = { expectedGameId?: string; participantId?: string; operationId?: string } & (
   | {
       type: 'result';
       winnerParticipantId: string;
@@ -21,7 +21,7 @@ export type PendingOp =
   | {
       type: 'pod-rating';
       rating: 1 | 2 | 3 | 4;
-    };
+    });
 
 function key(joinCode: string): string {
   return `podyguard.pending.${joinCode}`;
@@ -61,8 +61,13 @@ export function clearPending(joinCode: string): void {
   write(joinCode, null);
 }
 
+export function discardFirstPending(joinCode: string): void {
+  const remaining = listPending(joinCode).slice(1);
+  write(joinCode, remaining.length ? JSON.stringify(remaining) : null);
+}
+
 export function isOfflineError(error: unknown): boolean {
-  return error instanceof ApiError && error.status === 0;
+  return error instanceof ApiError && (error.status === 0 || error.status >= 500 || error.status === 408 || error.status === 429);
 }
 
 const flushing = new Map<string, Promise<void>>();
@@ -70,6 +75,7 @@ const flushing = new Map<string, Promise<void>>();
 export function flushPending(
   joinCode: string,
   send: (op: PendingOp) => Promise<void>,
+  onPermanentFailure?: (op: PendingOp) => void,
 ): Promise<void> {
   // An online event and a React refresh can arrive together. Only one replay
   // may consume a queue in this tab. Persist each acknowledgement immediately.
@@ -81,7 +87,9 @@ export function flushPending(
     for (let index = 0; index < queue.length; index += 1) {
       try {
         await send(queue[index]!);
-      } catch {
+      } catch (error) {
+        if (error instanceof ApiError && !isOfflineError(error))
+          onPermanentFailure?.(queue[index]!);
         // Keep this operation and everything after it, preserving dependencies.
         return;
       }

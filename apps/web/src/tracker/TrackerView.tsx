@@ -834,7 +834,7 @@ export function TrackerView({
     try {
       if (onLocalResult) recordLocalResult(finalSeats());
       await onFinish(state.winnerId, Math.floor(elapsed / 1000));
-      removeStored(storageKey);
+      if (!controller) removeStored(storageKey);
     } catch (caught) {
       setFinishError(
         caught instanceof Error ? caught.message : t('common.errors.submitResult'),

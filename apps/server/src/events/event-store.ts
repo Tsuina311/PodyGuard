@@ -68,6 +68,14 @@ export class JoinCodeConflictError extends Error {
   }
 }
 
+export class EventCreationConflictError extends Error {
+  readonly code = 'EVENT_CREATION_CONFLICT';
+  constructor() {
+    super('This creation key was already used with different event details.');
+    this.name = 'EventCreationConflictError';
+  }
+}
+
 export class InvalidParticipantTransitionError extends Error {
   readonly code = 'INVALID_PARTICIPANT_TRANSITION';
 
@@ -505,6 +513,11 @@ export type NewStoredEvent = {
   createdAt?: Date;
 };
 
+export type EventCreationClaim = {
+  fingerprint: string;
+  eventId: string | null;
+};
+
 export type NewStoredParticipant = {
   eventId: string;
   displayName: string;
@@ -728,6 +741,9 @@ export type StoredTableReservation = {
 
 export interface EventStore {
   insertEvent(input: NewStoredEvent): Promise<StoredEvent>;
+  claimEventCreation(keyHash: string, fingerprint: string): Promise<EventCreationClaim>;
+  completeEventCreation(keyHash: string, eventId: string): Promise<void>;
+  creationTransaction<T>(work: () => Promise<T>): Promise<T>;
   findEventByJoinCode(joinCode: string): Promise<StoredEvent | undefined>;
   findEventById(id: string): Promise<StoredEvent | undefined>;
   insertParticipant(input: NewStoredParticipant): Promise<StoredParticipant>;

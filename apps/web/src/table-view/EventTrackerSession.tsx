@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next';
 import { validEventTrackerState, type EventTrackerSnapshot, type GameMode, type RulesFormat, type PublicParticipant } from '@podyguard/shared';
 import { ApiError, request } from '../api';
-import { readStored, writeStored } from '../device-storage';
+import { readStored, removeStored, writeStored } from '../device-storage';
 import { createPlayerScope } from '../player-sessions';
 import { createTracker, type TrackerSeed, type TrackerState } from '../tracker/engine';
 import type { TrackerHistory } from '../tracker/TrackerView';
@@ -15,8 +15,9 @@ export type ControllerSession = {
   initialHistory: TrackerHistory; onHistory: (history: TrackerHistory) => void;
   canEdit: () => boolean; viewUrl: string;
   monitor: { code: string; shared: boolean; setShared: (shared: boolean) => Promise<void> };
-  finish: (winnerParticipantId: string, durationSeconds: number) => Promise<{ participant: PublicParticipant }>;
+  finish: (winnerParticipantId: string, durationSeconds: number) => Promise<void>;
 };
+type Finish = { gameId: string; id: string; generation: number; winnerParticipantId: string; durationSeconds: number };
 type Cache = { snapshot: EventTrackerSnapshot; history: TrackerHistory; dirty: boolean; handingOff: boolean };
 async function trackerRequest<T>(path: string, init?: RequestInit): Promise<T> {
   const controller = new AbortController();
@@ -25,9 +26,10 @@ async function trackerRequest<T>(path: string, init?: RequestInit): Promise<T> {
   finally { window.clearTimeout(timeout); }
 }
 
-export function EventTrackerSession({ joinCode, token, storageKey, players, gameMode, rulesFormat, gameId, intent, onClose, children }: {
+export function EventTrackerSession({ joinCode, token, storageKey, players, gameMode, rulesFormat, gameId, intent, onClose, onFinished, children }: {
   joinCode: string; token: string; storageKey: string; players: TrackerSeed[]; gameMode: GameMode;
   rulesFormat: RulesFormat; gameId: string; intent: TrackerIntent; onClose: () => void;
+  onFinished: (participant: PublicParticipant) => void;
   children: (session: ControllerSession) => ReactNode;
 }) {
   const { t } = useTranslation();
@@ -39,6 +41,17 @@ export function EventTrackerSession({ joinCode, token, storageKey, players, game
   });
   const endpoint = `/events/${encodeURIComponent(joinCode)}/tracker`;
   const cacheKey = `${storageKey}:controller-cache`;
+  const finishKey = cacheKey + ':finish';
+  const [pending, setPending] = useState<Finish | null>(() => {
+    try {
+      const row = JSON.parse(readStored(finishKey) ?? 'null') as Finish | null;
+      return row?.gameId === gameId && intent.mode === 'claim' ? row : null;
+    } catch { return null; }
+  });
+  const queued = useRef(pending);
+  const completed = useRef(onFinished);
+  completed.current = onFinished;
+  const [blocked, setBlocked] = useState(false);
   const [snapshot, setSnapshot] = useState<EventTrackerSnapshot | null>(null);
   const current = useRef<EventTrackerSnapshot | null>(null);
   const latest = useRef<TrackerHistory | null>(null);
@@ -147,6 +160,7 @@ export function EventTrackerSession({ joinCode, token, storageKey, players, game
           }
           await flush();
           if (dirty.current || handingOff.current) return;
+          if (queued.current) return;
           if (next.transfer) {
             // Input is locked only for the live handshake, after pending taps were saved.
             handingOff.current = true;
@@ -230,6 +244,69 @@ export function EventTrackerSession({ joinCode, token, storageKey, players, game
     // The caller keys this component by game and intent; roster changes must not restart it.
   }, [post, retry]);
 
+  // A queued finish must use the original controller and winning state. Never
+  // fall back to the unaffiliated result endpoint after control has moved.
+  const trackerId = snapshot?.id;
+  const generation = snapshot?.generation;
+  const owned = snapshot?.owned;
+  useEffect(() => {
+    if (!pending || !trackerId || blocked) return;
+    if (!owned || trackerId !== pending.id || generation !== pending.generation) {
+      setBlocked(true);
+      return;
+    }
+    let cancelled = false;
+    let timer = 0;
+    async function submit(result: Finish) {
+      await flush();
+      if (cancelled) return;
+      if (handingOff.current || !current.current?.owned || current.current.id !== result.id ||
+          current.current.generation !== result.generation || latest.current?.present.winnerId !== result.winnerParticipantId) {
+        setBlocked(true);
+        return;
+      }
+      if (!dirty.current && navigator.onLine) {
+        try {
+          const saved = await trackerRequest<{ participant: PublicParticipant }>(endpoint + '/finish', {
+            method: 'POST', headers: { Authorization: 'Bearer ' + token },
+            body: JSON.stringify({ ...result, device }),
+          });
+          if (cancelled) return;
+          if (!saved.participant?.id) throw new Error('Missing acknowledgement');
+          removeStored(finishKey);
+          current.current = null;
+          completed.current(saved.participant);
+          return;
+        } catch (e) {
+          if (cancelled) return;
+          if (e instanceof ApiError && e.status >= 400 && e.status < 500 && ![408, 429].includes(e.status)) {
+            setBlocked(true);
+            return;
+          }
+        }
+      }
+      timer = window.setTimeout(() => void submit(result), 3000);
+    }
+    void submit(pending);
+    return () => { cancelled = true; window.clearTimeout(timer); };
+  }, [pending, blocked, trackerId, generation, owned, flush, device, endpoint, token, finishKey]);
+
+  if (pending && snapshot) return <Panel title={t('sync.result')}>
+    <p role="status" className="mb-4 text-sm text-muted">{t(blocked ? 'sync.failed' : 'sync.saving')}</p>
+    {blocked && <>
+      <Button onClick={() => setBlocked(false)}>{t('sync.retry')}</Button>
+      <Button variant="glass" onClick={() => {
+        if (!window.confirm(t('sync.confirmDiscard'))) return;
+        removeStored(finishKey);
+        queued.current = null;
+        setPending(null);
+        setBlocked(false);
+        onClose();
+      }}>{t('sync.discard')}</Button>
+    </>}
+    <Button variant="glass" onClick={onClose}>{t('common.close')}</Button>
+  </Panel>;
+
   async function transfer() {
     if (!snapshot || waiting) return;
     setWaiting(true);
@@ -253,10 +330,13 @@ export function EventTrackerSession({ joinCode, token, storageKey, players, game
         },
       },
       finish: async (winnerParticipantId, durationSeconds) => {
-        await flush();
-        if (dirty.current || handingOff.current || !current.current?.owned) throw new Error(t('eventTracker.offline'));
-        return request(`${endpoint}/finish`, { method: 'POST', headers: { Authorization: `Bearer ${token}` },
-          body: JSON.stringify({ device, gameId, id: current.current.id, generation: current.current.generation, winnerParticipantId, durationSeconds }) });
+        const row = current.current;
+        if (!row?.owned || handingOff.current || queued.current) throw new Error(t('eventTracker.moved'));
+        const result = { gameId, id: row.id, generation: row.generation, winnerParticipantId, durationSeconds };
+        queued.current = result;
+        persist();
+        writeStored(finishKey, JSON.stringify(result));
+        setPending(result);
       } })}
   </div>;
   if (snapshot && viewing) return <ReadOnlyTracker state={snapshot.state as unknown as TrackerState} ownerName={snapshot.ownerName}
