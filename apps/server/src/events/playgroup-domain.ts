@@ -1,6 +1,7 @@
 import { createHmac, randomInt, timingSafeEqual } from 'node:crypto';
 import {
   LARGE_PLAYGROUP_SEARCH_LIMIT,
+  OPEN_POOL_ID,
   SMALL_PLAYGROUP_SUGGESTION_LIMIT,
   bracketFromPoolId,
   buildFallbackCommanderSelection,
@@ -506,14 +507,8 @@ export function normalizeSavedDeckInput(input: {
 
   let bracket: number | null = null;
   if (input.bracket !== undefined && input.bracket !== null) {
-    if (
-      !Number.isInteger(input.bracket) ||
-      input.bracket < 1 ||
-      input.bracket > 4
-    ) {
-      throw new InvalidEventInputError(
-        'Bracket must be 1, 2, 3, or 4.',
-      );
+    if (poolIdFromBracket(input.bracket) === OPEN_POOL_ID) {
+      throw new InvalidEventInputError('Bracket must be an integer from 1 to 5.');
     }
     bracket = input.bracket;
   } else if (input.poolId) {
