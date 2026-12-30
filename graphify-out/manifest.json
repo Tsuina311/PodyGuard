@@ -570,9 +570,9 @@
     "semantic_hash": ""
   },
   "apps/server/src/scryfall/scryfall-client.ts": {
-    "mtime": 1794821314.6852984,
-    "seen": 1798621062.9940772,
-    "ast_hash": "1a87e06eeb4673e6323057f62c2d9c09",
+    "mtime": 1798635815.5978348,
+    "seen": 1798635884.9463966,
+    "ast_hash": "5cd0c64e45886e650e04f00f6bce0c15",
     "semantic_hash": ""
   },
   "apps/server/src/scryfall/scryfall.test.ts": {
@@ -708,9 +708,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/CommanderPicker.tsx": {
-    "mtime": 1798552768.596948,
-    "seen": 1798621062.9940772,
-    "ast_hash": "8f02ef97426a39c3c8ad5c63edbbc61d",
+    "mtime": 1798635816.2432516,
+    "seen": 1798635884.9483972,
+    "ast_hash": "00dd46cc6d3c154fe5821f6d633651cf",
     "semantic_hash": ""
   },
   "apps/web/src/CommanderSeatPickers.tsx": {
@@ -888,9 +888,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/api.ts": {
-    "mtime": 1798619673.0012896,
-    "seen": 1798621062.9940772,
-    "ast_hash": "6a895357d06de717aff2cb7d90fc5930",
+    "mtime": 1798635327.55232,
+    "seen": 1798635746.8955772,
+    "ast_hash": "aa600e5a2fb57d38a39c538082f3573d",
     "semantic_hash": ""
   },
   "apps/web/src/app-version.test.ts": {
@@ -2538,15 +2538,15 @@
     "semantic_hash": ""
   },
   "e2e/commander-lobby.spec.ts": {
-    "mtime": 1796648714.6917937,
-    "seen": 1798621062.9940772,
-    "ast_hash": "3aeee2d2c24bd051d93154293900fb8b",
+    "mtime": 1798635400.4912074,
+    "seen": 1798635746.9525762,
+    "ast_hash": "097bca794b2ac81ce3303a28066c1eb5",
     "semantic_hash": ""
   },
   "e2e/commander-orientation.spec.ts": {
-    "mtime": 1796394668.898545,
-    "seen": 1798621062.9940772,
-    "ast_hash": "799754ed0dad2372bb94502e0da69837",
+    "mtime": 1798635400.4912074,
+    "seen": 1798635746.9525762,
+    "ast_hash": "7c43b63ab45b21602919a9b6aa60b2a2",
     "semantic_hash": ""
   },
   "e2e/demo-seed.ts": {
@@ -2688,15 +2688,15 @@
     "semantic_hash": ""
   },
   "e2e/playgroup-commanders.spec.ts": {
-    "mtime": 1798552327.5340657,
-    "seen": 1798621062.9940772,
-    "ast_hash": "3ff7583c4f7e83c26f207ea5dfa90a30",
+    "mtime": 1798635701.7035055,
+    "seen": 1798635746.9565766,
+    "ast_hash": "dc8efd9faaadd339335fcd239cb40384",
     "semantic_hash": ""
   },
   "e2e/portrait-tracker.spec.ts": {
-    "mtime": 1798552327.5340657,
-    "seen": 1798621062.9940772,
-    "ast_hash": "6025b65908452f1002f717a33a0958b1",
+    "mtime": 1798635400.4912074,
+    "seen": 1798635746.9565766,
+    "ast_hash": "58b49fdf7d91d929b9f06fe786ed9da2",
     "semantic_hash": ""
   },
   "e2e/quick-play.spec.ts": {
@@ -2736,9 +2736,9 @@
     "semantic_hash": ""
   },
   "e2e/ux-navigation.spec.ts": {
-    "mtime": 1796394668.927523,
-    "seen": 1798621062.9952536,
-    "ast_hash": "e4b206eefc6ccf6a8496a899655aec5c",
+    "mtime": 1798635700.7557547,
+    "seen": 1798635746.9585772,
+    "ast_hash": "fbfedee41e488f87a14e901c28618b2c",
     "semantic_hash": ""
   },
   "package.json": {
@@ -2856,9 +2856,9 @@
     "semantic_hash": ""
   },
   "packages/shared/package.json": {
-    "mtime": 1794497382.2602916,
-    "seen": 1798621062.9952536,
-    "ast_hash": "a57ba2fe64bc113f102068d0f947d9ee",
+    "mtime": 1798635813.6585855,
+    "seen": 1798635884.9958417,
+    "ast_hash": "1693472ed60b6147df0d18ff01f19198",
     "semantic_hash": ""
   },
   "packages/shared/src/card-text.ts": {
@@ -2940,9 +2940,9 @@
     "semantic_hash": ""
   },
   "packages/shared/src/index.ts": {
-    "mtime": 1798552327.5391817,
-    "seen": 1798621062.9952536,
-    "ast_hash": "19ba30a5f91f946ae2fe164597cd5c0f",
+    "mtime": 1798635814.299386,
+    "seen": 1798635884.9978752,
+    "ast_hash": "16d0f5d47d4d45a1c48ab04c06e55561",
     "semantic_hash": ""
   },
   "packages/shared/src/join-code.test.ts": {
@@ -4254,9 +4254,21 @@
     "semantic_hash": ""
   },
   "apps/web/src/server-ready.ts": {
-    "mtime": 1798552642.509965,
-    "seen": 1798621062.9940772,
-    "ast_hash": "6998572abe66606eaa5ba22827a91e0a",
+    "mtime": 1798635327.55232,
+    "seen": 1798635746.924577,
+    "ast_hash": "db60d2198e80f5ae006dba6368aa8089",
+    "semantic_hash": ""
+  },
+  "e2e/scryfall.ts": {
+    "mtime": 1798635379.4514823,
+    "seen": 1798635746.9575753,
+    "ast_hash": "bf62266825f4837ac141a282d625b937",
+    "semantic_hash": ""
+  },
+  "packages/shared/src/scryfall-client.ts": {
+    "mtime": 1798635814.9585197,
+    "seen": 1798635884.9998415,
+    "ast_hash": "da5a7dde4cf4798eaf0175e66b1aa015",
     "semantic_hash": ""
   },
   "yarn.lock": {

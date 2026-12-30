@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./scryfall": "./src/scryfall-client.ts",
     ".": {
       "types": "./src/index.ts",
       "default": "./src/index.ts"

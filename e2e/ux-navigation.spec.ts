@@ -1,3 +1,4 @@
+import { stubScryfall } from './scryfall';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from './fixtures';
 import { createConstructedEvent, joinAsPlayer, markPlayerReady, openQuickPlaySetup, prepareApp } from './helpers';
@@ -89,15 +90,16 @@ test('host overview stays visible while browsing tables, players, sharing and se
 
 test('changing a commander is an outlined touch target and focuses the replacement search', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.route('**/api/scryfall/commanders?**', route => route.fulfill({ json: { cards: [{
+  await page.route('**/api/health', route => route.fulfill({ json: { ok: false, database: 'down' } }));
+  const queries = await stubScryfall(page, [{
     oracleId: 'ux-commander', cardId: 'ux-commander', name: 'Test Commander', typeLine: 'Legendary Creature',
-    oracleText: 'Flying', keywords: [], artCropUri: '',
-  }] } }));
-  await page.route('**/api/scryfall/artwork?**', route => route.fulfill({ json: { artwork: [] } }));
+    oracleText: 'Flying', keywords: [], artCropUri: '/counter-art/energy.jpg',
+  }]);
   await openQuickPlaySetup(page, { baseModeLabel: 'Duel', commanderRules: true });
   const search = page.getByLabel('Commander', { exact: true }).first();
   await search.fill('Test Commander');
   await page.getByRole('button', { name: /Test Commander.*Legendary/ }).click();
+  await expect.poll(() => queries).toContain('oracleid:ux-commander');
   await page.getByRole('button', { name: 'Cancel', exact: true }).first().click();
   const change = page.getByRole('button', { name: 'Change Test Commander', exact: true });
   await expect(change).toBeVisible();

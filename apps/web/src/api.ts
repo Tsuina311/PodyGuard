@@ -42,11 +42,7 @@ import {
 import { resolveApiUrl } from './api-base';
 import { readStored, removeStored, writeStored } from './device-storage';
 import i18n from './i18n';
-import type {
-  CommanderArtwork,
-  CommanderCandidate,
-  CommanderSelection,
-} from './scryfall';
+import type { CommanderSelection } from './scryfall';
 import type { FeedbackPayload } from './feedback/types';
 
 type DeckDraft = {
@@ -261,27 +257,6 @@ export function setDecks(
 export function searchCardText(query: string) {
   return request<{ cards: import('@podyguard/shared').CardText[] }>(
     `/scryfall/card-text?${new URLSearchParams({ q: query })}`,
-  );
-}
-
-export function searchCommanders(
-  query: string,
-  partnerFor?: string,
-  profile: 'commander' | 'duel-commander' | 'brawl' = 'commander',
-) {
-  const params = new URLSearchParams({ q: query, profile });
-  if (partnerFor) {
-    params.set('pairedWith', partnerFor);
-  }
-  return request<{ cards: CommanderCandidate[] }>(
-    `/scryfall/commanders?${params.toString()}`,
-  ).then(({ cards }) => ({ commanders: cards }));
-}
-
-export function listCommanderArtwork(oracleId: string, name: string) {
-  const params = new URLSearchParams({ oracleId, name });
-  return request<{ artwork: CommanderArtwork[] }>(
-    `/scryfall/artwork?${params.toString()}`,
   );
 }
 

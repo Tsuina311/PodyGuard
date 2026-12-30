@@ -1,3 +1,4 @@
+import { stubScryfall } from './scryfall';
 import { expect, test, type Page } from './fixtures';
 import { createConstructedEvent, prepareApp } from './helpers';
 
@@ -43,13 +44,7 @@ for (const variant of variants) {
     const { group, guest, headers } = await fixture(page, `${variant.label} ${info.retry}-${info.repeatEachIndex}`);
     const primary = { oracleId: 'pair-alpha', cardId: 'pair-alpha', name: 'Pair Alpha', artCropUri: art,
       typeLine: variant.type, oracleText: variant.text, keywords: variant.keywords };
-    let pairedSearch = false;
-    await page.route('**/api/scryfall/commanders?**', route => {
-      const pairedWith = new URL(route.request().url()).searchParams.get('pairedWith');
-      if (pairedWith) { expect(pairedWith).toBe(primary.cardId); pairedSearch = true; }
-      return route.fulfill({ json: { cards: pairedWith ? [secondary] : [primary] } });
-    });
-    await page.route('**/api/scryfall/artwork?**', route => route.fulfill({ json: { artwork: [] } }));
+    const queries = await stubScryfall(page, [primary], { primary, secondary });
     await page.goto(`/#/playgroups/${group.id}`);
     await page.getByRole('button', { name: 'Share, decks & edit', exact: true }).click();
     await select(page, 'Search Scryfall Commander', primary.name);
@@ -59,7 +54,7 @@ for (const variant of variants) {
     const saved = await savedPromise;
     expect(saved.ok()).toBe(true);
     expect(saved.request().postDataJSON().commanders.map((card: { name: string }) => card.name)).toEqual([primary.name, secondary.name]);
-    expect(pairedSearch).toBe(true);
+    expect(queries.find(q => q.startsWith(secondary.name))).toMatch(/legal:commander .+/);
     const pairLabel = `${primary.name} + ${secondary.name}`;
     await expect(page.getByText(pairLabel, { exact: true }).first()).toBeVisible();
     await page.reload();
@@ -116,8 +111,7 @@ test('an existing saved Commander gains a partner without replacing the deck, an
   const original = await page.request.post(`/api/playgroups/${group.id}/guests/${guest.id}/decks`, { headers,
     data: { commanderName: primary.name, commanders: [primary], bracket: 3, preferred: true } });
   const originalDeck = (await original.json()).deck;
-  await page.route('**/api/scryfall/commanders?**', route => route.fulfill({ json: { cards: new URL(route.request().url()).searchParams.has('pairedWith') ? [secondary] : [solo] } }));
-  await page.route('**/api/scryfall/artwork?**', route => route.fulfill({ json: { artwork: [] } }));
+  await stubScryfall(page, [solo], { primary, secondary });
   await page.goto(`/#/playgroups/${group.id}`);
   await page.getByRole('button', { name: 'Share, decks & edit', exact: true }).click();
   await page.getByRole('button', { name: 'Edit commanders', exact: true }).click();

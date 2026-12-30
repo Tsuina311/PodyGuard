@@ -1,3 +1,4 @@
+import { stubScryfall } from './scryfall';
 import { expect, test } from './fixtures';
 import { openQuickPlaySetup } from './helpers';
 
@@ -7,8 +8,7 @@ test('a four-player landscape game faces each player and keeps controls correct 
   const card = { oracleId: 'orientation-giada', cardId: 'orientation-giada', name: 'Giada, Font of Hope',
     typeLine: 'Legendary Creature — Angel', oracleText: 'Flying, vigilance', keywords: ['Flying', 'Vigilance'],
     artCropUri: 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400"><defs><linearGradient id="a"><stop stop-color="#113552"/><stop offset="1" stop-color="#806538"/></linearGradient></defs><rect width="600" height="400" fill="url(#a)"/><path d="M50 350L300 50L550 350" fill="none" stroke="#ddd" stroke-opacity=".35" stroke-width="12"/></svg>') };
-  await page.route('**/api/scryfall/commanders?**', route => route.fulfill({ json: { cards: [card] } }));
-  await page.route('**/api/scryfall/artwork?**', route => route.fulfill({ json: { artwork: [] } }));
+  await stubScryfall(page, [card]);
   await openQuickPlaySetup(page, { baseModeLabel: 'Multiplayer', commanderRules: true });
   for (const [index, name] of ['Ada', 'Bea', 'Cam', 'Dee'].entries()) {
     await page.getByLabel(`Player ${index + 1}`, { exact: true }).fill(name);

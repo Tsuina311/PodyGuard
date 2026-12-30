@@ -1,104 +1,104 @@
 # Graph Report - PodyGuard  (2026-12-30)
 
 ## Corpus Check
-- 653 files · ~716,640 words
+- 655 files · ~716,826 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 11 file(s) not represented in the graph (top: (none) 8, .example 1, .webmanifest 1)
 
 ## Summary
-- 7481 nodes · 21853 edges · 323 communities (252 shown, 71 thin omitted)
-- Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 866 edges (avg confidence: 0.85)
+- 7487 nodes · 21872 edges · 341 communities (269 shown, 72 thin omitted)
+- Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 869 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `9bc99640`
+- Built from commit: `69009872`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
 - yarn-3.8.1.cjs
-- EventStore
+- event-service.ts
 - JoinPage.tsx
-- HomePage.tsx
+- readStored
 - getDb
-- HostPage.tsx
+- Button
 - src/api.ts
 - postgres-event-store.ts
-- simulation/src/index.ts
-- Button
+- src/metrics.ts
+- GameNights.tsx
 - ref_vitest
-- cx
-- event-service.ts
+- CommanderPicker.tsx
+- InvalidEventInputError
 - wait-cause.ts
-- create-identity-boundary.ts
+- identity/index.ts
 - MemoryEventStore
 - SPEC.md
 - tracker/engine.ts
-- local-limited.ts
-- strategy.ts
-- client.ts
-- src/engine.ts
 - shared/src/index.ts
+- strategy.ts
+- event-tracker/routes.ts
+- src/engine.ts
+- rounds.ts
 - Tfe
 - EventService
 - cde
 - display-service.ts
 - cli.ts
-- event-store.ts
+- StoredGameRecord
 - TrackerView.tsx
 - TrackerView
 - dependencies
 - kfe
 - game-nights/store.ts
-- table-layout.ts
-- i18n/index.ts
+- react-i18next
+- duel-positions.test.tsx
 - App.tsx
-- portrait-art.ts
+- GameHistoryList.tsx
 - i
 - StoredDisplaySession
 - web/package.json
-- card-text-cache.ts
+- EventTrackerSession
 - fetch
-- src/metrics.ts
-- Ji
-- ref_node_crypto
+- scarcity-seat-loss-sweep.ts
+- react-router-dom
+- link-transfer/service.ts
 - tournament.ts
 - join-url.ts
-- .getMetrics
-- DisplayLivePage.tsx
-- PlayerDialog.tsx
+- EventStore
+- RoundHostPanel.tsx
+- cx
 - steps
-- scryfall-client.ts
+- PublicEvent
 - scripts
-- mapToBase
+- lockPromise
 - Ir
 - steps
 - sde
 - scripts
-- opportunity-grace-sweep.ts
-- run-check.mjs
-- as
-- RulesAssistantFrame.tsx
+- CommanderBracketPicker.tsx
+- HomePage.tsx
+- benchmark.ts
+- routes/scryfall.ts
 - publish-release-versions.mjs
 - gt
-- server/package.json
+- ci-reporter.ts
 - makeLibzipError
 - ArtworkQuiz.tsx
 - DungeonTracker.tsx
 - src/treachery.ts
-- grace-sweep.ts
-- setTimeout
+- n
+- fr
 - feedback/validation.ts
-- MythicStatsPaste.tsx
-- fixtures.ts
+- request
+- helpers.ts
 - steps
-- package.json
+- event-screens.smoke.test.tsx
 - compare.ts
 - Nr
 - Matchmaking Testing Strategy
 - matching/package.json
-- scenario.ts
-- resolveFilename
+- simulation/src/index.ts
+- makeCallSync
 - finalizeInstall
 - Mt
 - search.ts
@@ -112,26 +112,26 @@
 - run
 - ur
 - create-matches.ts
-- PublicEvent
+- src/challenges.ts
 - B9
 - emit
 - s
 - e
 - r
 - DiceToolsSheet.tsx
-- vite.config.ts
-- MagicRulesSheet.tsx
+- src/scryfall-client.ts
+- LanguageSwitcher.tsx
 - a
 - render
 - use-speech-recognition.ts
-- ci-reporter.ts
+- server/package.json
 - alert
-- Tze
+- catalog.ts
 - initialize
 - reportInfo
-- helpers.ts
-- duel-positions.test.tsx
-- benchmark.ts
+- Synchronized ROUND mode
+- run-check.mjs
+- artifacts.ts
 - constructor
 - _e
 - shared/package.json
@@ -148,28 +148,28 @@
 - _filter
 - t
 - translate-locales.mjs
-- prepareApp
+- searchRules
 - execute
-- load
-- makeCallback
+- Tt
+- mapToBase
 - ServerWakeScreen.tsx
-- catalog.ts
+- .end
 - compilerOptions
 - read
-- closeSync
+- EventTrackerStore
 - test
-- dev-phone.mjs
-- scripts
-- archenemy.ts
-- JoinCodeConflictError
+- vite.config.ts
+- Or
+- SchemeSheet.tsx
+- plan-pods.ts
 - Public Event Display / TV Mode
 - isDisabled
-- p
+- h
 - curate-artwork-quiz.mjs
 - resolveEverything
 - transform
 - kEe
-- Ot
+- .on
 - S4
 - google-auth.ts
 - ArtworkQuiz.test.tsx
@@ -183,113 +183,134 @@
 - pa
 - nC
 - compilerOptions
-- DEVELOPER_TESTING.md
+- Developer checks and demo
 - oracle.test.ts
-- .on
-- compile
+- makeInterval
+- MythicStatsPaste.tsx
 - _Ie
-- m1
+- scripts
 - ec
 - Props
-- rBe
+- fde
 - PodyGuard
 - close
-- migrate.ts
-- un
-- first-player-reveal.test.ts
 - install
+- un
+- Kv
+- Qa
 - dC
 - utimesSync
-- emperor.test.ts
+- answerLocale
 - AGENTS.md
-- R6
+- StoredParticipant
 - star.ts
 - use-controls-dismiss.test.ts
 - Orchestration paths
 - Limited events
 - .push
-- Fze
+- Mulberry32
 - a
-- dotenv
-- Bl
+- aq
+- cge
 - compilerOptions
-- Developer checks and demo
+- no
 - src/mythic-history.ts
 - tsconfig.e2e.json
 - toChoices
-- @fastify/cors
+- table-authority.ts
 - jbe
-- gx
+- VW
 - _cast
 - add
-- Yp
-- getLocatorPath
+- setTimeout
+- fetchPackageFromCache
 - reportValue
-- scripts
-- sandbox-commanders.ts
+- migrate.ts
+- get
 - matchMedia
-- plan-pods.ts
-- assassin.ts
-- Better game nights
+- p
+- dce
+- Yp
 - release-version.yml
 - matching/tsconfig.json
 - shared/tsconfig.json
 - simulation/tsconfig.json
-- generate-artwork-quiz.mjs
+- Yr
 - 37. Commander game tracker MVP
 - l9e
-- no
-- cge
+- scripts
+- sandbox-commanders.ts
 - pS
 - DA
 - ry
-- Kv
+- emperor.test.ts
 - getSession
-- Oze
-- Gce
-- Q6e
-- Release version
+- Tze
+- matchMedia
+- completionLabel
+- once
+- dotenv
+- Bl
 - FK
-- [rN]
 - _getEntry
+- choices
+- [rN]
+- ze
+- isEnabled
 - tq
+- Ji
 - tsconfig.base.json
 - ControllerSession
+- rC
+- BP
 - Table devices and companion phones
 - Physical tables and game areas
 - UI work handoff
-- origin-outage.ts
+- concat
+- c5e
+- ReadyParticipant
 - abe
 - vK
 - aI
 - pW
+- @fastify/cors
+- so
 - _getDefault
 - matches
 - ERe
-- e
 - hhe
-- Nq
+- Ml
+- sVe
 - s6e
 - Pie
 - vite-env.d.ts
-- direct-play-transfer.spec.ts
+- Props
 - Y$
 - addRest
-- aTe
+- use-idle-dismiss.test.ts
+- ip
 - compare
+- GoogleIdentity
 - Cx
-- once
+- Props
+- _9e
 - encodeBody
+- submit
+- aTe
 - getWorkspaceByCwd
 - hasDependency
 - HS
 - supports
+- _fillStorage
+- hq
 - RT
 - toFastProperties
 - counter-art/README.md
 - cloud-handoff-check.md
 - COMPETITOR_REVIEW.md
+- ._transform
 - activatePlugin
+- Ece
 - attachExternalDependents
 - _be
 - bke
@@ -331,7 +352,7 @@
 5. `TrackerView()` - 126 edges
 6. `cx()` - 126 edges
 7. `i()` - 115 edges
-8. `request()` - 110 edges
+8. `request()` - 108 edges
 9. `EventStore` - 103 edges
 10. `react` - 103 edges
 
@@ -350,67 +371,67 @@
 ## Import Cycles
 - None detected.
 
-## Communities (323 total, 71 thin omitted)
+## Communities (341 total, 72 thin omitted)
 
-### Community 1 - "EventStore"
+### Community 1 - "event-service.ts"
 Cohesion: 0.03
-Nodes (80): DuplicateGuestNameError, EventStore, GuestProfileNotFoundError, PlaygroupForbiddenError, PlaygroupNotFoundError, SavedDeckNotFoundError, acceptClaim(), ClaimRequest (+72 more)
+Nodes (98): AddTablesInput, compareLimitedQueueOrder(), CreateEventResult, EventServiceOptions, extendLimitedGameWinners(), gameWinnersFromTotals(), HostUnlockResult, JoinEventOptions (+90 more)
 
 ### Community 2 - "JoinPage.tsx"
-Cohesion: 0.04
-Nodes (126): chooseGameTracker(), completeChallenge(), getEvent(), getJoinGuestDecks(), getJoinSuggestions(), getMe(), getMyTreacheryRole(), HOST_KEY() (+118 more)
+Cohesion: 0.06
+Nodes (91): ApiError, chooseGameTracker(), completeChallenge(), getEvent(), getJoinGuestDecks(), getJoinSuggestions(), getMe(), getMyTreacheryRole() (+83 more)
 
-### Community 3 - "HomePage.tsx"
-Cohesion: 0.04
-Nodes (136): ActiveMatchDetails, activeMatchDetails(), activeMatchPath(), cancelLocalMatch(), forgetActiveMatch(), rememberActiveMatch(), createEvent(), listMyPlaygroups() (+128 more)
+### Community 3 - "readStored"
+Cohesion: 0.05
+Nodes (94): ActiveMatchDetails, activeMatchDetails(), activeMatchPath(), cancelLocalMatch(), forgetActiveMatch(), rememberActiveMatch(), loadAccountSession(), loadDisplaySessionId() (+86 more)
 
 ### Community 4 - "getDb"
 Cohesion: 0.04
-Nodes (33): getDb(), AccountPatch, NewStoredChallengeCompletion, NewStoredSavedDeckProfile, StoredChallengeCompletion, StoredCompletedGame, StoredParticipant, StoredPlaygroup (+25 more)
+Nodes (25): getDb(), withDbTransaction(), { root, transactions }, PostgresEventTrackerStore, NewStoredSavedDeckProfile, SavedDeckNotFoundError, StoredSavedDeckProfile, StoredTable (+17 more)
 
-### Community 5 - "HostPage.tsx"
-Cohesion: 0.04
-Nodes (98): addTables(), approveDisplay(), cancelDisplayAnnouncement(), cancelEvent(), cancelTable(), clearHostToken(), createDisplayAnnouncement(), fillTablesWithBots() (+90 more)
+### Community 5 - "Button"
+Cohesion: 0.03
+Nodes (120): approveDisplay(), beginDisplayPairing(), cancelDisplayAnnouncement(), cancelEvent(), cancelTable(), claimDisplayToken(), clearHostToken(), createDisplayAnnouncement() (+112 more)
 
 ### Community 6 - "src/api.ts"
 Cohesion: 0.06
-Nodes (82): acknowledgeLimitedPhase(), addLimitedFakePlayers(), advanceLimitedFakes(), advanceLimitedPhase(), assignLimitedTables(), cancelLimitedSession(), claimLimitedSeat(), completeLimitedSession() (+74 more)
+Nodes (78): acknowledgeLimitedPhase(), addLimitedFakePlayers(), advanceLimitedFakes(), advanceLimitedPhase(), assignLimitedTables(), cancelLimitedSession(), claimLimitedSeat(), completeLimitedSession() (+70 more)
 
 ### Community 7 - "postgres-event-store.ts"
 Cohesion: 0.04
-Nodes (62): authChallenges, challengeCompletions, challengePackVersions, deckOptions, displayModeEnum, displaySessionStatusEnum, draftSeats, eventCreationKeys (+54 more)
+Nodes (64): checkDatabaseConnection(), Db, getPool(), transactionContext, authChallenges, challengeCompletions, challengePackVersions, deckOptions (+56 more)
 
-### Community 8 - "simulation/src/index.ts"
+### Community 8 - "src/metrics.ts"
 Cohesion: 0.04
-Nodes (86): PAIRWISE_CANDIDATE_PLAN_CEILING, PAIRWISE_REPLAY_SEEDS, PAIRWISE_SWEEP_PATH, PairwiseMetricSet, PairwiseSeedReplay, PairwiseSweepCandidate, PairwiseSweepResult, replay() (+78 more)
+Nodes (83): addOpponent(), calculateEventMetrics(), calculateMetrics, calculateOpponentMetrics(), countReason(), DEFAULT_WAIT_THRESHOLDS, DistributionMetrics, distributionMetrics() (+75 more)
 
-### Community 9 - "Button"
-Cohesion: 0.04
-Nodes (88): ApiError, getGoogleSignInConfiguration(), saveChallengePack(), savePreviousResults(), signInWithGoogle(), blankChallenge(), ChallengeEditor(), ChallengePackEditor() (+80 more)
+### Community 9 - "GameNights.tsx"
+Cohesion: 0.09
+Nodes (39): Agreement(), auth(), cancelNight(), createNight(), getNight(), listNights(), rsvpNight(), startNight() (+31 more)
 
 ### Community 10 - "ref_vitest"
 Cohesion: 0.04
-Nodes (48): buildApp(), BuildAppOptions, closeDatabase(), buildTestApp(), setup(), buildTestApp(), fixture(), ATRAXA (+40 more)
+Nodes (51): buildApp(), BuildAppOptions, config, participantSessionSecret, serverRoot, closeDatabase(), buildTestApp(), setup() (+43 more)
 
-### Community 11 - "cx"
-Cohesion: 0.03
-Nodes (118): AccountPage(), onAddGuest(), onCreatePlaygroup(), onDeleteAccount(), onSaveAccountName(), onSignOut(), PersonalHistory(), PlaygroupDetailSection() (+110 more)
+### Community 11 - "CommanderPicker.tsx"
+Cohesion: 0.14
+Nodes (18): cachedCommanders(), Entry, read(), rememberCommander(), CommanderPairPicker(), catalogue, CommanderPicker(), chooseArt() (+10 more)
 
-### Community 12 - "event-service.ts"
-Cohesion: 0.04
-Nodes (106): FIRST_NAMES, nextBotName(), shuffled(), AddTablesInput, assignmentMap(), compareLimitedQueueOrder(), compareReadyOrder(), CreateEventInput (+98 more)
+### Community 12 - "InvalidEventInputError"
+Cohesion: 0.05
+Nodes (77): CreateEventInput, normalizeLimitedModeConfigs(), parseTournamentFormat(), parseTournamentOptions(), resolveAllowFivePods(), resolveAllowThreePods(), resolveTableLabels(), InvalidHostPinError (+69 more)
 
 ### Community 13 - "wait-cause.ts"
-Cohesion: 0.06
-Nodes (48): DEFAULT_ARTIFACT_DIRECTORY, SIMULATION_ENGINE_VERSION, MetricWaitCauseSeconds, addWaitCauseSeconds(), classifyWaitCause(), compatibleReady(), ConnectorLockoutEvent, EMPTY_WAIT_CAUSE_SECONDS (+40 more)
+Cohesion: 0.07
+Nodes (41): MetricWaitCauseSeconds, nearestRankPercentile(), p95NearestRank(), addWaitCauseSeconds(), classifyWaitCause(), compatibleReady(), ConnectorLockoutEvent, EMPTY_WAIT_CAUSE_SECONDS (+33 more)
 
-### Community 14 - "create-identity-boundary.ts"
+### Community 14 - "identity/index.ts"
 Cohesion: 0.05
-Nodes (39): AuthorizationService, BackendAuthorizationService, EventManagementForbiddenError, AccountSession, AccountSessionService, HmacAccountSessionService, safeEqualB64(), TokenPayload (+31 more)
+Nodes (37): AuthorizationService, BackendAuthorizationService, EventManagementForbiddenError, AccountSession, AccountSessionService, HmacAccountSessionService, safeEqualB64(), TokenPayload (+29 more)
 
 ### Community 15 - "MemoryEventStore"
 Cohesion: 0.03
-Nodes (28): CompletePodInput, EventCreationClaim, LimitedPersistenceConflictError, LimitedSessionPhasePatch, NewStoredDeck, NewStoredEvent, NewStoredLimitedRound, NewStoredLimitedSession (+20 more)
+Nodes (47): AccountPatch, CompletePodInput, EventCreationClaim, FinalizeLimitedMatchResultInput, GuestClaim, GuestProfileNotFoundError, JoinCodeConflictError, LimitedPersistenceConflictError (+39 more)
 
 ### Community 16 - "SPEC.md"
 Cohesion: 0.02
@@ -418,59 +439,59 @@ Nodes (84): 10. Realtime, 11. Connection lifecycle and cost efficiency, 12. Inte
 
 ### Community 17 - "tracker/engine.ts"
 Cohesion: 0.05
-Nodes (74): detectAutomaticChallenges(), DetectedChallenge, detectedConfirmation(), seat(), activeLossCauses(), applyTrackerAction(), ARCHENEMY_STARTING_LIFE, causeKey() (+66 more)
+Nodes (83): i18next@^26.4.0, assassinTargets(), dealAssassinContracts(), detectAutomaticChallenges(), DetectedChallenge, detectedConfirmation(), seat(), activeLossCauses() (+75 more)
 
-### Community 18 - "local-limited.ts"
-Cohesion: 0.07
-Nodes (60): cancelLocalLimitedSession(), clearLocalLimitedSession(), completeLocalLimitedSession(), finishLocalDraft(), launchLocalLimitedSession(), loadLocalLimitedSession(), LocalLimitedConfig, LocalLimitedSession (+52 more)
+### Community 18 - "shared/src/index.ts"
+Cohesion: 0.03
+Nodes (108): DisplayActivityPod, buildGameDurationHint(), create(), generateJoinCode(), host, bindingFromNeonAuthAccount(), toHostIdentity(), createLimitedSession() (+100 more)
 
 ### Community 19 - "strategy.ts"
 Cohesion: 0.03
-Nodes (107): Production matching boundary, createMatchesWithForcedPools(), AvailableTable, MatchHistory, MatchOptions, ReadyParticipant, AdapterParticipant, participant() (+99 more)
+Nodes (100): createMatchesWithForcedPools(), computeFlexDelta(), AdapterParticipant, participant(), people(), match(), sweepGraceSeconds, participant() (+92 more)
 
-### Community 20 - "client.ts"
-Cohesion: 0.05
-Nodes (25): config, participantSessionSecret, serverRoot, checkDatabaseConnection(), Db, getPool(), transactionContext, withDbTransaction() (+17 more)
+### Community 20 - "event-tracker/routes.ts"
+Cohesion: 0.19
+Nodes (22): device(), eventTrackerContext(), eventTrackerRoutes(), present(), sameRoster(), trackerContextKey(), TrackerRow, clean() (+14 more)
 
 ### Community 21 - "src/engine.ts"
-Cohesion: 0.07
-Nodes (28): ActiveGame, clamp(), DebugTimelineEntry, EngineEvent, eventDetail(), hashSeed(), ParticipantState, ParticipantStatus (+20 more)
+Cohesion: 0.06
+Nodes (31): ActiveGame, clamp(), DebugTimelineEntry, EngineEvent, eventDetail(), hashSeed(), ParticipantState, ParticipantStatus (+23 more)
 
-### Community 22 - "shared/src/index.ts"
-Cohesion: 0.03
-Nodes (140): buildGameDurationHint(), appendRoundAudit(), assertRollingMatchAllowed(), assertRoundsOperationMode(), cloneRoundState(), coerceTablePreference(), completeCurrentRound(), correctPriorAssignmentResult() (+132 more)
+### Community 22 - "rounds.ts"
+Cohesion: 0.04
+Nodes (108): projectCurrentRound(), roundTableOwners(), appendRoundAudit(), assertRollingMatchAllowed(), assertRoundsOperationMode(), cloneRoundState(), coerceTablePreference(), completeCurrentRound() (+100 more)
 
 ### Community 23 - "Tfe"
-Cohesion: 0.06
-Nodes (80): Ae(), AK(), E(), CA(), fS(), getTransformer(), gg(), IA() (+72 more)
+Cohesion: 0.07
+Nodes (72): Ae(), gg(), IA(), $l(), Nn(), O0(), d(), m() (+64 more)
 
 ### Community 24 - "EventService"
-Cohesion: 0.06
-Nodes (34): decksMap(), EventService, playingStartedAtForTable(), podStatusForTable(), poolIdForTable(), requireEnabledLimitedConfig(), requireLimitedConfig(), requireLimitedMatch() (+26 more)
+Cohesion: 0.07
+Nodes (34): assignmentMap(), decksMap(), EventService, LimitedSessionNotFoundError, playingStartedAtForTable(), podStatusForTable(), poolIdForTable(), publicTreacheryIdentity() (+26 more)
 
 ### Community 25 - "cde"
-Cohesion: 0.11
-Nodes (41): cde(), BA(), Bo(), Ca(), Cg(), da(), Dp(), Eg() (+33 more)
+Cohesion: 0.12
+Nodes (39): cde(), BA(), Bo(), Ca(), Cg(), da(), Dp(), Eg() (+31 more)
 
 ### Community 26 - "display-service.ts"
-Cohesion: 0.06
-Nodes (39): clampDuration(), DisplayNotFoundError, DisplayPairingExpiredError, DisplayPairingInvalidError, DisplayPairingRateLimitedError, DisplayService, DisplayUnauthorizedError, formatPairingCode() (+31 more)
+Cohesion: 0.05
+Nodes (36): clampDuration(), DisplayNotFoundError, DisplayPairingExpiredError, DisplayPairingInvalidError, DisplayPairingRateLimitedError, DisplayService, DisplayUnauthorizedError, formatPairingCode() (+28 more)
 
 ### Community 27 - "cli.ts"
-Cohesion: 0.07
-Nodes (68): __dirname, en, enPath, LANGUAGE_NAMES, localesDir, NEW_LOCALES, ARTIFACT_SCHEMA_VERSION, artifactToCsv() (+60 more)
+Cohesion: 0.06
+Nodes (79): benchmarkSuite(), Arguments, artifactsAreEquivalent(), assertOnlyFlags(), benchmarkCommand(), booleanFlag(), compareCommand(), DEFAULT_BASELINE (+71 more)
 
-### Community 28 - "event-store.ts"
-Cohesion: 0.05
-Nodes (41): StoredAssignment, StoredCompletedSeat, StoredGameRecordParticipant, StoredLimitedMatch, StoredLimitedParticipant, UpsertStoredGameRecordInput, importMythicGames(), validGame() (+33 more)
+### Community 28 - "StoredGameRecord"
+Cohesion: 0.36
+Nodes (3): StoredGameRecord, UpsertStoredGameRecordInput, mapGameRecord()
 
 ### Community 29 - "TrackerView.tsx"
 Cohesion: 0.06
-Nodes (50): commanderDamageChipState(), useTrackerFullscreen(), enter(), exitOwnedFullscreen(), onClick(), neonLifeAppearance(), NeonLifeTotal(), boardGridStackClass() (+42 more)
+Nodes (54): AssassinTargetsSheet(), commanderDamageChipState(), planFirstPlayerReveal(), RevealHop, SEATS, useTrackerFullscreen(), enter(), exitOwnedFullscreen() (+46 more)
 
 ### Community 30 - "TrackerView"
 Cohesion: 0.08
-Nodes (49): seatColor(), treacheryLeaderId(), uniqueCompletedDungeonCount(), clearSeatLifeFlash(), fadeSeatLifeFlash(), noteSeatLifeFlash(), SeatLifeFlash, duelBoardFrameClass() (+41 more)
+Nodes (47): seatColor(), TableShareControls(), clearSeatLifeFlash(), fadeSeatLifeFlash(), noteSeatLifeFlash(), SeatLifeFlash, useLandscape(), duelBoardFrameClass() (+39 more)
 
 ### Community 31 - "dependencies"
 Cohesion: 0.12
@@ -481,92 +502,96 @@ Cohesion: 0.16
 Nodes (12): kfe(), A(), ce(), he(), ne(), Re(), se(), xe() (+4 more)
 
 ### Community 33 - "game-nights/store.ts"
-Cohesion: 0.09
-Nodes (11): gameNightRsvps, gameNights, GameNightBusyError, GameNightStore, MemoryGameNightStore, NewGameNight, PostgresGameNightStore, present() (+3 more)
+Cohesion: 0.10
+Nodes (9): gameNightRsvps, gameNights, GameNightBusyError, GameNightStore, MemoryGameNightStore, PostgresGameNightStore, present(), GameNight (+1 more)
 
-### Community 34 - "table-layout.ts"
+### Community 34 - "react-i18next"
+Cohesion: 0.08
+Nodes (34): currentScreenDestination(), destinationFromInput(), transferAppBase(), transferFromScan(), transferQrLink(), ReceiveLinkPanel(), poll(), start() (+26 more)
+
+### Community 35 - "duel-positions.test.tsx"
 Cohesion: 0.22
-Nodes (13): LimitedTablePlanner(), TablePlanner(), canSetSeats(), patch(), seatsOptions(), allocateTableGames(), defaultLimitedTablePlan(), limitedPlayingSeatBudget() (+5 more)
-
-### Community 35 - "i18n/index.ts"
-Cohesion: 0.11
-Nodes (10): localeModules, resources, storageAvailable, SEAT_COLORS, startMatch(), matchMedia(), SEAT_CONTROLS_HIDE_MS, useIdleDismiss() (+2 more)
+Nodes (9): board(), DUEL, face(), has(), POD, renderTracker(), seam(), tapRemove() (+1 more)
 
 ### Community 36 - "App.tsx"
-Cohesion: 0.04
-Nodes (78): AdminPage(), inspect(), load(), apiRoot(), resolveApiUrl(), beginDisplayPairing(), checkHealth(), claimDisplayToken() (+70 more)
+Cohesion: 0.05
+Nodes (61): AdminPage(), inspect(), load(), apiRoot(), resolveApiUrl(), checkHealth(), clearDisplayToken(), getAdminPlaygroup() (+53 more)
+
+### Community 37 - "GameHistoryList.tsx"
+Cohesion: 0.07
+Nodes (29): GameDetails(), GameHistoryRow(), GameMetadata(), GameSummary(), gameTime(), PlayerDetails(), ViewerResult(), Art (+21 more)
 
 ### Community 38 - "i"
-Cohesion: 0.06
-Nodes (45): _9e(), BAe(), bUe(), c2e(), create(), _createCacheableRequest(), [Ds](), eJe() (+37 more)
+Cohesion: 0.10
+Nodes (22): BAe(), _createCacheableRequest(), [Ds](), eJe(), find(), findIndex(), getLinkers(), getRecursiveWorkspaceDependencies() (+14 more)
 
 ### Community 39 - "StoredDisplaySession"
-Cohesion: 0.08
-Nodes (12): displayAnnouncements, displaySessions, DisplayStore, NewPendingDisplaySession, StoredDisplayAnnouncement, StoredDisplaySession, MemoryDisplayStore, idOf() (+4 more)
+Cohesion: 0.10
+Nodes (11): displayAnnouncements, displaySessions, NewPendingDisplaySession, StoredDisplayAnnouncement, StoredDisplaySession, MemoryDisplayStore, idOf(), mapAnnouncement() (+3 more)
 
 ### Community 40 - "web/package.json"
 Cohesion: 0.06
-Nodes (45): dependencies, i18next@^26.4.0, i18next-browser-languagedetector@^8.2.1, jsqr@^1.4.0, lucide-react@^1.33.0, @podyguard/shared@workspace:*, qrcode.react@^4.2.0, react@^19.0.0 (+37 more)
+Nodes (44): dependencies, i18next-browser-languagedetector@^8.2.1, jsqr@^1.4.0, lucide-react@^1.33.0, @podyguard/shared@workspace:*, qrcode.react@^4.2.0, react@^19.0.0, react-dom@^19.0.0 (+36 more)
 
-### Community 41 - "card-text-cache.ts"
-Cohesion: 0.28
-Nodes (11): searchCardText(), CARD_TEXT_CACHE_KEY, Entry, lookupCardText(), queryKey(), card, verifyCardTextCache(), CardTextSearch() (+3 more)
+### Community 41 - "EventTrackerSession"
+Cohesion: 0.57
+Nodes (8): EventTrackerSession(), accept(), get(), open(), persist(), poll(), submit(), transfer()
 
 ### Community 42 - "fetch"
+Cohesion: 0.07
+Nodes (37): _8e(), aze(), _b(), C4e(), cloneFromRemote(), downloadHosted(), E1(), ensureVirtualLink() (+29 more)
+
+### Community 43 - "scarcity-seat-loss-sweep.ts"
 Cohesion: 0.06
-Nodes (45): _8e(), aAe(), aze(), _b(), bindDescriptor(), cloneFromRemote(), downloadHosted(), ensureVirtualLink() (+37 more)
+Nodes (41): aggregateGraceSweepRecords(), podSize(), assertPositiveSafeInteger(), CountRate, countRate(), divide(), dominates(), duration() (+33 more)
 
-### Community 43 - "src/metrics.ts"
-Cohesion: 0.05
-Nodes (67): addOpponent(), calculateEventMetrics(), calculateMetrics, calculateOpponentMetrics(), countReason(), DEFAULT_WAIT_THRESHOLDS, DistributionMetrics, distributionMetrics() (+59 more)
+### Community 44 - "react-router-dom"
+Cohesion: 0.09
+Nodes (25): submitFeedback(), Context, FeedbackContextValue, FeedbackProvider(), feedbackRoute(), FeedbackModal(), onSubmit(), FeedbackContextDetails (+17 more)
 
-### Community 44 - "Ji"
-Cohesion: 0.12
-Nodes (12): ace(), BM(), c5e(), DI(), ice(), Ji(), l5e(), lce() (+4 more)
-
-### Community 45 - "ref_node_crypto"
-Cohesion: 0.06
-Nodes (23): linkTransfers, fastify, FastifyInstance, linkTransferRoutes(), token(), LinkTransferError, LinkTransferService, matches() (+15 more)
+### Community 45 - "link-transfer/service.ts"
+Cohesion: 0.07
+Nodes (21): fastify, FastifyInstance, linkTransferRoutes(), token(), LinkTransferError, LinkTransferService, matches(), LinkTransferStore (+13 more)
 
 ### Community 46 - "tournament.ts"
-Cohesion: 0.11
-Nodes (39): advanceElimination(), advanceSwiss(), assertFormat(), assertPodSize(), assertSeriesLength(), buildEliminationRound(), buildSwissRound(), cancelTournamentMatch() (+31 more)
+Cohesion: 0.12
+Nodes (38): advanceElimination(), advanceSwiss(), assertFormat(), assertPodSize(), assertSeriesLength(), buildEliminationRound(), buildSwissRound(), cancelTournamentMatch() (+30 more)
 
 ### Community 47 - "join-url.ts"
-Cohesion: 0.07
-Nodes (50): device(), eventTrackerContext(), eventTrackerRoutes(), present(), sameRoster(), trackerContextKey(), breadcrumbs, createDiagnosticId() (+42 more)
+Cohesion: 0.10
+Nodes (31): breadcrumbs, createDiagnosticId(), JoinBreadcrumb, JoinStage, listJoinBreadcrumbs(), randomHex(), resetJoinDiagnosticsForTests(), extractSearch() (+23 more)
 
-### Community 48 - ".getMetrics"
-Cohesion: 0.17
-Nodes (8): averageLimitedMetric(), clampRating(), summarizeLimitedMetric(), average(), computeEventMetrics(), summarize(), EventMetrics, PodRating
+### Community 48 - "EventStore"
+Cohesion: 0.04
+Nodes (10): averageLimitedMetric(), clampRating(), latestSharedGame(), summarizeLimitedMetric(), EventNotJoinableError, EventStore, DeckDraft, ChallengePack (+2 more)
 
-### Community 49 - "DisplayLivePage.tsx"
-Cohesion: 0.06
-Nodes (48): clearDisplayToken(), completeEventRound(), dropEventRoundParticipant(), generateEventRound(), getDisplayState(), loadDisplayToken(), markMissingEventRoundParticipant(), previewRepairEventRound() (+40 more)
+### Community 49 - "RoundHostPanel.tsx"
+Cohesion: 0.22
+Nodes (16): completeEventRound(), dropEventRoundParticipant(), generateEventRound(), markMissingEventRoundParticipant(), previewRepairEventRound(), publishEventRound(), repairEventRound(), resolveEventRoundStaleBasis() (+8 more)
 
-### Community 50 - "PlayerDialog.tsx"
-Cohesion: 0.12
-Nodes (18): react-dom@^19.0.0, boardFrameClass(), inBoardOverlayClass(), trackerOverlayClass(), CommanderDamageSeat(), Props, CommanderPickerDialog(), Props (+10 more)
+### Community 50 - "cx"
+Cohesion: 0.11
+Nodes (22): chair(), boardFrameClass(), inBoardOverlayClass(), trackerOverlayClass(), CommanderDamageSeat(), Props, TrackerPlayer, neonLifeAppearance() (+14 more)
 
 ### Community 51 - "steps"
 Cohesion: 0.05
 Nodes (40): permissions, uses, concurrency, cancel-in-progress, group, env, environment, needs (+32 more)
 
-### Community 52 - "scryfall-client.ts"
-Cohesion: 0.10
-Nodes (20): artworkUri(), ArtworkVariant, CacheEntry, combinedOracleText(), escapeSearchValue(), legalityTerms(), matchingFace(), normalizeCommander() (+12 more)
+### Community 52 - "PublicEvent"
+Cohesion: 0.09
+Nodes (12): FIRST_NAMES, nextBotName(), shuffled(), compareReadyOrder(), majorityPreferredPool(), privatePackId(), toPublicEvent(), DevToolsDisabledError (+4 more)
 
 ### Community 53 - "scripts"
 Cohesion: 0.05
 Nodes (39): scripts, benchmark:matching, build, check:push, check:quick, check:release, db:generate, db:migrate (+31 more)
 
-### Community 54 - "mapToBase"
-Cohesion: 0.14
-Nodes (30): chownSync(), copyFilePromise(), copyFileSync(), existsPromise(), existsSync(), findZip(), getFileSource(), getRealPath() (+22 more)
+### Community 54 - "lockPromise"
+Cohesion: 0.24
+Nodes (11): closePromise(), closeSync(), createReadStream(), createWriteStream(), lockPromise(), openPromise(), openSync(), readJsonPromise() (+3 more)
 
 ### Community 55 - "Ir"
-Cohesion: 0.07
-Nodes (27): BP(), CM(), dg(), dP(), EA(), Et(), fa(), hg() (+19 more)
+Cohesion: 0.14
+Nodes (13): dg(), Et(), Ir(), j(), kp(), Ll(), ME(), pg() (+5 more)
 
 ### Community 56 - "steps"
 Cohesion: 0.07
@@ -580,37 +605,37 @@ Nodes (30): ade(), eH(), G2(), [gh](), H2(), hH(), ide(), j2() (+22 more)
 Cohesion: 0.07
 Nodes (34): dependencies, @podyguard/matching@workspace:*, devDependencies, fast-check@^4.1.1, tsx@^4.23.12, @types/node@^22.13.10, typescript@^5.8.2, vitest@^3.0.8 (+26 more)
 
-### Community 59 - "opportunity-grace-sweep.ts"
-Cohesion: 0.09
-Nodes (26): runSimulation(), captureAnalysis(), CATASTROPHIC_SMALL_EVENT_SEEDS, CatastrophicSeedReplay, countRate(), dominates(), duration(), formatOpportunityGraceSweepReport() (+18 more)
+### Community 59 - "CommanderBracketPicker.tsx"
+Cohesion: 0.13
+Nodes (15): countPermanentFastMana(), GAME_CHANGER_GROUPS, gameChangerBracket(), questions, CardImages, cardNames, GameChangerGallery(), ScryfallCard (+7 more)
 
-### Community 60 - "run-check.mjs"
-Cohesion: 0.12
-Nodes (13): current, hooksPath, result, root, value, child, localNode, report (+5 more)
+### Community 60 - "HomePage.tsx"
+Cohesion: 0.05
+Nodes (103): createEvent(), listMyPlaygroups(), loadPreferredPlaygroupId(), saveHostToken(), savePreferredPlaygroupId(), Creation, forgetCreation(), readCreation() (+95 more)
 
-### Community 61 - "as"
-Cohesion: 0.16
-Nodes (15): as(), cK(), deleteEntry(), genTraversePromise(), Hp(), lstatPromise(), readdirPromise(), removePromise() (+7 more)
+### Community 61 - "benchmark.ts"
+Cohesion: 0.15
+Nodes (15): aggregateRecords(), BenchmarkNight, BenchmarkOptions, calculateImmediateRematches(), divide(), formatBenchmarkReport(), formatDuration(), formatNumber() (+7 more)
 
-### Community 62 - "RulesAssistantFrame.tsx"
-Cohesion: 0.36
-Nodes (5): ToolsPage(), MagicRulesLoading(), MagicRulesPanel(), MagicRulesSheet, RulesAssistantBoundary
+### Community 62 - "routes/scryfall.ts"
+Cohesion: 0.18
+Nodes (11): ErrorBody, errorBody(), parseSearchProfile(), scryfallRoutes(), ScryfallRoutesOptions, sendScryfallError(), stringQuery(), devScryfall() (+3 more)
 
 ### Community 63 - "publish-release-versions.mjs"
 Cohesion: 0.11
 Nodes (19): { bump, multiple }, message, { pull_request: pr }, api(), baselineIndex, checkpoint, commit, history (+11 more)
 
 ### Community 64 - "gt"
-Cohesion: 0.16
-Nodes (32): ac(), B2(), Bpe(), Dpe(), F2(), gt(), I2(), II() (+24 more)
+Cohesion: 0.13
+Nodes (36): ac(), B2(), Bpe(), Dpe(), F2(), Fpe(), gde(), gt() (+28 more)
 
-### Community 65 - "server/package.json"
-Cohesion: 0.19
-Nodes (13): devDependencies, socket.io-client@^4.8.3, @types/node@^22.13.10, typescript@^5.8.2, vitest@^3.0.8, socket.io-client, @types/node, typescript (+5 more)
+### Community 65 - "ci-reporter.ts"
+Cohesion: 0.15
+Nodes (8): BrowserFailure, fixture(), CiBrowserReporter, collectFailures(), escapeData(), escapeProperty(), failureAnnotation(), ReportTest
 
 ### Community 66 - "makeLibzipError"
 Cohesion: 0.19
-Nodes (18): allocateBuffer(), allocateSource(), allocateUnattachedSource(), chmodSync(), copySync(), getUnixMode(), hydrateDirectory(), makeLibzipError() (+10 more)
+Nodes (20): allocateBuffer(), allocateSource(), allocateUnattachedSource(), chmodSync(), copyFilePromise(), copyFileSync(), copySync(), existsPromise() (+12 more)
 
 ### Community 67 - "ArtworkQuiz.tsx"
 Cohesion: 0.17
@@ -618,47 +643,47 @@ Nodes (23): ArtworkQuiz(), answer(), nextRound(), skip(), ReviewCard(), answerPo
 
 ### Community 68 - "DungeonTracker.tsx"
 Cohesion: 0.11
-Nodes (20): assetUrl(), DUNGEON_COUNT, dungeonById(), DungeonDefinition, DungeonId, DungeonProgress, DungeonRoom, DUNGEONS (+12 more)
+Nodes (19): assetUrl(), DUNGEON_COUNT, dungeonById(), DungeonDefinition, DungeonId, DungeonProgress, DungeonRoom, DUNGEONS (+11 more)
 
 ### Community 69 - "src/treachery.ts"
-Cohesion: 0.09
-Nodes (29): dealSeatsEveryPlayer(), TrackerPlayer, dealTreacheryIdentities(), TreacheryDeal, TreacheryRolesSheet(), ASSASSIN_POD_SIZES, assignTreacheryIdentities(), assignTreacheryRoles() (+21 more)
+Cohesion: 0.10
+Nodes (27): dealSeatsEveryPlayer(), dealTreacheryIdentities(), TreacheryDeal, TreacheryRolesSheet(), roleColour, TreacheryRoleDialog(), assignTreacheryIdentities(), assignTreacheryRoles() (+19 more)
 
-### Community 70 - "grace-sweep.ts"
-Cohesion: 0.11
-Nodes (22): aggregateGraceSweepRecords(), podSize(), assertPositiveSafeInteger(), CountRate, countRate(), divide(), dominates(), duration() (+14 more)
+### Community 70 - "n"
+Cohesion: 0.13
+Nodes (16): bUe(), c2e(), create(), eye(), [F0](), g5e(), getZipPromise(), getZipSync() (+8 more)
 
-### Community 71 - "setTimeout"
-Cohesion: 0.08
-Nodes (36): AU(), d0e(), Dfe(), Ei(), fr(), ge(), get(), _getKeyPrefix() (+28 more)
+### Community 71 - "fr"
+Cohesion: 0.20
+Nodes (11): AU(), Dfe(), Ei(), fr(), ge(), Rfe(), RS(), ua() (+3 more)
 
 ### Community 72 - "feedback/validation.ts"
 Cohesion: 0.15
 Nodes (22): FeedbackUnavailableError, inline(), LABELS, markdownText(), TITLES, toIssue(), FEEDBACK_TYPES, FeedbackContext (+14 more)
 
-### Community 73 - "MythicStatsPaste.tsx"
-Cohesion: 0.20
-Nodes (16): removeMythicGames(), saveMythicTotals(), submitMythicGames(), MythicHistoryImport(), removeFiles(), review(), save(), submit() (+8 more)
+### Community 73 - "request"
+Cohesion: 0.05
+Nodes (78): AccountPage(), onAddGuest(), onCreatePlaygroup(), onDeleteAccount(), onSaveAccountName(), onSignOut(), PersonalHistory(), PlaygroupDetailSection() (+70 more)
 
-### Community 74 - "fixtures.ts"
-Cohesion: 0.21
-Nodes (6): test, openQuickPlaySetup(), expectRecoveredGame(), prepareOfflineGame(), startPortraitDuel(), @axe-core/playwright
+### Community 74 - "helpers.ts"
+Cohesion: 0.06
+Nodes (50): stubCommanderCatalogue(), encodePlayPayloadFromStoredConfig(), test, createConstructedEvent(), createLimitedEvent(), dismissWakeIfPresent(), joinAsPlayer(), markPlayerReady() (+42 more)
 
 ### Community 75 - "steps"
 Cohesion: 0.15
 Nodes (17): GH_TOKEN, jobs, publish, release-version, if, runs-on, steps, if (+9 more)
 
-### Community 76 - "package.json"
-Cohesion: 0.10
-Nodes (25): devDependencies, @axe-core/playwright@^4.14.0, husky@^9.1.7, playwright-core@1.63.0, @playwright/test@^1.55.0, tsx@^4.23.12, @types/node@^22.13.10, typescript@^5.8.2 (+17 more)
+### Community 76 - "event-screens.smoke.test.tsx"
+Cohesion: 0.26
+Nodes (16): defaultHostLimitedConfigs(), disabledLimitedConfigs(), eventHasLimitedQueues(), EventPlaySurface, eventPlaySurface(), limitedConfigsForEventCreate(), shouldShowConstructedHostMatching(), shouldShowConstructedPlayerJoin() (+8 more)
 
 ### Community 77 - "compare.ts"
-Cohesion: 0.15
-Nodes (23): BenchmarkMetricSummary, addRegressionWarnings(), ComparableArtifact, compareArtifacts(), ComparisonResult, duration(), emptySummary(), formatComparisonReport() (+15 more)
+Cohesion: 0.14
+Nodes (23): SimulationArtifact, BenchmarkMetricSummary, addRegressionWarnings(), ComparableArtifact, compareArtifacts(), ComparisonResult, duration(), emptySummary() (+15 more)
 
 ### Community 78 - "Nr"
-Cohesion: 0.10
-Nodes (17): _5e(), b5e(), Cce(), dce(), Ece(), H5e(), j5e(), Nr() (+9 more)
+Cohesion: 0.22
+Nodes (4): H5e(), j5e(), Nr(), P5e()
 
 ### Community 79 - "Matchmaking Testing Strategy"
 Cohesion: 0.08
@@ -668,25 +693,25 @@ Nodes (25): Architecture, Artifacts and baselines, Assignment and Flex, Commands
 Cohesion: 0.10
 Nodes (25): dependencies, @podyguard/shared@workspace:*, devDependencies, fast-check@^4.1.1, tsx@^4.19.3, @types/node@^22.13.10, typescript@^5.8.2, vitest@^3.0.8 (+17 more)
 
-### Community 81 - "scenario.ts"
-Cohesion: 0.12
-Nodes (20): scenario(), MetricGame, assertProbability(), createSeededRandom(), Mulberry32, mulberry32(), assertIntegerAtLeast(), assertNonNegativeInteger() (+12 more)
+### Community 81 - "simulation/src/index.ts"
+Cohesion: 0.06
+Nodes (68): DEFAULT_ARTIFACT_DIRECTORY, SIMULATION_ENGINE_VERSION, scenario(), ScheduledEvent, MetricGame, assertProbability(), dominates(), objectives() (+60 more)
 
-### Community 82 - "resolveFilename"
-Cohesion: 0.41
-Nodes (13): accessSync(), bo(), fstatSync(), isSymbolicLink(), lstatSync(), opendirSync(), prepareReadlink(), qs() (+5 more)
+### Community 82 - "makeCallSync"
+Cohesion: 0.17
+Nodes (28): accessSync(), as(), bo(), cK(), deleteEntry(), fstatSync(), gK(), Hp() (+20 more)
 
 ### Community 83 - "finalizeInstall"
-Cohesion: 0.12
-Nodes (22): attachInternalDependencies(), finalizeInstall(), finalizeInstallWithPnp(), findPackageLocation(), findPackageLocator(), getCustomDataKey(), getPackageInformation(), hM() (+14 more)
+Cohesion: 0.31
+Nodes (9): attachInternalDependencies(), finalizeInstall(), finalizeInstallWithPnp(), getPackageInformation(), isEsmEnabled(), locateNodeModules(), pge(), transformPnpSettings() (+1 more)
 
 ### Community 84 - "Mt"
 Cohesion: 0.09
 Nodes (5): Dme(), kme(), Mt(), pc(), xme()
 
 ### Community 85 - "search.ts"
-Cohesion: 0.09
-Nodes (40): pickLocalized(), editDistance(), normalizeQuery(), QUESTION_PREFIXES, QUESTION_TAILS, stripQuestion(), AMBIGUOUS, answerLocale() (+32 more)
+Cohesion: 0.12
+Nodes (18): CURATED_BY_ID, CURATED_RULES, POPULAR_RULE_IDS, rule(), pickLocalized(), AMBIGUOUS, CURATED_BY_NUMBER, ENGLISH_MARKERS (+10 more)
 
 ### Community 86 - "ExplodingSentence.tsx"
 Cohesion: 0.10
@@ -697,92 +722,96 @@ Cohesion: 0.19
 Nodes (17): SEED, SEED, createMatches(), checkMatchInvariants(), POOLS, mulberry32(), pickInt(), pickItem() (+9 more)
 
 ### Community 88 - "matching/src/index.ts"
-Cohesion: 0.12
-Nodes (27): boundedFlex(), CLEAN_FOUR_SPEND, computeFlexDelta(), FIVE_POD_FLEX, FLEX_CAP, FLEX_SCORE_WEIGHT, flexScore(), SECONDARY_POOL_FLEX (+19 more)
+Cohesion: 0.15
+Nodes (20): boundedFlex(), CLEAN_FOUR_SPEND, FIVE_POD_FLEX, FLEX_CAP, FLEX_SCORE_WEIGHT, flexScore(), SECONDARY_POOL_FLEX, THREE_POD_FLEX (+12 more)
 
 ### Community 89 - "Ct"
 Cohesion: 0.17
-Nodes (17): BV(), Ct(), DRe(), EV(), fetchEverything(), fRe(), getWorkspaceByLocator(), IV() (+9 more)
+Nodes (16): BV(), Ct(), DRe(), EV(), fetchEverything(), fRe(), IV(), kre() (+8 more)
 
 ### Community 90 - "oracle.ts"
-Cohesion: 0.23
-Nodes (14): eligiblePoolIds(), preferredPoolId(), buildPairHistory(), combinations(), walk(), deckIdForPool(), isBetter(), optimalMatches() (+6 more)
+Cohesion: 0.14
+Nodes (22): Production matching boundary, eligiblePoolIds(), InvariantIssue, preferredPoolId(), buildPairHistory(), combinations(), walk(), deckIdForPool() (+14 more)
 
 ### Community 91 - "age"
 Cohesion: 0.14
 Nodes (23): age(), _ageValue(), _allowsStoringAuthenticated(), _assertRequestHasHeaders(), _copyWithoutHopByHopHeaders(), date(), DD(), _hasExplicitExpiration() (+15 more)
 
 ### Community 92 - "o"
-Cohesion: 0.18
-Nodes (21): gle(), Ile(), ip(), o(), A(), B(), ce(), De() (+13 more)
+Cohesion: 0.22
+Nodes (18): Ile(), o(), A(), B(), ce(), De(), F(), H() (+10 more)
 
 ### Community 93 - "run"
 Cohesion: 0.20
 Nodes (14): cancel(), createWorker(), definitions(), error(), format(), getUsageByIndex(), getUsageByRegistration(), inc() (+6 more)
 
+### Community 94 - "ur"
+Cohesion: 0.26
+Nodes (3): getLimit(), getSpecial(), ur()
+
 ### Community 95 - "create-matches.ts"
 Cohesion: 0.22
 Nodes (20): Assignment, buildPairHistory(), byReadyAt(), canFullyPack(), choosePodSize(), combinations(), walk(), createMatchesWithAssignment() (+12 more)
 
-### Community 96 - "PublicEvent"
-Cohesion: 0.09
-Nodes (27): latestSharedGame(), privatePackId(), toPublicEvent(), Challenge, CHALLENGE_CATEGORIES, CHALLENGE_PRIMITIVE_TYPES, challengeById(), ChallengeDetectionMode (+19 more)
+### Community 96 - "src/challenges.ts"
+Cohesion: 0.15
+Nodes (21): Challenge, CHALLENGE_CATEGORIES, CHALLENGE_PRIMITIVE_TYPES, challengeById(), ChallengeDetectionMode, challengeInPack(), ChallengePrimitive, ChallengeRepeatRule (+13 more)
 
 ### Community 97 - "B9"
-Cohesion: 0.13
-Nodes (19): B9(), BB(), bde(), Bt(), cI(), ede(), Hc(), ht() (+11 more)
+Cohesion: 0.14
+Nodes (17): B9(), BB(), bde(), Bt(), cI(), ede(), Hc(), ht() (+9 more)
 
 ### Community 98 - "emit"
-Cohesion: 0.10
-Nodes (23): abort(), [Ah](), [Ao](), [D7](), [E7](), emit(), [EN](), [FF]() (+15 more)
+Cohesion: 0.11
+Nodes (23): abort(), [Ah](), [Ao](), [D7](), [E7](), emit(), [FF](), _final() (+15 more)
 
 ### Community 99 - "s"
-Cohesion: 0.08
-Nodes (28): aq(), ask(), [BN](), dH(), eP(), Fd(), firstHook(), iq() (+20 more)
+Cohesion: 0.13
+Nodes (17): ask(), [BN](), dH(), eP(), Fd(), firstHook(), jke(), Od() (+9 more)
 
 ### Community 100 - "e"
-Cohesion: 0.07
-Nodes (28): BGe(), cloneArr(), compact(), createCacheableRequest(), CUe(), dje(), Dqe(), e() (+20 more)
+Cohesion: 0.08
+Nodes (25): BGe(), cloneArr(), compact(), contains(), CUe(), difference(), dje(), Dqe() (+17 more)
 
 ### Community 101 - "r"
-Cohesion: 0.10
-Nodes (21): DKe(), Dwe(), eQe(), i(), first(), fKe(), fx(), isEmpty() (+13 more)
+Cohesion: 0.09
+Nodes (22): DKe(), Dwe(), eQe(), i(), first(), fKe(), fx(), isEmpty() (+14 more)
 
 ### Community 102 - "DiceToolsSheet.tsx"
 Cohesion: 0.15
 Nodes (15): AnimatedCoin(), AnimatedDie(), CoinFace, DiceToolsFocus, DiceToolsSheet(), DIE_SIDES, DieFace(), flipCoin() (+7 more)
 
-### Community 103 - "vite.config.ts"
-Cohesion: 0.14
-Nodes (10): ErrorBody, errorBody(), parseSearchProfile(), scryfallRoutes(), ScryfallRoutesOptions, sendScryfallError(), stringQuery(), devScryfall() (+2 more)
+### Community 103 - "src/scryfall-client.ts"
+Cohesion: 0.12
+Nodes (18): CardText, CardTextFace, artworkUri(), ArtworkVariant, CacheEntry, combinedOracleText(), escapeSearchValue(), legalityTerms() (+10 more)
 
-### Community 104 - "MagicRulesSheet.tsx"
-Cohesion: 0.13
-Nodes (19): AppLocale, isAppLocale(), localeFlag(), localeLabel(), resolveAppLocale(), SUPPORTED_LOCALES, CURATED_BY_ID, CURATED_RULES (+11 more)
+### Community 104 - "LanguageSwitcher.tsx"
+Cohesion: 0.17
+Nodes (13): AppLocale, isAppLocale(), localeFlag(), localeLabel(), resolveAppLocale(), SUPPORTED_LOCALES, CommanderPickerDialog(), Props (+5 more)
 
 ### Community 105 - "a"
-Cohesion: 0.12
-Nodes (17): a(), fIe(), gde(), j6e(), JUe(), kce(), nd(), nhe() (+9 more)
+Cohesion: 0.13
+Nodes (15): a(), fIe(), j6e(), JUe(), kce(), nd(), nhe(), p6e() (+7 more)
 
 ### Community 106 - "render"
-Cohesion: 0.15
-Nodes (17): altDown(), altUp(), completion(), cutForward(), cutLeft(), element(), footer(), _G() (+9 more)
+Cohesion: 0.18
+Nodes (11): altDown(), altUp(), completion(), cutForward(), cutLeft(), _G(), home(), last() (+3 more)
 
 ### Community 107 - "use-speech-recognition.ts"
 Cohesion: 0.21
 Nodes (17): errorCode(), resultIsFinal(), SpeechErrorCode, speechRecognitionConstructor(), SpeechRecognitionFactory, SpeechRecognitionLike, SpeechWindow, FakeRecognition (+9 more)
 
-### Community 108 - "ci-reporter.ts"
-Cohesion: 0.14
-Nodes (8): BrowserFailure, fixture(), CiBrowserReporter, collectFailures(), escapeData(), escapeProperty(), failureAnnotation(), ReportTest
+### Community 108 - "server/package.json"
+Cohesion: 0.19
+Nodes (13): devDependencies, socket.io-client@^4.8.3, @types/node@^22.13.10, typescript@^5.8.2, vitest@^3.0.8, socket.io-client, @types/node, typescript (+5 more)
 
 ### Community 109 - "alert"
-Cohesion: 0.16
-Nodes (24): alert(), append(), backward(), choices(), complete(), delete(), deleteForward(), disable() (+16 more)
+Cohesion: 0.19
+Nodes (21): alert(), append(), backward(), complete(), delete(), deleteForward(), disable(), dispatch() (+13 more)
 
-### Community 110 - "Tze"
-Cohesion: 0.28
-Nodes (9): cze(), Hze(), jze(), Kze(), lM(), Lze(), Rze(), Tze() (+1 more)
+### Community 110 - "catalog.ts"
+Cohesion: 0.24
+Nodes (11): CHILD_IDS, children, HEADING_COUNT, INDEXED_RULE_COUNT, INDEXED_RULES, OFFICIAL_RULES_URL, RULES_BY_ID, RULES_EFFECTIVE_DATE (+3 more)
 
 ### Community 111 - "initialize"
 Cohesion: 0.19
@@ -790,43 +819,43 @@ Nodes (14): cast(), getValue(), hint(), initialize(), isTrue(), isValid(), isVal
 
 ### Community 112 - "reportInfo"
 Cohesion: 0.11
-Nodes (35): clearProgress(), commit(), createStreamReporter(), finalize(), formatIndent(), formatName(), formatNameWithHyperlink(), formatPrefix() (+27 more)
+Nodes (34): clearProgress(), commit(), createStreamReporter(), finalize(), formatIndent(), formatName(), formatNameWithHyperlink(), formatPrefix() (+26 more)
 
-### Community 113 - "helpers.ts"
-Cohesion: 0.27
-Nodes (7): createConstructedEvent(), createLimitedEvent(), dismissWakeIfPresent(), joinAsPlayer(), markPlayerReady(), openHome(), pickConstructedMode()
+### Community 113 - "Synchronized ROUND mode"
+Cohesion: 0.18
+Nodes (14): Duel Swiss-like, Frozen rolling matcher, JSON debt, Lifecycle (host), Pod fairness (multiplayer / Commander), Product / sanctioned-event boundary, Stale pairing basis, Surgical repair (+6 more)
 
-### Community 114 - "duel-positions.test.tsx"
-Cohesion: 0.24
-Nodes (8): board(), DUEL, face(), has(), POD, seam(), tapRemove(), tokens()
-
-### Community 115 - "benchmark.ts"
+### Community 114 - "run-check.mjs"
 Cohesion: 0.14
-Nodes (15): aggregateRecords(), BenchmarkNight, BenchmarkOptions, calculateImmediateRematches(), divide(), formatBenchmarkReport(), formatDuration(), formatNumber() (+7 more)
+Nodes (11): current, hooksPath, result, root, value, child, localNode, report (+3 more)
+
+### Community 115 - "artifacts.ts"
+Cohesion: 0.08
+Nodes (32): __dirname, en, enPath, LANGUAGE_NAMES, localesDir, NEW_LOCALES, ARTIFACT_SCHEMA_VERSION, artifactToCsv() (+24 more)
 
 ### Community 116 - "constructor"
-Cohesion: 0.08
-Nodes (28): applyChanges(), constructor(), cursorHide(), cursorShow(), decode(), DR(), eD(), _fillStorage() (+20 more)
+Cohesion: 0.09
+Nodes (24): applyChanges(), constructor(), createCacheableRequest(), cursorHide(), cursorShow(), decode(), DR(), eD() (+16 more)
 
 ### Community 117 - "_e"
-Cohesion: 0.14
-Nodes (19): _e(), epe(), EZ(), getLimit(), getSpecial(), getSubprocessStreams(), Ho(), io() (+11 more)
+Cohesion: 0.16
+Nodes (17): { sockets, io }, _e(), epe(), EZ(), getSubprocessStreams(), Ho(), io(), IZ() (+9 more)
 
 ### Community 118 - "shared/package.json"
-Cohesion: 0.14
-Nodes (16): devDependencies, fast-check@^4.1.1, typescript@^5.8.2, vitest@^3.0.8, exports, fast-check, typescript, vitest (+8 more)
+Cohesion: 0.13
+Nodes (17): devDependencies, fast-check@^4.1.1, typescript@^5.8.2, vitest@^3.0.8, exports, ./scryfall, fast-check, typescript (+9 more)
 
 ### Community 119 - ".write"
-Cohesion: 0.08
-Nodes (27): a6e(), c6e(), ce(), [DF](), end(), flush(), gc(), h6e() (+19 more)
+Cohesion: 0.14
+Nodes (13): a6e(), c6e(), ce(), [DF](), gc(), h6e(), i6e(), [n0]() (+5 more)
 
 ### Community 120 - "clone"
 Cohesion: 0.12
 Nodes (17): clone(), describe(), label(), meta(), notOneOf(), notRequired(), nullable(), of() (+9 more)
 
 ### Community 121 - "la"
-Cohesion: 0.18
-Nodes (10): c1(), concat(), eVe(), hexDigest(), la(), match(), pickAlgorithm(), toJSON() (+2 more)
+Cohesion: 0.33
+Nodes (6): c1(), eVe(), hexDigest(), la(), match(), Z9e()
 
 ### Community 122 - "import-rules-index.mjs"
 Cohesion: 0.17
@@ -849,12 +878,12 @@ Cohesion: 0.12
 Nodes (15): generateValue, key, sync, value, services, autoDeployTrigger, buildCommand, envVars (+7 more)
 
 ### Community 127 - "i3"
-Cohesion: 0.25
-Nodes (8): a3(), eBe(), i3(), o3(), s3(), tBe(), _we(), Zwe()
+Cohesion: 0.13
+Nodes (16): a3(), eBe(), i3(), nbe(), o3(), rBe(), a(), o() (+8 more)
 
 ### Community 128 - "forEach"
-Cohesion: 0.12
-Nodes (19): assign(), assignNoOverwrite(), cLe(), cloneObj(), contains(), difference(), entries(), forEach() (+11 more)
+Cohesion: 0.15
+Nodes (16): assign(), assignNoOverwrite(), cLe(), cloneObj(), entries(), forEach(), groupBy(), has() (+8 more)
 
 ### Community 129 - "_filter"
 Cohesion: 0.13
@@ -862,35 +891,35 @@ Nodes (16): _createIndexRecord(), _filter(), _getEntryLevel(), getFilter(), _get
 
 ### Community 130 - "t"
 Cohesion: 0.10
-Nodes (22): addWorkspace(), Bk(), command(), commands(), _destroy(), _final(), flushHeaders(), gbe() (+14 more)
+Nodes (20): addWorkspace(), Bk(), command(), commands(), _destroy(), gbe(), gMe(), JIe() (+12 more)
 
 ### Community 131 - "translate-locales.mjs"
 Cohesion: 0.20
 Nodes (13): collectStrings(), __dirname, enPath, GOOGLE_LOCALE, localesDir, protectPlaceholders(), requested, restorePlaceholders() (+5 more)
 
-### Community 132 - "prepareApp"
-Cohesion: 0.17
-Nodes (7): stubCommanderCatalogue(), prepareApp(), fixture(), secondary, variants, phoneSession(), waitingScreen()
+### Community 132 - "searchRules"
+Cohesion: 0.19
+Nodes (13): bump(), displayTitle(), emptyResult(), extractRuleNumbers(), hitFromCurated(), hitFromIndex(), indexRelated(), longestPhrase() (+5 more)
 
 ### Community 133 - "execute"
 Cohesion: 0.05
 Nodes (42): a1(), AD(), B1(), cVe(), CW(), d1(), dae(), dVe() (+34 more)
 
-### Community 134 - "load"
-Cohesion: 0.32
-Nodes (8): ensureDependencyMeta(), ensurePeerDependencyMeta(), fI(), L8(), load(), loadFile(), loadFromText(), T8()
+### Community 134 - "Tt"
+Cohesion: 0.16
+Nodes (15): ensureDependencyMeta(), ensurePeerDependencyMeta(), exportTo(), fI(), getDependencyMeta(), hI(), L8(), load() (+7 more)
 
-### Community 135 - "makeCallback"
-Cohesion: 0.15
-Nodes (24): accessPromise(), chmodPromise(), chownPromise(), closePromise(), fchmodPromise(), fchmodSync(), fchownPromise(), fchownSync() (+16 more)
+### Community 135 - "mapToBase"
+Cohesion: 0.12
+Nodes (37): accessPromise(), chmodPromise(), chownPromise(), fchmodPromise(), fchownPromise(), findZip(), genTraversePromise(), getRealPath() (+29 more)
 
 ### Community 136 - "ServerWakeScreen.tsx"
 Cohesion: 0.21
 Nodes (8): PreparedQuiz, QuizBoundary, LETTER_MOTIONS, LetterMotion, randomLetterMotion(), ArtworkQuiz, loadQuiz(), ServerWakeScreen()
 
-### Community 137 - "catalog.ts"
-Cohesion: 0.24
-Nodes (11): CHILD_IDS, children, HEADING_COUNT, INDEXED_RULE_COUNT, INDEXED_RULES, OFFICIAL_RULES_URL, RULES_BY_ID, RULES_EFFECTIVE_DATE (+3 more)
+### Community 137 - ".end"
+Cohesion: 0.15
+Nodes (11): end(), flush(), [i7](), [Jc](), [n7](), [o7](), params(), [RF]() (+3 more)
 
 ### Community 138 - "compilerOptions"
 Cohesion: 0.14
@@ -900,61 +929,53 @@ Nodes (14): compilerOptions, esModuleInterop, forceConsistentCasingInFileNames, 
 Cohesion: 0.16
 Nodes (14): api(), _emitEntry(), _getReaderOptions(), _getRootDirectory(), _handleDirectory(), _handleEntry(), _handleError(), _handleQueue() (+6 more)
 
-### Community 140 - "closeSync"
-Cohesion: 0.28
-Nodes (9): closeSync(), createReadStream(), createWriteStream(), gK(), openPromise(), openSync(), readLines(), remapFd() (+1 more)
-
 ### Community 141 - "test"
 Cohesion: 0.15
 Nodes (14): defined(), integer(), isFalse(), length(), lessThan(), max(), min(), moreThan() (+6 more)
 
-### Community 142 - "dev-phone.mjs"
+### Community 142 - "vite.config.ts"
+Cohesion: 0.11
+Nodes (9): lan, repoRoot, children, lan, preferred, run(), shutdown(), withApi (+1 more)
+
+### Community 143 - "Or"
 Cohesion: 0.19
-Nodes (7): children, lan, preferred, run(), shutdown(), withApi, findFreeDevPort()
+Nodes (15): chownSync(), fchmodSync(), fchownSync(), fdToPath(), fstatPromise(), ftruncatePromise(), ftruncateSync(), Or() (+7 more)
 
-### Community 143 - "scripts"
-Cohesion: 0.22
-Nodes (9): scripts, build, db:generate, db:migrate, db:studio, dev, start, test (+1 more)
-
-### Community 144 - "archenemy.ts"
-Cohesion: 0.31
-Nodes (8): ARCHENEMY_SCHEMES, ONGOING, randomPlayerId(), randomTwoHeadedTeam(), SCHEME_NAMES, schemeById(), SchemeCard, shuffleSchemeIds()
-
-### Community 145 - "JoinCodeConflictError"
-Cohesion: 0.25
-Nodes (5): create(), JoinCodeConflictError, generateJoinCode(), JOIN_CODE_ALPHABET, JOIN_CODE_LENGTH
+### Community 144 - "SchemeSheet.tsx"
+Cohesion: 0.27
+Nodes (10): ARCHENEMY_SCHEMES, ONGOING, randomPlayerId(), randomTwoHeadedTeam(), SCHEME_NAMES, schemeById(), SchemeCard, shuffleSchemeIds() (+2 more)
 
 ### Community 146 - "Public Event Display / TV Mode"
 Cohesion: 0.15
 Nodes (12): Announcements, Display modes (host-controlled), Legacy Limited floor URL, Matcher, Pairing, Public-data projection, Public Event Display / TV Mode, Recommended setup (+4 more)
 
 ### Community 147 - "isDisabled"
-Cohesion: 0.16
-Nodes (20): check(), decrement(), down(), enable(), isDisabled(), pageDown(), pageUp(), prev() (+12 more)
+Cohesion: 0.27
+Nodes (13): down(), enable(), isDisabled(), pageDown(), pageUp(), reset(), scrollDown(), scrollUp() (+5 more)
 
-### Community 148 - "p"
-Cohesion: 0.14
-Nodes (22): _0(), i(), t(), Es(), fetchPackageFromCache(), gD(), gTe(), h (+14 more)
+### Community 148 - "h"
+Cohesion: 0.27
+Nodes (9): Es(), h, H(), iQe(), a(), c(), l(), R6() (+1 more)
 
 ### Community 149 - "curate-artwork-quiz.mjs"
 Cohesion: 0.17
 Nodes (10): candidates, cards, keyword(), lore, mechanicsNotes, origins, output, planeSources (+2 more)
 
 ### Community 150 - "resolveEverything"
-Cohesion: 0.14
-Nodes (17): applyLightResolution(), bc(), cC(), deleteDescriptor(), deleteLocator(), forgetResolution(), forgetTransientResolutions(), oC() (+9 more)
+Cohesion: 0.16
+Nodes (14): applyLightResolution(), cC(), deleteDescriptor(), deleteLocator(), forgetResolution(), forgetTransientResolutions(), oC(), persistInstallStateFile() (+6 more)
 
 ### Community 151 - "transform"
 Cohesion: 0.18
-Nodes (11): camelCase(), constantCase(), from(), lowercase(), round(), snakeCase(), transform(), transformKeys() (+3 more)
+Nodes (12): camelCase(), constantCase(), from(), lowercase(), round(), snakeCase(), transform(), transformKeys() (+4 more)
 
 ### Community 152 - "kEe"
 Cohesion: 0.20
 Nodes (12): cY(), Fv(), jY(), kEe(), Lv(), lY(), Nv(), Ov() (+4 more)
 
-### Community 153 - "Ot"
-Cohesion: 0.10
-Nodes (13): _dump(), jce(), JM(), on(), Ot(), pause(), [TRe](), u9() (+5 more)
+### Community 153 - ".on"
+Cohesion: 0.06
+Nodes (39): collect(), compile(), cv(), _dump(), fCe(), g6e(), Gce(), Hce() (+31 more)
 
 ### Community 154 - "S4"
 Cohesion: 0.15
@@ -978,111 +999,111 @@ Nodes (10): _beforeError(), _error(), _finalizeBody(), _lockWrite(), _makeReques
 
 ### Community 159 - "Co"
 Cohesion: 0.25
-Nodes (9): Co(), que(), Rq(), sVe(), a(), o(), t5e(), vle() (+1 more)
+Nodes (8): CM(), Co(), fa(), mM(), Rq(), t5e(), vle(), zLe()
 
 ### Community 160 - "UEe"
 Cohesion: 0.18
 Nodes (10): aY(), eY(), HEe(), iY(), nY(), oY(), qEe(), sY() (+2 more)
 
 ### Community 161 - "t1e"
-Cohesion: 0.13
-Nodes (22): exportTo(), Fc(), getDependencyMeta(), hI(), iC(), jk(), jSe(), KR() (+14 more)
+Cohesion: 0.18
+Nodes (18): bc(), computeCandidateName(), [EN](), Fc(), iC(), jk(), jSe(), k8() (+10 more)
 
 ### Community 162 - "installPackage"
 Cohesion: 0.18
 Nodes (11): Bze(), fE(), iM(), installPackage(), installPackageHard(), installPackageSoft(), rM(), shouldBeUnplugged() (+3 more)
 
 ### Community 163 - "resolve"
-Cohesion: 0.17
-Nodes (16): choiceMessage(), choiceSeparator(), forwardLocator(), getResolverByLocator(), indent(), indicator(), onChoice(), pointer() (+8 more)
+Cohesion: 0.13
+Nodes (22): choiceMessage(), choiceSeparator(), element(), footer(), forwardLocator(), getResolverByLocator(), header(), indent() (+14 more)
 
 ### Community 164 - "pa"
-Cohesion: 0.22
-Nodes (7): Eg(), fg(), _flush(), OS(), pa(), t9e(), zce()
+Cohesion: 0.28
+Nodes (5): Eg(), _flush(), pa(), t9e(), zce()
 
 ### Community 165 - "nC"
-Cohesion: 0.22
-Nodes (9): forgetVirtualResolutions(), getWorkspaceByDescriptor(), getWorkspaceByIdent(), ix(), nC(), Qn(), rx(), tryWorkspaceByDescriptor() (+1 more)
+Cohesion: 0.17
+Nodes (12): forgetVirtualResolutions(), getWorkspaceByDescriptor(), getWorkspaceByIdent(), getWorkspaceByLocator(), ix(), nC(), Qn(), rx() (+4 more)
 
 ### Community 166 - "compilerOptions"
 Cohesion: 0.20
 Nodes (9): compilerOptions, jsx, lib, noEmit, rootDir, types, exclude, extends (+1 more)
 
-### Community 167 - "DEVELOPER_TESTING.md"
-Cohesion: 0.20
-Nodes (7): Shared event tracker rehearsal, Several players on one device, Automated verification and remaining checks, Existing accounts and safety, Google account sign-in, One-time owner setup, Verify after deployment
+### Community 167 - "Developer checks and demo"
+Cohesion: 0.12
+Nodes (14): Browser coverage, Commit, push, and reports, Database verification, Deployment, Developer checks and demo, Isolated demo, Read-only admin console, Shared event tracker rehearsal (+6 more)
 
 ### Community 168 - "oracle.test.ts"
-Cohesion: 0.44
-Nodes (6): isNoWorseThanOracle(), optimalityRatio(), PlanScore, planScore(), expectOptimal(), tables()
+Cohesion: 0.40
+Nodes (7): isNoWorseThanOracle(), optimalityRatio(), PlanScore, planScore(), optimalMatches(), expectOptimal(), tables()
 
-### Community 169 - ".on"
-Cohesion: 0.22
-Nodes (9): addListener(), collect(), gS(), kre(), makeInterval(), oTe(), promise(), registerChangeListener() (+1 more)
+### Community 169 - "makeInterval"
+Cohesion: 0.25
+Nodes (8): addListener(), Gge(), gS(), JE(), makeInterval(), Op(), registerChangeListener(), stat()
 
-### Community 170 - "compile"
-Cohesion: 0.33
-Nodes (10): compile(), cv(), Hce(), jg(), NH(), oCe(), OH(), registerOptions() (+2 more)
+### Community 170 - "MythicStatsPaste.tsx"
+Cohesion: 0.40
+Nodes (8): saveMythicTotals(), MythicStatsPaste(), update(), recordText(), commanderFromDeckLine(), mythicKey(), MythicTotals, parseMythicStats()
 
 ### Community 171 - "_Ie"
-Cohesion: 0.22
-Nodes (9): cq(), dq(), gq(), hq(), _Ie(), lq(), mq(), rye() (+1 more)
+Cohesion: 0.20
+Nodes (8): cq(), dq(), fq(), gq(), _Ie(), lq(), Nq(), rye()
 
-### Community 172 - "m1"
-Cohesion: 0.25
-Nodes (8): C4e(), E1(), ize(), m1(), nE(), te(), Vae(), Xae()
+### Community 172 - "scripts"
+Cohesion: 0.22
+Nodes (9): scripts, build, db:generate, db:migrate, db:studio, dev, start, test (+1 more)
 
 ### Community 173 - "ec"
-Cohesion: 0.24
-Nodes (10): ec(), KS(), lI(), Ls(), i(), MS(), Rg(), uI() (+2 more)
+Cohesion: 0.20
+Nodes (12): ec(), fg(), KS(), lI(), Ls(), i(), MS(), OS() (+4 more)
 
-### Community 175 - "rBe"
-Cohesion: 0.29
-Nodes (8): nbe(), rBe(), a(), o(), c(), sbe(), UW(), Zy()
+### Community 175 - "fde"
+Cohesion: 0.22
+Nodes (9): $6(), fde(), hde(), i9(), p9(), PR(), sH(), tde() (+1 more)
 
 ### Community 176 - "PodyGuard"
-Cohesion: 0.22
-Nodes (9): Architecture (development), Deploy a test release, Install on a phone, Monorepo layout, PodyGuard, Prerequisites, Quick start, Stack (+1 more)
+Cohesion: 0.14
+Nodes (14): 1. API on Render, 2. Always-on site on GitHub Pages, Architecture (development), Choose a release label, Deploy a test release, GitHub repository setup, Install on a phone, Monorepo layout (+6 more)
 
 ### Community 177 - "close"
-Cohesion: 0.22
-Nodes (8): close(), destroy(), [LRe](), qce(), qM(), restore(), sections(), [Symbol.asyncIterator]()
+Cohesion: 0.18
+Nodes (9): close(), destroy(), e9e(), [LRe](), qce(), qM(), restore(), sections() (+1 more)
 
-### Community 178 - "migrate.ts"
-Cohesion: 0.33
-Nodes (5): @neondatabase/serverless@^1.1.0, main(), requireDatabaseUrl(), serverRoot, @neondatabase/serverless
+### Community 178 - "install"
+Cohesion: 0.28
+Nodes (8): cacheCleanup(), generateLockfile(), hTe(), install(), persist(), persistLockfile(), SZ(), Zl()
 
 ### Community 179 - "un"
-Cohesion: 0.16
-Nodes (20): appendFilePromise(), appendFileSync(), changeFileBufferPromise(), changeFileBufferSync(), changeFilePromise(), changeFileSync(), changeFileTextPromise(), changeFileTextSync() (+12 more)
+Cohesion: 0.18
+Nodes (17): appendFilePromise(), appendFileSync(), changeFileBufferPromise(), changeFileBufferSync(), changeFilePromise(), changeFileSync(), changeFileTextPromise(), changeFileTextSync() (+9 more)
 
-### Community 180 - "first-player-reveal.test.ts"
-Cohesion: 0.33
-Nodes (4): planFirstPlayerReveal(), RevealHop, SEATS, useFirstPlayerSpotlight()
+### Community 180 - "Kv"
+Cohesion: 0.22
+Nodes (9): dY(), _Ee(), fY(), gY(), hY(), Kv(), lIe(), mY() (+1 more)
 
-### Community 181 - "install"
-Cohesion: 0.17
-Nodes (12): cacheCleanup(), generateLockfile(), Gwe(), hTe(), install(), jwe(), persist(), persistLockfile() (+4 more)
+### Community 181 - "Qa"
+Cohesion: 0.40
+Nodes (5): Gwe(), jwe(), Qa(), qJ(), updateConfiguration()
 
 ### Community 182 - "dC"
 Cohesion: 0.22
 Nodes (9): dC(), E9(), getSupportedArchitectures(), Jve(), _k(), LR(), m9(), Uo() (+1 more)
 
 ### Community 183 - "utimesSync"
-Cohesion: 0.38
-Nodes (7): lutimesPromise(), lutimesSync(), preserveTimePromise(), preserveTimeSync(), utimesImpl(), utimesPromise(), utimesSync()
+Cohesion: 0.50
+Nodes (5): lutimesPromise(), lutimesSync(), preserveTimeSync(), utimesImpl(), utimesSync()
 
-### Community 184 - "emperor.test.ts"
-Cohesion: 0.53
-Nodes (4): randomEmperors(), randomEmperorTeams(), seatEmperorTeam(), players
+### Community 184 - "answerLocale"
+Cohesion: 0.36
+Nodes (7): normalizeQuery(), QUESTION_PREFIXES, QUESTION_TAILS, stripQuestion(), answerLocale(), longestMarker(), queryUsesFrench()
 
 ### Community 185 - "AGENTS.md"
 Cohesion: 0.25
 Nodes (7): Git preparation, GitHub handoff, graphify, Release versions, Review workflow, Standing authorization, Tests only on explicit request
 
-### Community 186 - "R6"
-Cohesion: 0.33
-Nodes (6): $6(), H(), hde(), PR(), R6(), SS()
+### Community 186 - "StoredParticipant"
+Cohesion: 0.22
+Nodes (6): NewStoredParticipant, StoredParticipant, average(), computeEventMetrics(), summarize(), mapParticipant()
 
 ### Community 187 - "star.ts"
 Cohesion: 0.43
@@ -1093,40 +1114,36 @@ Cohesion: 0.29
 Nodes (3): listeners, surfaces, useControlsDismiss()
 
 ### Community 189 - "Orchestration paths"
-Cohesion: 0.25
-Nodes (8): 1. ROLLING — CURRENT, 2. Legacy JSON tournament — LEGACY, 3. LIMITED — SPECIALIZED / CURRENT, 4. ROUNDS — CURRENT (new), Classification summary, Orchestration paths, Overlap matrix, Tech debt (do not normalize yet)
+Cohesion: 0.11
+Nodes (13): API and storage, Better game nights, Host and guest flow, Reliability checks, Validation limits in this Cloud environment, 1. ROLLING — CURRENT, 2. Legacy JSON tournament — LEGACY, 3. LIMITED — SPECIALIZED / CURRENT (+5 more)
 
 ### Community 190 - "Limited events"
 Cohesion: 0.25
 Nodes (8): Architecture, Deliberate MVP limitations, HTTP and realtime, Limited events, Pairing and standings, Persistence and tables, State machines, Verification
 
 ### Community 191 - ".push"
-Cohesion: 0.24
-Nodes (4): e9e(), _read(), _transform(), x9e()
-
-### Community 192 - "Fze"
-Cohesion: 0.33
-Nodes (6): AM(), Dze(), Fze(), Mze(), Nze(), ple()
+Cohesion: 0.32
+Nodes (3): _read(), _transform(), x9e()
 
 ### Community 193 - "a"
 Cohesion: 0.39
 Nodes (8): BW(), Q0e(), a(), g(), h(), d(), l(), o()
 
-### Community 194 - "dotenv"
-Cohesion: 0.40
-Nodes (4): dotenv@^16.4.7, drizzle-kit@^0.30.5, dotenv, drizzle-kit
+### Community 194 - "aq"
+Cohesion: 0.25
+Nodes (9): aq(), iq(), o5e(), oq(), qIe(), Vv(), Xv(), yIe() (+1 more)
 
-### Community 195 - "Bl"
-Cohesion: 0.40
-Nodes (5): a5e(), Bl(), I5e(), n5e(), s5e()
+### Community 195 - "cge"
+Cohesion: 0.12
+Nodes (20): aAe(), bindDescriptor(), cge(), dge(), fetchFromNetwork(), forwardDescriptor(), getCandidates(), getLocatorUrl() (+12 more)
 
 ### Community 196 - "compilerOptions"
 Cohesion: 0.29
 Nodes (7): compilerOptions, lib, module, moduleResolution, noEmit, rootDir, types
 
-### Community 197 - "Developer checks and demo"
-Cohesion: 0.29
-Nodes (7): Browser coverage, Commit, push, and reports, Database verification, Deployment, Developer checks and demo, Isolated demo, Read-only admin console
+### Community 197 - "no"
+Cohesion: 0.25
+Nodes (8): accepts(), hf(), no(), refreshPackageExtensions(), supportsDescriptor(), triggerHook(), triggerMultipleHooks(), tryResolverByDescriptor()
 
 ### Community 198 - "src/mythic-history.ts"
 Cohesion: 0.50
@@ -1140,17 +1157,17 @@ Nodes (6): compilerOptions, allowImportingTsExtensions, lib, types, extends, inc
 Cohesion: 0.29
 Nodes (7): addChoice(), bqe(), isChoice(), isSelected(), newItem(), toChoice(), toChoices()
 
-### Community 201 - "@fastify/cors"
-Cohesion: 0.33
-Nodes (4): @fastify/cors@^11.3.0, @podyguard/matching@workspace:*, @podyguard/matching, @fastify/cors
+### Community 201 - "table-authority.ts"
+Cohesion: 0.22
+Nodes (8): describeTableOwner(), TABLE_OWNER_TYPES, TABLE_RESERVATION_PURPOSES, TableClaim, TableConflictError, tableConflictMessage(), TableOwnerType, TableReservationPurpose
 
 ### Community 202 - "jbe"
 Cohesion: 0.38
 Nodes (7): aw(), E4(), f4(), h4(), jbe(), m4(), wx()
 
-### Community 203 - "gx"
-Cohesion: 0.50
-Nodes (5): bbe(), gx(), ux(), XW(), zW()
+### Community 203 - "VW"
+Cohesion: 0.33
+Nodes (7): bbe(), gx(), Q8(), ux(), VW(), XW(), zW()
 
 ### Community 204 - "_cast"
 Cohesion: 0.43
@@ -1160,29 +1177,37 @@ Nodes (7): _cast(), getDefault(), Ib(), isType(), Kh(), _typeCheck(), _validate(
 Cohesion: 0.18
 Nodes (11): ab(), add(), addPattern(), createFilter(), filter(), ignores(), _initCache(), r8() (+3 more)
 
-### Community 206 - "Yp"
-Cohesion: 0.60
-Nodes (6): discardAndClose(), getBufferAndClose(), Gp(), prepareClose(), saveAndClose(), Yp()
+### Community 206 - "setTimeout"
+Cohesion: 0.42
+Nodes (10): Ove(), B(), d(), F(), H(), m(), p(), S() (+2 more)
 
-### Community 207 - "getLocatorPath"
-Cohesion: 0.40
-Nodes (5): getChecksumFilename(), getLocatorMirrorPath(), getLocatorPath(), getVersionFilename(), uTe()
+### Community 207 - "fetchPackageFromCache"
+Cohesion: 0.33
+Nodes (7): fetchPackageFromCache(), getChecksumFilename(), getLocatorMirrorPath(), getLocatorPath(), getVersionFilename(), JP(), uTe()
 
 ### Community 208 - "reportValue"
 Cohesion: 0.29
 Nodes (7): reportCommandName(), reportDependencyCount(), reportPackageExtension(), reportPluginName(), reportValue(), reportVersion(), reportWorkspaceCount()
 
-### Community 209 - "scripts"
+### Community 209 - "migrate.ts"
 Cohesion: 0.33
-Nodes (6): scripts, build, dev, preview, test, typecheck
+Nodes (5): @neondatabase/serverless@^1.1.0, main(), requireDatabaseUrl(), serverRoot, @neondatabase/serverless
 
-### Community 210 - "sandbox-commanders.ts"
-Cohesion: 0.47
-Nodes (4): PAIRS, randomSandboxCommanders(), shuffle(), SOLOS
+### Community 210 - "get"
+Cohesion: 0.14
+Nodes (15): d0e(), get(), _getKeyPrefix(), j9e(), l1(), limit(), lookup(), _lookup() (+7 more)
 
-### Community 214 - "Better game nights"
+### Community 212 - "p"
+Cohesion: 0.29
+Nodes (11): _0(), i(), t(), gTe(), Ae(), De(), ge(), oe() (+3 more)
+
+### Community 213 - "dce"
 Cohesion: 0.33
-Nodes (5): API and storage, Better game nights, Host and guest flow, Reliability checks, Validation limits in this Cloud environment
+Nodes (7): b5e(), dce(), pE(), Q5e(), V5e(), x5e(), z5e()
+
+### Community 214 - "Yp"
+Cohesion: 0.48
+Nodes (7): discardAndClose(), getBufferAndClose(), Gp(), prepareClose(), saveAndClose(), unwatchFile(), Yp()
 
 ### Community 215 - "release-version.yml"
 Cohesion: 0.12
@@ -1200,9 +1225,9 @@ Nodes (5): compilerOptions, rootDir, types, extends, include
 Cohesion: 0.33
 Nodes (5): compilerOptions, rootDir, types, extends, include
 
-### Community 219 - "generate-artwork-quiz.mjs"
-Cohesion: 0.33
-Nodes (5): cache, cachePath, names, root, seeds
+### Community 219 - "Yr"
+Cohesion: 0.24
+Nodes (10): hM(), Jle(), [PF](), Vze(), Wze(), Xze(), Yle(), Yr() (+2 more)
 
 ### Community 220 - "37. Commander game tracker MVP"
 Cohesion: 0.33
@@ -1212,13 +1237,13 @@ Nodes (6): 37. Commander game tracker MVP, Archenemy Commander, Assassin, Empero
 Cohesion: 0.33
 Nodes (6): a9e(), eue(), l9e(), o9e(), r9e(), s9e()
 
-### Community 222 - "no"
-Cohesion: 0.20
-Nodes (10): accepts(), computeCandidateName(), hf(), no(), refreshPackageExtensions(), setup(), supportsDescriptor(), triggerHook() (+2 more)
+### Community 222 - "scripts"
+Cohesion: 0.33
+Nodes (6): scripts, build, dev, preview, test, typecheck
 
-### Community 223 - "cge"
-Cohesion: 0.50
-Nodes (4): cge(), dge(), _Le(), uge()
+### Community 223 - "sandbox-commanders.ts"
+Cohesion: 0.47
+Nodes (4): PAIRS, randomSandboxCommanders(), shuffle(), SOLOS
 
 ### Community 224 - "pS"
 Cohesion: 0.33
@@ -1228,45 +1253,69 @@ Nodes (6): copyPromise(), _ge(), lK(), pS(), VGe(), zge()
 Cohesion: 0.33
 Nodes (5): Dv(), FEe(), NEe(), ry(), ty()
 
-### Community 227 - "Kv"
-Cohesion: 0.20
-Nodes (10): dY(), _Ee(), fY(), gY(), hY(), Kv(), lIe(), Mv() (+2 more)
+### Community 227 - "emperor.test.ts"
+Cohesion: 0.53
+Nodes (4): randomEmperors(), randomEmperorTeams(), seatEmperorTeam(), players
 
 ### Community 228 - "getSession"
 Cohesion: 0.50
 Nodes (4): getSession(), normalizeOptions(), request(), _tryToCreateNewSession()
 
-### Community 229 - "Oze"
-Cohesion: 0.50
-Nodes (4): Gze(), Oze(), qAe(), sze()
+### Community 229 - "Tze"
+Cohesion: 0.12
+Nodes (19): AM(), cze(), Dze(), Fze(), Gze(), Hze(), jze(), Kze() (+11 more)
 
-### Community 230 - "Gce"
-Cohesion: 0.33
-Nodes (7): fCe(), g6e(), Gce(), vQ(), W6e(), z6e(), zM()
-
-### Community 232 - "Q6e"
-Cohesion: 0.47
-Nodes (6): Q6e(), a(), o(), x6e(), a(), o()
-
-### Community 234 - "Release version"
+### Community 231 - "completionLabel"
 Cohesion: 0.40
-Nodes (5): 1. API on Render, 2. Always-on site on GitHub Pages, Choose a release label, GitHub repository setup, Release version
+Nodes (6): editDistance(), completionLabel(), fuzzyAt(), prefixAt(), soundAt(), soundKey()
+
+### Community 232 - "once"
+Cohesion: 0.33
+Nodes (6): e6e(), oa(), once(), start(), t6e(), [TF]()
+
+### Community 233 - "dotenv"
+Cohesion: 0.40
+Nodes (4): dotenv@^16.4.7, drizzle-kit@^0.30.5, dotenv, drizzle-kit
+
+### Community 234 - "Bl"
+Cohesion: 0.40
+Nodes (5): a5e(), Bl(), I5e(), n5e(), s5e()
 
 ### Community 235 - "FK"
 Cohesion: 0.40
 Nodes (5): cfe(), FK(), RK(), ufe(), zK()
 
+### Community 236 - "_getEntry"
+Cohesion: 0.40
+Nodes (5): _getEntry(), _getFullEntryPath(), _getStat(), _makeEntry(), static()
+
+### Community 237 - "choices"
+Cohesion: 0.67
+Nodes (3): choices(), Dne(), focus()
+
 ### Community 238 - "[rN]"
 Cohesion: 0.40
 Nodes (5): CTe(), ETe(), ITe(), mTe(), [rN]()
 
-### Community 239 - "_getEntry"
-Cohesion: 0.40
-Nodes (5): _getEntry(), _getFullEntryPath(), _getStat(), _makeEntry(), static()
+### Community 239 - "ze"
+Cohesion: 0.29
+Nodes (7): AK(), E(), CA(), fS(), Ol(), Tr(), ze()
+
+### Community 240 - "isEnabled"
+Cohesion: 0.38
+Nodes (7): findPackageLocation(), findPackageLocator(), getCustomDataKey(), isEnabled(), P1(), supportsPackage(), uM()
 
 ### Community 241 - "tq"
 Cohesion: 0.50
 Nodes (3): tq(), o(), s()
+
+### Community 245 - "rC"
+Cohesion: 0.40
+Nodes (5): KR(), Mv(), rC(), Sw(), x9()
+
+### Community 246 - "BP"
+Cohesion: 0.33
+Nodes (6): BP(), EA(), hg(), n3(), vu(), Xwe()
 
 ### Community 247 - "Table devices and companion phones"
 Cohesion: 0.50
@@ -1279,6 +1328,14 @@ Nodes (3): Manual checks, Persistence and compatibility, Physical tables and gam
 ### Community 249 - "UI work handoff"
 Cohesion: 0.50
 Nodes (3): Agreed interaction, Implementation map, UI work handoff
+
+### Community 250 - "concat"
+Cohesion: 0.40
+Nodes (4): concat(), pickAlgorithm(), toJSON(), Tue()
+
+### Community 251 - "c5e"
+Cohesion: 0.20
+Nodes (11): ace(), BM(), c5e(), DI(), ice(), l5e(), lce(), pCe() (+3 more)
 
 ### Community 253 - "abe"
 Cohesion: 0.50
@@ -1296,6 +1353,14 @@ Nodes (3): aI(), bS(), dde()
 Cohesion: 0.67
 Nodes (4): C0e(), [mF](), path(), pW()
 
+### Community 257 - "@fastify/cors"
+Cohesion: 0.33
+Nodes (4): @fastify/cors@^11.3.0, @podyguard/matching@workspace:*, @podyguard/matching, @fastify/cors
+
+### Community 258 - "so"
+Cohesion: 0.50
+Nodes (4): gD(), pD(), so(), uD()
+
 ### Community 259 - "_getDefault"
 Cohesion: 0.50
 Nodes (4): default(), ensure(), _getDefault(), getDefaultFromShape()
@@ -1304,13 +1369,17 @@ Nodes (4): default(), ensure(), _getDefault(), getDefaultFromShape()
 Cohesion: 0.50
 Nodes (4): email(), matches(), url(), uuid()
 
-### Community 262 - "e"
-Cohesion: 0.83
-Nodes (4): fb(), e(), B(), S()
+### Community 262 - "hhe"
+Cohesion: 0.32
+Nodes (8): fb(), fhe(), ghe(), hhe(), e(), B(), S(), uhe()
 
-### Community 263 - "hhe"
-Cohesion: 0.50
-Nodes (4): fhe(), ghe(), hhe(), uhe()
+### Community 263 - "Ml"
+Cohesion: 0.40
+Nodes (4): dP(), Ml(), pP(), Twe()
+
+### Community 264 - "sVe"
+Cohesion: 0.67
+Nodes (4): que(), sVe(), a(), o()
 
 ### Community 265 - "s6e"
 Cohesion: 0.50
@@ -1328,6 +1397,10 @@ Nodes (3): A1e(), l1e(), Y$()
 Cohesion: 0.67
 Nodes (3): addPositional(), addProxy(), addRest()
 
+### Community 272 - "ip"
+Cohesion: 0.50
+Nodes (4): gle(), ip(), ole(), ule()
+
 ### Community 273 - "compare"
 Cohesion: 0.67
 Nodes (3): compare(), compareMain(), comparePre()
@@ -1336,13 +1409,17 @@ Nodes (3): compare(), compareMain(), comparePre()
 Cohesion: 0.67
 Nodes (3): Cx(), dbe(), kbe()
 
-### Community 277 - "once"
-Cohesion: 0.33
-Nodes (6): e6e(), oa(), once(), start(), t6e(), [TF]()
+### Community 277 - "_9e"
+Cohesion: 0.67
+Nodes (3): _9e(), tVe(), u1()
 
 ### Community 278 - "encodeBody"
 Cohesion: 0.67
 Nodes (3): encode(), encodeBody(), encodeField()
+
+### Community 279 - "submit"
+Cohesion: 0.25
+Nodes (7): check(), decrement(), prev(), result(), save(), submit(), toNumber()
 
 ### Community 281 - "getWorkspaceByCwd"
 Cohesion: 0.67
@@ -1356,29 +1433,41 @@ Nodes (3): hasDependency(), hasHardDependency(), hasSoftDependency()
 Cohesion: 0.67
 Nodes (3): oAe(), supports(), tryFetcher()
 
+### Community 285 - "_fillStorage"
+Cohesion: 0.67
+Nodes (3): _fillStorage(), _getPatternSegments(), _splitSegmentsIntoSections()
+
+### Community 286 - "hq"
+Cohesion: 0.67
+Nodes (3): hq(), mq(), tye()
+
 ### Community 287 - "RT"
 Cohesion: 0.67
 Nodes (3): rhe(), RT(), The()
 
+### Community 295 - "Ece"
+Cohesion: 0.22
+Nodes (8): _5e(), Cce(), De(), Ece(), ee(), w5e(), xM(), y5e()
+
 ## Knowledge Gaps
 - **1 isolated node(s):** `RFC-5545`
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1732 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **71 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1733 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **72 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `io()` connect `_e` to `yarn-3.8.1.cjs`, `HostPage.tsx`?**
-  _High betweenness centrality (0.198) - this node is a cross-community bridge._
+- **Why does `io()` connect `_e` to `yarn-3.8.1.cjs`?**
+  _High betweenness centrality (0.191) - this node is a cross-community bridge._
 - **What connects `RFC-5545` to the rest of the system?**
   _1 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `yarn-3.8.1.cjs` be split into smaller, more focused modules?**
   _Cohesion score 0.0042643923240938165 - nodes in this community are weakly interconnected._
-- **Why does `Button()` connect `Button` to `yarn-3.8.1.cjs`, `JoinPage.tsx`, `HomePage.tsx`, `HostPage.tsx`, `src/api.ts`, `cx`, `local-limited.ts`, `TrackerView.tsx`, `TrackerView`, `table-layout.ts`, `App.tsx`, `card-text-cache.ts`, `DisplayLivePage.tsx`, `ArtworkQuiz.tsx`, `DungeonTracker.tsx`, `src/treachery.ts`, `MythicStatsPaste.tsx`, `DiceToolsSheet.tsx`, `MagicRulesSheet.tsx`, `ServerWakeScreen.tsx`?**
-  _High betweenness centrality (0.155) - this node is a cross-community bridge._
-- **Should `EventStore` be split into smaller, more focused modules?**
-  _Cohesion score 0.025905463474524246 - nodes in this community are weakly interconnected._
+- **Why does `Button()` connect `Button` to `yarn-3.8.1.cjs`, `event-service.ts`, `JoinPage.tsx`, `readStored`, `src/api.ts`, `GameNights.tsx`, `CommanderPicker.tsx`, `tracker/engine.ts`, `rounds.ts`, `TrackerView.tsx`, `TrackerView`, `react-i18next`, `App.tsx`, `EventTrackerSession`, `react-router-dom`, `RoundHostPanel.tsx`, `cx`, `CommanderBracketPicker.tsx`, `HomePage.tsx`, `ArtworkQuiz.tsx`, `DungeonTracker.tsx`, `src/treachery.ts`, `request`, `DiceToolsSheet.tsx`, `ServerWakeScreen.tsx`, `SchemeSheet.tsx`, `MythicStatsPaste.tsx`?**
+  _High betweenness centrality (0.166) - this node is a cross-community bridge._
+- **Should `event-service.ts` be split into smaller, more focused modules?**
+  _Cohesion score 0.032928361960620024 - nodes in this community are weakly interconnected._
 - **Why does `base()` connect `yarn-3.8.1.cjs` to `Button`?**
-  _High betweenness centrality (0.151) - this node is a cross-community bridge._
+  _High betweenness centrality (0.154) - this node is a cross-community bridge._
 - **Should `JoinPage.tsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.043743464621819446 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.059549624687239365 - nodes in this community are weakly interconnected._
