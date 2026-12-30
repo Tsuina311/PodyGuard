@@ -3,7 +3,7 @@ import { prepareApp } from './helpers';
 
 const artwork = '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="480"><rect width="640" height="480" fill="#314354"/></svg>';
 
-test('the existing loading screen launches a game that survives backend readiness', async ({ page }) => {
+test('the home page launches an artwork challenge that survives backend readiness', async ({ page }) => {
   await prepareApp(page);
   let ready = false;
   let healthRequests = 0;
@@ -13,8 +13,8 @@ test('the existing loading screen launches a game that survives backend readines
   });
   await page.route('https://cards.scryfall.io/**', route => route.fulfill({ contentType: 'image/svg+xml', body: artwork }));
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Waking the tables' })).toBeVisible();
-  await page.getByRole('button', { name: 'Play artwork challenge' }).click();
+  await expect(page.getByRole('tab', { name: 'Host event' })).toBeVisible();
+  await page.getByRole('link', { name: 'Artwork challenge', exact: true }).click();
   const first = page.getByRole('button', { name: 'Artwork 1', exact: true });
   await expect(first).toBeEnabled();
   const prompt = await page.getByRole('region', { name: 'Artwork question' }).getByRole('heading').textContent();
