@@ -25,7 +25,7 @@ describe('offline pending queue', () => {
 import { vi, afterEach } from 'vitest';
 import { ApiError } from './api';
 import { flushPending } from './offline-queue';
-import { writeStored } from './device-storage';
+import { readStored, writeStored } from './device-storage';
 const result = (id: string) => ({
   type: 'result' as const,
   winnerParticipantId: id,
@@ -95,11 +95,35 @@ it('does not delete a replacement queue after explicit clearing', async () => {
   });
   expect(listPending('REPLAY')).toEqual([result('b')]);
 });
-it('tolerates malformed stored data', async () => {
-  writeStored('podyguard.pending.REPLAY', '{');
+it.each(['{', '{"type":"result"}'])('ignores invalid stored queues (%s)', async (raw) => {
+  writeStored('podyguard.pending.REPLAY', raw);
   const send = vi.fn();
   await flushPending('REPLAY', send);
   expect(send).not.toHaveBeenCalled();
+});
+
+it('removes the storage key when the last pending action is discarded', () => {
+  enqueuePending('REPLAY', result('a'));
+  discardFirstPending('REPLAY');
+  expect(readStored('podyguard.pending.REPLAY')).toBeNull();
+});
+
+it('sends pending actions inside the event lock when Web Locks are available', async () => {
+  enqueuePending('REPLAY', result('a'));
+  const send = vi.fn(async () => {});
+  const request = vi.fn(async (_name: string, replay: () => Promise<void>) => {
+    expect(send).not.toHaveBeenCalled();
+    await replay();
+    expect(send).toHaveBeenCalledWith(result('a'));
+  });
+  vi.stubGlobal('navigator', { locks: { request } });
+  try {
+    await flushPending('REPLAY', send);
+    expect(request).toHaveBeenCalledWith('podyguard.pending.REPLAY', expect.any(Function));
+    expect(listPending('REPLAY')).toEqual([]);
+  } finally {
+    vi.unstubAllGlobals();
+  }
 });
 
 it('keeps rejected operations until explicitly discarded without losing later actions', async () => {
