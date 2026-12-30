@@ -68,7 +68,7 @@ test('host: select all twenty physical tables, then customize a seven-seat Comma
   await expect(play.getByText('Part A: 4 players · Part B: 3 players')).toBeVisible();
   await page.getByLabel('Event name').fill('Twenty physical tables');
   await page.getByLabel('Host PIN').fill('2468');
-  const created = page.waitForResponse(response => response.url().endsWith('/api/events') && response.request().method() === 'POST');
+  const created = page.waitForResponse(response => response.url().endsWith('/api/events/create-once') && response.request().method() === 'POST');
   await page.getByRole('button', { name: 'Create event', exact: true }).click();
   const response = await created;
   expect(response.status()).toBe(201);

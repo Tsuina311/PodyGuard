@@ -1,4 +1,22 @@
 {
+  "sync": {
+    "queue": "Créer à la connexion",
+    "waiting": "Gardez cet écran ouvert. L’événement sera créé dès la connexion au serveur.",
+    "resume": "Saisissez le code PIN initial pour poursuivre cette demande.",
+    "retry": "Réessayer",
+    "edit": "Modifier les réglages",
+    "abandon": "L’événement existe peut-être déjà. Réessayez avec le code PIN initial pour le récupérer. Lancer une autre demande ?",
+    "changed": "Le compte ou la demande a changé. Rouvrez l’application.",
+    "result": "Résultat de la partie",
+    "saving": "Enregistrement en cours. Si vous fermez l’application, rouvrez la partie pour reprendre la synchronisation.",
+    "failed": "Échec de la synchronisation. Vérifiez la partie avant de réessayer.",
+    "synced": "Synchronisation terminée",
+    "pending": "En attente de synchronisation · {{count}}",
+    "discard": "Supprimer l’action en échec",
+    "confirmDiscard": "Supprimer définitivement cette action non synchronisée ?",
+    "history": "Résultats à synchroniser · {{count}}",
+    "check": "Vérifiez votre compte et votre groupe, puis réessayez."
+  },
   "connection": {
     "reuse": "Reprendre les derniers réglages · {{count}} places",
     "connecting": "Connexion en cours…",

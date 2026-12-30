@@ -1,6 +1,6 @@
 import type { AccountPatch, GuestClaim } from './event-store.js';
 import { and, gt, asc, desc, eq, inArray, notInArray, isNull, like, or, sql } from 'drizzle-orm';
-import { getDb } from '../db/client.js';
+import { getDb, withDbTransaction } from '../db/client.js';
 import {
   authChallenges,
   events,
@@ -29,6 +29,7 @@ import {
   pods,
   productEvents,
   userAccounts,
+  eventCreationKeys,
 } from '../db/schema.js';
 import type {
   ChallengePack,
@@ -40,6 +41,7 @@ import {
   EventNotFoundError,
   GuestProfileNotFoundError,
   JoinCodeConflictError,
+  EventCreationConflictError,
   LimitedPersistenceConflictError,
   PlaygroupNotFoundError,
   PodNotFoundError,
@@ -99,6 +101,7 @@ function isUniqueViolation(error: unknown): boolean {
 }
 
 export class PostgresEventStore implements EventStore {
+  async creationTransaction<T>(work: () => Promise<T>): Promise<T> { return withDbTransaction(work); }
   async insertEvent(input: NewStoredEvent): Promise<StoredEvent> {
     try {
       const [row] = await getDb()
@@ -128,10 +131,9 @@ export class PostgresEventStore implements EventStore {
             input.expiresAt ?? new Date(Date.now() + 24 * 60 * 60 * 1000),
           ...(input.createdAt ? { createdAt: input.createdAt } : {}),
         })
+        .onConflictDoNothing({ target: events.publicJoinCode })
         .returning();
-      if (!row) {
-        throw new Error('Event insert returned no row.');
-      }
+      if (!row) throw new JoinCodeConflictError();
       return mapEvent(row);
     } catch (error) {
       if (isUniqueViolation(error)) {
@@ -139,6 +141,23 @@ export class PostgresEventStore implements EventStore {
       }
       throw error;
     }
+  }
+
+  async claimEventCreation(keyHash: string, fingerprint: string) {
+    const [row] = await getDb().insert(eventCreationKeys).values({ keyHash, fingerprint })
+      .onConflictDoNothing().returning();
+    if (row) return { fingerprint: row.fingerprint, eventId: row.eventId };
+    const existing = await getDb().select().from(eventCreationKeys)
+      .where(eq(eventCreationKeys.keyHash, keyHash)).limit(1);
+    // The conflicting insert waits for the original transaction. A null link
+    // here means the original event was deleted; never recreate it on retry.
+    if (!existing[0]?.eventId) throw new EventCreationConflictError();
+    return { fingerprint: existing[0].fingerprint, eventId: existing[0].eventId };
+  }
+
+  async completeEventCreation(keyHash: string, eventId: string): Promise<void> {
+    await getDb().update(eventCreationKeys).set({ eventId })
+      .where(eq(eventCreationKeys.keyHash, keyHash));
   }
 
   async findEventByJoinCode(joinCode: string): Promise<StoredEvent | undefined> {

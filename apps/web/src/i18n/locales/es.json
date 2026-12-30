@@ -1,4 +1,22 @@
 {
+  "sync": {
+    "queue": "Crear al conectar",
+    "waiting": "Mantén esta pantalla abierta. El evento se creará al conectar con el servidor.",
+    "resume": "Introduce el PIN original para continuar.",
+    "retry": "Reintentar",
+    "edit": "Editar configuración",
+    "abandon": "Puede que el evento ya exista. Reintenta con el PIN original para recuperarlo. ¿Iniciar otra solicitud?",
+    "changed": "La cuenta o la solicitud ha cambiado. Vuelve a abrir la aplicación.",
+    "result": "Resultado de la partida",
+    "saving": "Guardando el resultado. Si cierras la aplicación, vuelve a abrir la partida para reanudar la sincronización.",
+    "failed": "No se pudo sincronizar. Revisa la partida antes de reintentar.",
+    "synced": "Sincronizado",
+    "pending": "Pendientes de sincronizar · {{count}}",
+    "discard": "Descartar acción fallida",
+    "confirmDiscard": "¿Descartar definitivamente esta acción sin sincronizar?",
+    "history": "Resultados pendientes · {{count}}",
+    "check": "Comprueba tu cuenta y tu grupo e inténtalo de nuevo."
+  },
   "connection": {
     "reuse": "Usar la última configuración · {{count}} plazas",
     "connecting": "Conectando…",

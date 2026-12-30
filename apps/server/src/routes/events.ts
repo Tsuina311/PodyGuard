@@ -28,8 +28,9 @@ import {
   GuestProfileNotFoundError,
   SavedDeckNotFoundError,
   DuplicateGuestNameError,
+  EventCreationConflictError,
 } from '../events/event-store.js';
-import { LimitedSessionNotFoundError } from '../events/event-service.js';
+import { LimitedSessionNotFoundError, type CreateEventInput } from '../events/event-service.js';
 import {
   AuthChallengeInvalidError,
   AuthChallengeRateLimitedError,
@@ -68,88 +69,52 @@ function bearerToken(header: string | undefined): string {
   return header.slice('Bearer '.length).trim();
 }
 
+type CreateEventBody = Partial<Record<string, unknown>>;
+
+function parseCreateEventBody(body: CreateEventBody): CreateEventInput {
+  return {
+    name: typeof body.name === 'string' ? body.name : '',
+    hostPin: typeof body.hostPin === 'string' ? body.hostPin : '',
+    tableCount: parseTableCount(body.tableCount),
+    tableLayouts: body.tableLayouts === undefined ? undefined : parseTableLayouts(body.tableLayouts),
+    gameMode: parseGameMode(body.gameMode),
+    rulesFormat: parseRulesFormat(body.rulesFormat),
+    allowThreePods: body.allowThreePods === undefined ? undefined : Boolean(body.allowThreePods),
+    allowFivePods: body.allowFivePods === undefined ? undefined : Boolean(body.allowFivePods),
+    preferredPodSize: typeof body.preferredPodSize === 'number' ? body.preferredPodSize : undefined,
+    lifetimeHours: typeof body.lifetimeHours === 'number' ? body.lifetimeHours : undefined,
+    tournamentFormat: body.tournamentFormat === 'single-elimination' || body.tournamentFormat === 'swiss' ? body.tournamentFormat : undefined,
+    tournamentOptions: body.tournamentOptions && typeof body.tournamentOptions === 'object' ? body.tournamentOptions as CreateEventInput['tournamentOptions'] : undefined,
+    limitedModeConfigs: parseLimitedModeConfigs(body.limitedModeConfigs),
+    operationMode: parseOperationModeInput(body.operationMode),
+    roundCount: parseRoundCountInput(body.roundCount),
+    playgroupId: typeof body.playgroupId === 'string' && body.playgroupId.trim() ? body.playgroupId.trim() : undefined,
+    showReturningPlayerSuggestions: typeof body.showReturningPlayerSuggestions === 'boolean' ? body.showReturningPlayerSuggestions : undefined,
+    guestIdentityVerification: body.guestIdentityVerification === 'HOST_CONFIRM' || body.guestIdentityVerification === 'NONE' ? body.guestIdentityVerification : undefined,
+    creationKey: typeof body.creationKey === 'string' ? body.creationKey : undefined,
+  };
+}
+
 export const eventRoutes: FastifyPluginAsync = async (app) => {
-  app.post('/events', async (request, reply) => {
-    const body = (request.body ?? {}) as {
-      name?: unknown;
-      hostPin?: unknown;
-      tableCount?: unknown;
-      tableLayouts?: unknown;
-      gameMode?: unknown;
-      rulesFormat?: unknown;
-      allowThreePods?: unknown;
-      allowFivePods?: unknown;
-      preferredPodSize?: unknown;
-      lifetimeHours?: unknown;
-      tournamentFormat?: unknown;
-      tournamentOptions?: unknown;
-      limitedModeConfigs?: unknown;
-      operationMode?: unknown;
-      roundCount?: unknown;
-      playgroupId?: unknown;
-      showReturningPlayerSuggestions?: unknown;
-      guestIdentityVerification?: unknown;
-    };
+  app.post('/events/create-once', async (request, reply) => {
+    const body = (request.body ?? {}) as CreateEventBody;
     try {
-      const result = await app.events.createEvent(
-        {
-          name: typeof body.name === 'string' ? body.name : '',
-          hostPin: typeof body.hostPin === 'string' ? body.hostPin : '',
-          tableCount: parseTableCount(body.tableCount),
-          tableLayouts: body.tableLayouts === undefined ? undefined : parseTableLayouts(body.tableLayouts),
-          gameMode: parseGameMode(body.gameMode),
-          rulesFormat: parseRulesFormat(body.rulesFormat),
-          allowThreePods:
-            body.allowThreePods === undefined
-              ? undefined
-              : Boolean(body.allowThreePods),
-          allowFivePods:
-            body.allowFivePods === undefined
-              ? undefined
-              : Boolean(body.allowFivePods),
-          preferredPodSize:
-            typeof body.preferredPodSize === 'number'
-              ? body.preferredPodSize
-              : undefined,
-          lifetimeHours:
-            typeof body.lifetimeHours === 'number'
-              ? body.lifetimeHours
-              : undefined,
-          tournamentFormat:
-            body.tournamentFormat === 'single-elimination' ||
-            body.tournamentFormat === 'swiss'
-              ? body.tournamentFormat
-              : undefined,
-          tournamentOptions:
-            body.tournamentOptions && typeof body.tournamentOptions === 'object'
-              ? (body.tournamentOptions as {
-                  matchSize?: number;
-                  defaultBestOf?: 1 | 3 | 5;
-                  finalBestOf?: 1 | 3 | 5;
-                  swissRounds?: number;
-                })
-              : undefined,
-          limitedModeConfigs: parseLimitedModeConfigs(body.limitedModeConfigs),
-          operationMode: parseOperationModeInput(body.operationMode),
-          roundCount: parseRoundCountInput(body.roundCount),
-          playgroupId:
-            typeof body.playgroupId === 'string' &&
-            body.playgroupId.trim().length > 0
-              ? body.playgroupId.trim()
-              : undefined,
-          showReturningPlayerSuggestions:
-            typeof body.showReturningPlayerSuggestions === 'boolean'
-              ? body.showReturningPlayerSuggestions
-              : undefined,
-          guestIdentityVerification:
-            body.guestIdentityVerification === 'HOST_CONFIRM'
-              ? 'HOST_CONFIRM'
-              : body.guestIdentityVerification === 'NONE'
-                ? 'NONE'
-                : undefined,
-        },
-        bearerToken(request.headers.authorization),
-      );
+      if (typeof body.creationKey !== 'string' || !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(body.creationKey)) {
+        throw new InvalidEventInputError('creationKey is required.');
+      }
+      return reply.code(201).send(await app.events.createEvent(
+        parseCreateEventBody(body), bearerToken(request.headers.authorization),
+      ));
+    } catch (error) {
+      return sendEventError(reply, error);
+    }
+  });
+
+  app.post('/events', async (request, reply) => {
+    const body = (request.body ?? {}) as CreateEventBody;
+    try {
+      const { creationKey: _creationKey, ...legacyInput } = parseCreateEventBody(body);
+      const result = await app.events.createEvent(legacyInput, bearerToken(request.headers.authorization));
       return reply.code(201).send(result);
     } catch (error) {
       return sendEventError(reply, error);
@@ -1014,12 +979,13 @@ export const eventRoutes: FastifyPluginAsync = async (app) => {
 
   app.post('/events/:joinCode/tracker-choice', async (request, reply) => {
     const { joinCode } = request.params as { joinCode: string };
-    const body = (request.body ?? {}) as { trackerUsed?: unknown };
+    const body = (request.body ?? {}) as { trackerUsed?: unknown; expectedGameId?: string };
     try {
       const participant = await app.events.chooseTracker(
         normalizeJoinCode(joinCode),
         bearerToken(request.headers.authorization),
         body.trackerUsed === true,
+        body.expectedGameId,
       );
       await app.live.publish(normalizeJoinCode(joinCode));
       return { participant };
@@ -1032,6 +998,7 @@ export const eventRoutes: FastifyPluginAsync = async (app) => {
     const { joinCode } = request.params as { joinCode: string };
     const body = (request.body ?? {}) as {
       winnerParticipantId?: unknown;
+      expectedGameId?: string;
       durationSeconds?: unknown;
     };
     try {
@@ -1039,6 +1006,7 @@ export const eventRoutes: FastifyPluginAsync = async (app) => {
         normalizeJoinCode(joinCode),
         bearerToken(request.headers.authorization),
         {
+          expectedGameId: body.expectedGameId,
           winnerParticipantId:
             typeof body.winnerParticipantId === 'string'
               ? body.winnerParticipantId
@@ -1065,6 +1033,8 @@ export const eventRoutes: FastifyPluginAsync = async (app) => {
       };
       const body = (request.body ?? {}) as {
         targetParticipantId?: unknown;
+        expectedGameId?: string;
+        operationId?: string;
         source?: unknown;
         confirmed?: unknown;
       };
@@ -1080,6 +1050,8 @@ export const eventRoutes: FastifyPluginAsync = async (app) => {
           bearerToken(request.headers.authorization),
           {
             challengeId,
+            expectedGameId: body.expectedGameId,
+            operationId: body.operationId,
             targetParticipantId:
               typeof body.targetParticipantId === 'string'
                 ? body.targetParticipantId
@@ -1807,7 +1779,7 @@ export const eventRoutes: FastifyPluginAsync = async (app) => {
 
   app.post('/events/:joinCode/pod-rating', async (request, reply) => {
     const { joinCode } = request.params as { joinCode: string };
-    const body = (request.body ?? {}) as { rating?: unknown };
+    const body = (request.body ?? {}) as { rating?: unknown; expectedGameId?: string };
     try {
       const rating =
         body.rating === 1 ||
@@ -1823,6 +1795,7 @@ export const eventRoutes: FastifyPluginAsync = async (app) => {
         normalizeJoinCode(joinCode),
         bearerToken(request.headers.authorization),
         rating,
+        body.expectedGameId,
       );
     } catch (error) {
       return sendEventError(reply, error);
@@ -2097,6 +2070,7 @@ export function sendEventError(
     error instanceof RoundVersionConflictError ||
     error instanceof RoundModeRequiredError ||
     error instanceof TableConflictError ||
+    error instanceof EventCreationConflictError ||
     error instanceof DuplicateGuestNameError
   ) {
     return reply.code(409).send(errorBody(error.code, error.message));

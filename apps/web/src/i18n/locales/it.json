@@ -1,4 +1,22 @@
 {
+  "sync": {
+    "queue": "Crea alla riconnessione",
+    "waiting": "Tieni aperta questa schermata. L’evento verrà creato alla connessione al server.",
+    "resume": "Inserisci il PIN originale per continuare.",
+    "retry": "Riprova",
+    "edit": "Modifica impostazioni",
+    "abandon": "L’evento potrebbe già esistere. Riprova con il PIN originale per recuperarlo. Inviare una nuova richiesta?",
+    "changed": "Account o richiesta modificati. Riapri l’app.",
+    "result": "Risultato della partita",
+    "saving": "Salvataggio in corso. Se chiudi l’app, riapri la partita per riprendere la sincronizzazione.",
+    "failed": "Sincronizzazione non riuscita. Controlla la partita prima di riprovare.",
+    "synced": "Sincronizzazione completata",
+    "pending": "In attesa di sincronizzazione · {{count}}",
+    "discard": "Elimina azione non riuscita",
+    "confirmDiscard": "Eliminare definitivamente questa azione non sincronizzata?",
+    "history": "Risultati da sincronizzare · {{count}}",
+    "check": "Verifica account e gruppo, poi riprova."
+  },
   "connection": {
     "reuse": "Riutilizza la configurazione · {{count}} posti",
     "connecting": "Connessione…",

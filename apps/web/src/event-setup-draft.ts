@@ -8,6 +8,7 @@ import { CONSTRUCTED_BASE_MODES, type ConstructedBaseMode } from './match-config
 
 export type EventSetupDraft = {
   version: 1;
+  creationKey?: string;
   formatTab: 'constructed' | 'limited';
   steps: { rules: boolean; mode: boolean; seats: boolean; limited: boolean; style: boolean };
   name: string;

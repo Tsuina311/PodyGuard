@@ -1,5 +1,8 @@
+import { PendingCreation } from './PendingCreation';
+import { readCreation, rememberCreation, type Creation } from './event-creation';
+import { createPlayerScope } from './player-sessions';
 import { ServerReady } from './server-ready';
-import { historyChanged, pendingGames, syncGames } from './quick-history';
+import { historyChanged, historyFailed, pendingGames, syncGames } from './quick-history';
 import { useContext, useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode, type Ref } from 'react';
 import { Link, useLocation, useNavigate, useNavigationType } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -30,7 +33,6 @@ import {
   listMyPlaygroups,
   loadAccountSession,
   loadPreferredPlaygroupId,
-  saveHostToken,
   savePreferredPlaygroupId,
 } from './api';
 import { emptySeatCommanders } from './CommanderSeatPickers';
@@ -107,7 +109,9 @@ export function HomePage() {
   const setupCard = useRef<HTMLDivElement>(null);
   const [accountSession] = useState(() => loadAccountSession());
   const owner = accountSession?.account.id;
+  const [creation, setCreation] = useState(() => readCreation(owner));
   const [storedDraft] = useState(() => loadEventSetupDraft(owner));
+  const [draftKey, setDraftKey] = useState(() => storedDraft?.creationKey ?? createPlayerScope());
   const [draftPrompt, setDraftPrompt] = useState(() => Boolean(storedDraft));
   const [draftSaved, setDraftSaved] = useState<boolean | null>(null);
   const [steps, setSteps] = useState(() => ({
@@ -161,9 +165,10 @@ export function HomePage() {
   const [busy, setBusy] = useState(false);
 
   // Account & Playgroup state for authenticated hosts
+  const [failedUpload, setFailedUpload] = useState(historyFailed);
   const [pending, setPending] = useState(pendingGames);
   useEffect(() => {
-    const refresh = () => setPending(pendingGames());
+    const refresh = () => { setPending(pendingGames()); setFailedUpload(historyFailed()); };
     window.addEventListener(historyChanged, refresh);
     window.addEventListener('storage', refresh);
     return () => {
@@ -224,16 +229,16 @@ export function HomePage() {
   }
 
   useEffect(() => {
-    if (draftPrompt || tab !== 'host' || !formatTab || busy || (!steps.rules && !steps.limited)) return;
+    if (creation || draftPrompt || tab !== 'host' || !formatTab || busy || (!steps.rules && !steps.limited)) return;
     setDraftSaved(saveEventSetupDraft(owner, {
-      version: 1, formatTab, steps, name, tableCount, planInvitation,
+      version: 1, creationKey: draftKey, formatTab, steps, name, tableCount, planInvitation,
       invitationStartsAt, invitationLocation, invitedGuestIds,
       tableLayouts, allowThreePods, allowFivePods, hostBaseMode, hostCommander, commanderPodSize,
       preferredPodSize, assassinPodSize, multiplayerPodSize, lifetimeHours, tournamentFormat,
       operationMode, tournamentMatchSize, defaultBestOf, finalBestOf, swissRounds, limitedConfigs,
       selectedPlaygroupId, showReturningSuggestions,
     }));
-  }, [owner, busy, draftPrompt, steps, planInvitation, invitationStartsAt, invitationLocation, invitedGuestIds,
+  }, [draftKey, creation, owner, busy, draftPrompt, steps, planInvitation, invitationStartsAt, invitationLocation, invitedGuestIds,
     tab, formatTab, name, tableCount, tableLayouts, allowThreePods, allowFivePods,
     hostBaseMode, hostCommander, commanderPodSize, preferredPodSize, assassinPodSize,
     multiplayerPodSize, lifetimeHours, tournamentFormat, operationMode, tournamentMatchSize,
@@ -553,7 +558,8 @@ export function HomePage() {
 
   async function onCreate(event: FormEvent) {
     event.preventDefault();
-    if (!serverReady || busy || playgroupStatus === 'loading' || draftPrompt) return;
+    if (busy || draftPrompt || creation || (planInvitation && !serverReady) ||
+        (serverReady && playgroupStatus === 'loading')) return;
     setError(null);
     if (formatTab === 'limited' && !limitedEnabled) {
       setError(t('home.limitedEnableOne'));
@@ -623,11 +629,19 @@ export function HomePage() {
         void navigate(`/nights/${night.id}`);
         return;
       }
-      const result = await createEvent(name.trim() || suggestedName, hostPin, Number(tableCount), options);
-      if (!result.event?.joinCode || !result.hostToken) throw new Error(t('common.errors.createEvent'));
-      saveHostToken(result.event.joinCode, result.hostToken, result.event.name);
-      clearEventSetupDraft(owner);
-      void navigate(`/host/${result.event.joinCode}`);
+      const pending: Creation = {
+        key: draftKey, name: name.trim() || suggestedName, tableCount: Number(tableCount),
+        options, attempted: false,
+      };
+      const existing = readCreation(owner);
+      if (existing) {
+        setHostPin('');
+        setCreation(existing);
+      } else {
+        rememberCreation(owner, pending);
+        setCreation(pending);
+      }
+      setBusy(false);
     } catch (caught) {
       setError(
         caught instanceof ApiError
@@ -653,6 +667,13 @@ export function HomePage() {
     onInvitedIds={setInvitedGuestIds} startsAt={invitationStartsAt} onStartsAt={setInvitationStartsAt}
     location={invitationLocation} onLocation={setInvitationLocation} />;
 
+  const createButton = (
+    <Button type="submit" size="lg" block disabled={busy || (formatTab === 'limited' && !limitedEnabled)
+      || (serverReady ? playgroupStatus === 'loading' : planInvitation)}>
+      {busy ? t('common.creating') : planInvitation ? t('invitationPlan.create')
+        : t(serverReady ? 'home.createEvent' : 'sync.queue')}
+    </Button>
+  );
   const draftNotice = (
     <p role="status" className="mb-3 text-sm text-muted">
       {draftSaved !== null && t(draftSaved ? 'homeDraft.saved' : 'homeDraft.temporary')}
@@ -743,8 +764,8 @@ export function HomePage() {
     <>
       <ThemeToggleCorner onActiveMatchChange={() => setOngoingMatch(activeMatchPath())} />
       {pending > 0 && <p role="status" className="mb-3 rounded-xl border border-warning/40 p-3 text-xs">
-        {pending} Quick Play {pending === 1 ? 'result' : 'results'} waiting to sync. Keep this browser’s data until saved.
-        <button className="ml-2 text-neon underline" onClick={() => void syncGames()}>Retry</button>
+        {t('sync.history', { count: pending })} {failedUpload && t('sync.check')}
+        <button className="ml-2 text-neon underline" onClick={() => void syncGames()}>{t('sync.retry')}</button>
       </p>}
       <header className="mb-1">
         <h1 className="font-display text-3xl leading-[1.05] font-bold tracking-tight text-balance sm:text-4xl">
@@ -800,15 +821,25 @@ export function HomePage() {
           {t('connection.reuse', { count: previousSetup.seatCount })}
         </Link>
       )}
-      {tab === 'host' && draftPrompt && storedDraft ? <div role="group" aria-label={t('homeDraft.title')} className="mb-3 rounded-xl border border-neon/40 bg-hull p-4">
+      {creation && (tab === 'host' || !tab) && (
+        <PendingCreation owner={owner} creation={creation} initialPin={hostPin}
+          onEdit={() => {
+            setTab('host');
+            if (draftPrompt && storedDraft) applyEventDraft(storedDraft);
+            setDraftPrompt(false);
+            setDraftKey(createPlayerScope());
+            setCreation(null);
+          }} />
+      )}
+      {tab === 'host' && !creation && draftPrompt && storedDraft ? <div role="group" aria-label={t('homeDraft.title')} className="mb-3 rounded-xl border border-neon/40 bg-hull p-4">
         <p className="font-semibold">{t('homeDraft.title')}</p>
         <p className="text-muted mt-1 text-sm">{t('homeDraft.message')}</p>
         <div className="mt-3 flex gap-2">
           <Button size="sm" onClick={() => { applyEventDraft(storedDraft); setDraftPrompt(false); }}>{t('homeDraft.resume')}</Button>
-          <Button size="sm" variant="ghost" onClick={() => { clearEventSetupDraft(owner); setDraftPrompt(false); }}>{t('homeDraft.discard')}</Button>
+          <Button size="sm" variant="ghost" onClick={() => { clearEventSetupDraft(owner); setDraftKey(createPlayerScope()); setDraftPrompt(false); }}>{t('homeDraft.discard')}</Button>
         </div>
       </div> : null}
-      {tab === 'play' || (tab === 'host' && !draftPrompt) ? (
+      {tab === 'play' || (tab === 'host' && !creation && !draftPrompt) ? (
         <SlideReveal><div
           role="tablist"
           aria-label={t('home.formatMenu')}
@@ -1003,7 +1034,7 @@ export function HomePage() {
         </Panel></SlideReveal>
       ) : null}
 
-      {tab === 'host' && !draftPrompt && formatTab === 'constructed' ? (
+      {tab === 'host' && !creation && !draftPrompt && formatTab === 'constructed' ? (
         <SlideReveal elementRef={setupCard} className="home-setup-card"><Panel onSubmit={onCreate}>
           <fieldset className="mb-4">
             <legend className="text-muted mb-2 text-sm">{t('common.game')}</legend>
@@ -1460,15 +1491,13 @@ export function HomePage() {
             autoComplete="off"
             required
           />}
-          <Button type="submit" size="lg" block disabled={busy || !serverReady || playgroupStatus === 'loading'}>
-            {busy ? t('common.creating') : t(planInvitation ? 'invitationPlan.create' : 'home.createEvent')}
-          </Button>
+          {createButton}
           </SlideReveal>}
           </SlideReveal>}
         </Panel></SlideReveal>
       ) : null}
 
-      {tab === 'host' && !draftPrompt && formatTab === 'limited' ? (
+      {tab === 'host' && !creation && !draftPrompt && formatTab === 'limited' ? (
         <SlideReveal elementRef={setupCard} className="home-setup-card"><Panel onSubmit={onCreate}>
           <fieldset className="mb-4">
             <legend className="text-muted mb-2 text-sm">
@@ -1546,14 +1575,7 @@ export function HomePage() {
             autoComplete="off"
             required
           />}
-          <Button
-            type="submit"
-            size="lg"
-            block
-            disabled={busy || !serverReady || !limitedEnabled || playgroupStatus === 'loading'}
-          >
-            {busy ? t('common.creating') : t(planInvitation ? 'invitationPlan.create' : 'home.createEvent')}
-          </Button>
+          {createButton}
           </SlideReveal>}
         </Panel></SlideReveal>
       ) : null}

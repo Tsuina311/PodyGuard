@@ -79,6 +79,8 @@ import {
 import {
   enqueuePending,
   clearPending,
+  discardFirstPending,
+  listPending,
   flushPending,
   isOfflineError,
   type PendingOp,
@@ -172,13 +174,15 @@ function PlayerJoinPage({
   const [participant, setParticipant] = useState<PublicParticipant | null>(null);
   const [token, setToken] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [syncState, setSyncState] = useState<'pending' | 'failed' | 'synced'>('pending');
+  const [pendingCount, setPendingCount] = useState(() => listPending(storageCode).length);
   const [busy, setBusy] = useState(false);
   const [snapshot, setSnapshot] = useState<EventSnapshot | null>(null);
   const [trackerGameId, setTrackerGameId] = useState<string | null>(null);
   const matchTable = tableForParticipant(snapshot, participant);
   const showTracker = Boolean(trackerGameId && trackerGameId === matchTable?.gameId && (embeddedHost?.active ?? true));
   const [trackerIntent, setTrackerIntent] = useState<TrackerIntent>({ mode: 'claim' });
-  const [askRating, setAskRating] = useState(false);
+  const [ratingGame, setRatingGame] = useState<string | null>(null);
   const [treacheryRole, setTreacheryRole] =
     useState<TreacheryRoleAssignment | null>(null);
   const [roleOpen, setRoleOpen] = useState(false);
@@ -454,43 +458,65 @@ function PlayerJoinPage({
     return () => onActiveChange?.(false);
   }, [embeddedHost?.onTrackerActiveChange, participant?.status, showTracker]);
 
-  useEffect(() => {
-    if (!event || !token) {
-      return;
-    }
+  const syncPending = useCallback(async (newId?: string) => {
+    if (!event?.joinCode || !token || !participant?.id || !serverReady || !listPending(storageCode).length) return true;
     const join = event.joinCode;
     const auth = token;
+    const playerId = participant.id;
+    let created = true;
+    let failed = false;
     async function send(op: PendingOp) {
+      // Unscoped legacy operations cannot safely be applied to a newly occupied table.
+      if (!op.expectedGameId || op.participantId !== playerId) throw new ApiError(409, 'STALE_GAME', 'Unknown game');
       if (op.type === 'result') {
-        await reportGameResult(
-          join,
-          auth,
-          op.winnerParticipantId,
-          op.durationSeconds,
-        );
-        return;
-      }
-      if (op.type === 'challenge') {
-        await completeChallenge(join, auth, op.challengeId, {
-          targetParticipantId: op.targetParticipantId,
-          source: op.source,
-          confirmed: op.confirmed,
+        await reportGameResult(join, auth, op.winnerParticipantId, op.durationSeconds, op.expectedGameId);
+      } else if (op.type === 'challenge') {
+        const response = await completeChallenge(join, auth, op.challengeId, {
+          targetParticipantId: op.targetParticipantId, source: op.source, confirmed: op.confirmed,
+          expectedGameId: op.expectedGameId, operationId: op.operationId,
         });
-        return;
-      }
-      if (op.type === 'tracker-choice') {
-        await chooseGameTracker(join, auth, op.trackerUsed);
-        return;
-      }
-      await ratePod(join, auth, op.rating);
+        if (typeof response.created !== 'boolean') throw new Error('Missing acknowledgement');
+        if (op.operationId === newId) created = response.created;
+      } else if (op.type === 'tracker-choice') {
+        const response = await chooseGameTracker(join, auth, op.trackerUsed, op.expectedGameId);
+        if (!response.participant) throw new Error('Missing acknowledgement');
+      } else if (op.type === 'pod-rating') {
+        const response = await ratePod(join, auth, op.rating, op.expectedGameId);
+        if (!response.rating) throw new Error('Missing acknowledgement');
+      } else throw new ApiError(409, 'UNKNOWN_ACTION', 'Unknown action');
     }
-    void flushPending(storageCode, send);
-    const onOnline = () => {
-      void flushPending(storageCode, send);
+    await flushPending(storageCode, send, () => { failed = true; });
+    const left = listPending(storageCode).length;
+    setPendingCount(left);
+    setSyncState(!left ? 'synced' : failed ? 'failed' : 'pending');
+    return created;
+  }, [event?.joinCode, participant?.id, serverReady, token, storageCode]);
+
+  function queueAction(op: PendingOp) {
+    const operationId = createPlayerScope();
+    enqueuePending(storageCode, { ...op, participantId: participant?.id, operationId });
+    setPendingCount(listPending(storageCode).length);
+    return syncPending(operationId);
+  }
+
+  useEffect(() => {
+    const retry = () => { if (!document.hidden) void syncPending(); };
+    retry();
+    const timer = window.setInterval(retry, 15000);
+    window.addEventListener('online', retry);
+    document.addEventListener('visibilitychange', retry);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener('online', retry);
+      document.removeEventListener('visibilitychange', retry);
     };
-    window.addEventListener('online', onOnline);
-    return () => window.removeEventListener('online', onOnline);
-  }, [event, token, storageCode]);
+  }, [syncPending]);
+
+  useEffect(() => {
+    if (syncState !== 'synced') return;
+    const timer = window.setTimeout(() => setSyncState('pending'), 2500);
+    return () => window.clearTimeout(timer);
+  }, [syncState]);
 
   useEffect(() => {
     if (
@@ -761,6 +787,7 @@ function PlayerJoinPage({
         event.joinCode,
         token,
         trackerUsed,
+        matchTable?.gameId,
       );
       setParticipant(result.participant);
       if (trackerUsed && matchTable?.gameId) {
@@ -773,11 +800,11 @@ function PlayerJoinPage({
           setError(t('eventTracker.offline'));
           return;
         }
-        enqueuePending(storageCode, {
+        void queueAction({
           type: 'tracker-choice',
           trackerUsed,
+          expectedGameId: matchTable?.gameId,
         });
-        setError(t('join.offlineSaved'));
         return;
       }
       setError(
@@ -796,37 +823,6 @@ function PlayerJoinPage({
     }
     const result = await unveilMyTreacheryIdentity(event.joinCode, token);
     setTreacheryRole(result.assignment);
-  }
-
-  async function onTrackerFinished(
-    winnerId: string,
-    durationSeconds: number,
-    saved?: { participant: PublicParticipant },
-  ) {
-    if (!event || !token) {
-      throw new Error(t('common.errors.sessionUnavailable'));
-    }
-    try {
-      const result = saved ?? await reportGameResult(
-        event.joinCode,
-        token,
-        winnerId,
-        durationSeconds,
-      );
-      setParticipant(result.participant);
-    } catch (caught) {
-      if (!isOfflineError(caught)) {
-        throw caught;
-      }
-      enqueuePending(storageCode, {
-        type: 'result',
-        winnerParticipantId: winnerId,
-        durationSeconds,
-      });
-    }
-    setTrackerGameId(null);
-    setAskRating(true);
-    forgetActiveMatch(resumePath);
   }
 
   const limitedQueues = eventHasLimitedQueues(event ?? {});
@@ -888,26 +884,10 @@ function PlayerJoinPage({
     if (!event || !token) {
       throw new Error(t('common.errors.sessionUnavailable'));
     }
-    try {
-      const result = await completeChallenge(event.joinCode, token, challengeId, {
-        targetParticipantId,
-        source,
-        confirmed,
-      });
-      return result.created;
-    } catch (caught) {
-      if (!isOfflineError(caught)) {
-        throw caught;
-      }
-      enqueuePending(storageCode, {
-        type: 'challenge',
-        challengeId,
-        targetParticipantId,
-        source,
-        confirmed,
-      });
-      return true;
-    }
+    return queueAction({
+      type: 'challenge', challengeId, targetParticipantId, source, confirmed,
+      expectedGameId: matchTable?.gameId,
+    });
   }
 
   /*
@@ -923,6 +903,13 @@ function PlayerJoinPage({
           gameId={matchTable.gameId}
           players={(snapshot?.participants ?? []).filter(row => row.tableLabel === participant.tableLabel).map(row => ({ id: row.id, name: row.displayName, commanders: row.assignedCommanders ?? [] }))}
           gameMode={event!.gameMode} rulesFormat={event!.rulesFormat}
+          onFinished={saved => {
+            removeStored(trackerKey);
+            setParticipant(saved);
+            setTrackerGameId(null);
+            setRatingGame(matchTable.gameId ?? null);
+            forgetActiveMatch(resumePath);
+          }}
           onClose={() => setTrackerGameId(null)}>
         {controller => <TrackerView
           controller={controller}
@@ -939,7 +926,7 @@ function PlayerJoinPage({
               commanders: row.assignedCommanders ?? [],
             }))}
           finishLabel={event?.tournament ? t('tracker.recordGameResult') : undefined}
-          onFinish={async (winner, duration) => onTrackerFinished(winner, duration, await controller.finish(winner, duration))}
+          onFinish={controller.finish}
           onQuit={() => {
             if (embeddedHost) {
               setTrackerGameId(null);
@@ -1001,6 +988,18 @@ function PlayerJoinPage({
 
   return (
     <>
+      {syncState === 'synced' && !pendingCount && <p role="status" className="text-neon text-sm">{t('sync.synced')}</p>}
+      {pendingCount > 0 && <div role="status" className="text-warning rounded-xl border p-3 text-sm">
+        {t(syncState === 'failed' ? 'sync.failed' : 'sync.pending', { count: pendingCount })}
+        <button className="ml-3 min-h-11 underline" onClick={() => void syncPending()}>{t('sync.retry')}</button>
+        {syncState === 'failed' && <button className="ml-3 min-h-11 underline" onClick={() => {
+          if (!window.confirm(t('sync.confirmDiscard'))) return;
+          discardFirstPending(storageCode);
+          setPendingCount(listPending(storageCode).length);
+          setSyncState('pending');
+          void syncPending();
+        }}>{t('sync.discard')}</button>}
+      </div>}
       {!embeddedHost ? (
           <ThemeToggleCorner
             placement="inline"
@@ -1217,7 +1216,7 @@ function PlayerJoinPage({
                   points: participant.challengePoints ?? 0,
                 })}
               </p>
-              {askRating ? (
+              {ratingGame ? (
                 <div className="mb-4">
                   <p className="text-muted mb-2 text-sm">{t('join.howWasPod')}</p>
                   <div className="flex flex-wrap gap-2">
@@ -1235,29 +1234,8 @@ function PlayerJoinPage({
                         size="sm"
                         disabled={busy}
                         onClick={() => {
-                          void (async () => {
-                            if (!event || !token) {
-                              return;
-                            }
-                            try {
-                              await ratePod(event.joinCode, token, rating);
-                              setAskRating(false);
-                            } catch (caught) {
-                              if (isOfflineError(caught)) {
-                                enqueuePending(storageCode, {
-                                  type: 'pod-rating',
-                                  rating,
-                                });
-                                setAskRating(false);
-                                return;
-                              }
-                              setError(
-                                caught instanceof ApiError
-                                  ? caught.message
-                                  : t('common.errors.saveRating'),
-                              );
-                            }
-                          })();
+                          void queueAction({ type: 'pod-rating', rating, expectedGameId: ratingGame });
+                          setRatingGame(null);
                         }}
                       >
                         {label}
