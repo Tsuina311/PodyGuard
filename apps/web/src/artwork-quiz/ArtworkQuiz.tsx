@@ -153,7 +153,10 @@ export default function ArtworkQuiz({ prepared, onRoundCompleteChange }: {
             <h3 className="text-center text-lg font-semibold text-ink">{item.affirmation}</h3>
             <div className="artwork-quiz-review-cards grid grid-cols-2 gap-3">
               {[item.correctCard, item.incorrectCard].map((card, cardIndex) => <div className="artwork-quiz-review-card" key={card.scryfallId}>
-                <p className={cx('mb-2 text-xs font-semibold', cardIndex === 0 ? 'text-emerald-400' : 'text-red-400')}>
+                <p className={cx(
+                  'self-start rounded-md border px-2 py-1 font-semibold',
+                  cardIndex === 0 ? 'border-emerald-400/40 bg-emerald-400/10 text-emerald-400' : 'border-red-400/40 bg-red-400/10 text-red-400',
+                )}>
                   {t(cardIndex === 0 ? 'artQuiz.correctAnswer' : 'artQuiz.yourAnswer')}
                 </p>
                 <ReviewCard card={card} />

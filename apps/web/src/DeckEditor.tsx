@@ -1,6 +1,6 @@
-import { COMMANDER_POOLS } from '@podyguard/shared';
 import type { CommanderSearchProfile } from '@podyguard/shared';
 import { useTranslation } from 'react-i18next';
+import { CommanderBracketPicker } from './CommanderBracketPicker';
 import { CommanderPairPicker } from './CommanderPairPicker';
 import type { CommanderSelection } from './scryfall';
 import { Button } from './ui/Button';
@@ -52,23 +52,14 @@ export function DeckEditor({
           key={String(index)}
           className="rounded-xl border border-muted/20 bg-void/50 p-3"
         >
-          <div className="mb-2 flex flex-wrap gap-1.5">
-            {COMMANDER_POOLS.map((pool) => (
-              <button
-                key={pool.id}
-                type="button"
-                disabled={disabled}
-                className={cx(
-                  'rounded-lg border px-2 py-1 font-mono text-xs tracking-wide',
-                  row.poolId === pool.id
-                    ? 'border-neon/60 bg-neon/15 text-neon'
-                    : 'border-muted/20 text-muted hover:border-muted/35 hover:text-ink',
-                )}
-                onClick={() => update(index, { poolId: pool.id })}
-              >
-                {pool.short}
-              </button>
-            ))}
+          <div className="mb-2">
+            <CommanderBracketPicker
+              key={decks.length}
+              poolId={row.poolId}
+              disabled={disabled}
+              showQuestionnaire={requireCommanders && searchProfile === 'commander'}
+              onChange={(poolId) => update(index, { poolId })}
+            />
           </div>
           <input
             className="mb-2 h-10 w-full rounded-lg border border-muted/20 bg-void/70 px-3 text-sm outline-none placeholder:text-muted/50 focus:border-neon/70"
