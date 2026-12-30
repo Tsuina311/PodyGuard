@@ -1,8 +1,8 @@
-import { useContext, useEffect, useId, useState } from 'react';
+import { useSyncExternalStore, useEffect, useId, useState } from 'react';
 import { Search, ArrowLeftRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { CommanderSearchProfile } from '@podyguard/shared';
-import { ApiError, listCommanderArtwork, searchCommanders } from './api';
+import { ScryfallClient } from '@podyguard/shared/scryfall';
 import type {
   CommanderArtwork,
   CommanderCandidate,
@@ -11,7 +11,26 @@ import type {
 import { cx } from './ui/cx';
 import { Button } from './ui/Button';
 import { cachedCommanders, rememberCommander } from './cached-commanders';
-import { ServerReady } from './server-ready';
+
+// All pickers in this tab share Scryfall's request queue and response cache.
+// Use browser headers only, without account credentials or the current URL.
+const catalogue = new ScryfallClient({
+  fetch: (url) => fetch(url, {
+    headers: { Accept: 'application/json' },
+    credentials: 'omit',
+    referrerPolicy: 'no-referrer',
+    signal: AbortSignal.timeout(8000),
+  }),
+});
+
+function watchConnection(update: () => void) {
+  window.addEventListener('online', update);
+  window.addEventListener('offline', update);
+  return () => {
+    window.removeEventListener('online', update);
+    window.removeEventListener('offline', update);
+  };
+}
 
 type Props = {
   label: string;
@@ -34,7 +53,7 @@ export function CommanderPicker({
 }: Props) {
   const { t } = useTranslation();
   const id = useId();
-  const ready = useContext(ServerReady);
+  const online = useSyncExternalStore(watchConnection, () => navigator.onLine, () => false);
   const [query, setQuery] = useState(value?.name ?? '');
   const [results, setResults] = useState<CommanderCandidate[]>([]);
   const [searching, setSearching] = useState(false);
@@ -69,24 +88,20 @@ export function CommanderPicker({
     const partner = partnerFor?.cardId;
     const cached = cachedCommanders(trimmed, searchProfile, partner);
     setResults(cached);
-    if (!ready) return;
+    if (!online) return;
     const timer = window.setTimeout(() => {
       setSearching(true);
       setError(null);
-      void searchCommanders(trimmed, partnerFor?.cardId, searchProfile)
-        .then(({ commanders }) => {
+      void catalogue.searchCommanders(trimmed, partnerFor?.cardId, searchProfile)
+        .then((commanders) => {
           if (!cancelled) {
             setResults(commanders);
           }
         })
-        .catch((caught: unknown) => {
+        .catch(() => {
           if (!cancelled) {
             setResults(cached);
-            setError(
-              caught instanceof ApiError
-                ? caught.message
-                : t('common.errors.searchScryfall'),
-            );
+            setError(t('common.errors.searchScryfall'));
           }
         })
         .finally(() => {
@@ -99,9 +114,9 @@ export function CommanderPicker({
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [artCard?.name, partnerFor?.cardId, query, ready, searchProfile, t, value?.name]);
+  }, [artCard?.name, partnerFor?.cardId, query, online, searchProfile, t, value?.name]);
 
-  async function chooseCard(card: CommanderCandidate) {
+  function chooseCard(card: CommanderCandidate) {
     rememberCommander(card, searchProfile, partnerFor?.cardId);
     setResults([]);
     setQuery(card.name);
@@ -119,29 +134,29 @@ export function CommanderPicker({
       oracleText: card.oracleText,
       keywords: card.keywords,
     });
-    if (!ready) return;
-    setArtCard(card);
+    if (!online) return;
     setArtwork([]);
     setLoadingArt(true);
-    setError(null);
-    try {
-      const response = await listCommanderArtwork(card.oracleId, card.name);
-      setArtwork(
-        response.artwork.length > 0
-          ? response.artwork
-          : [{ cardId: card.cardId, artCropUri: card.artCropUri }],
-      );
-    } catch (caught) {
-      setArtwork([{ cardId: card.cardId, artCropUri: card.artCropUri }]);
-      setError(
-        caught instanceof ApiError
-          ? caught.message
-          : t('common.errors.loadArtwork'),
-      );
-    } finally {
-      setLoadingArt(false);
-    }
+    setArtCard(card);
   }
+
+  useEffect(() => {
+    if (!artCard) return;
+    let cancelled = false;
+    const fallback = [{ cardId: artCard.cardId, artCropUri: artCard.artCropUri }];
+    void catalogue.artworkVariants({ oracleId: artCard.oracleId, name: artCard.name })
+      .then(variants => {
+        if (!cancelled) setArtwork(variants.length ? variants : fallback);
+      })
+      .catch(() => {
+        // The selected printing remains usable if alternate art is unavailable.
+        if (!cancelled) setArtwork(fallback);
+      })
+      .finally(() => {
+        if (!cancelled) setLoadingArt(false);
+      });
+    return () => { cancelled = true; };
+  }, [artCard]);
 
   function chooseArt(card: CommanderCandidate, art: CommanderArtwork) {
     rememberCommander({ ...card, cardId: art.cardId, artCropUri: art.artCropUri }, searchProfile, partnerFor?.cardId);
@@ -233,12 +248,12 @@ export function CommanderPicker({
             picker, so the artwork grid opening below can never push the results
             down past the bottom of the screen.
           */}
-          {searching || results.length > 0 || error || (!ready && query.trim().length >= 2) ? (
+          {searching || results.length > 0 || error || (!online && query.trim().length >= 2) ? (
             <div className={cx(
               'border-muted/25 bg-void mt-1 rounded-xl border p-1 shadow-xl',
               !inlineResults && 'absolute top-full right-0 left-0 z-30 max-h-[min(21rem,55dvh)] overflow-y-auto overscroll-contain',
             )}>
-              {!ready && <p className="text-muted px-3 py-2 text-xs">
+              {(!online || (error && results.length > 0)) && <p className="text-muted px-3 py-2 text-xs">
                 {t(results.length ? 'connection.recent' : 'connection.noMatch')}
               </p>}
               {searching ? (
@@ -251,7 +266,7 @@ export function CommanderPicker({
                   key={card.cardId}
                   type="button"
                   className="hover:bg-ink/5 flex w-full items-center gap-2 rounded-lg p-2 text-left"
-                  onClick={() => void chooseCard(card)}
+                  onClick={() => chooseCard(card)}
                 >
                   <img
                     src={card.artCropUri}

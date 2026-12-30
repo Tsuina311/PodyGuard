@@ -1,3 +1,4 @@
+import { stubScryfall } from './scryfall';
 import { expect, test, type Page } from './fixtures';
 import { createConstructedEvent, prepareApp } from './helpers';
 
@@ -14,12 +15,7 @@ async function stubCommanderCatalogue(page: Page) {
     artCropUri: 'https://example.com/commander.jpg',
     typeLine: 'Legendary Creature — Human', oracleText: '', keywords: [],
   };
-  await page.route('**/api/scryfall/commanders?**', (route) =>
-    route.fulfill({ json: { cards: [commander] } }),
-  );
-  await page.route('**/api/scryfall/artwork?**', (route) =>
-    route.fulfill({ json: { artwork: [] } }),
-  );
+  await stubScryfall(page, [commander]);
 }
 
 async function joinCommander(page: Page, name: string, bracket = 'B3', saved = false) {

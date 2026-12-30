@@ -1,3 +1,4 @@
+import { stubScryfall } from './scryfall';
 import { expect, test, type Page } from './fixtures';
 import { openQuickPlaySetup } from './helpers';
 
@@ -342,8 +343,7 @@ for (const mode of ['Duel', 'Multiplayer']) {
         typeLine: 'Legendary Creature — Human Wizard', oracleText: '', keywords: [],
         artCropUri: '/counter-art/energy.jpg',
       }));
-      await page.route('**/api/scryfall/commanders?**', route => route.fulfill({ json: { cards } }));
-      await page.route('**/api/scryfall/artwork?**', route => route.fulfill({ json: { artwork: [] } }));
+      await stubScryfall(page, cards);
       const search = picker.getByRole('textbox');
       await search.fill('zur');
       // Model a keyboard that pans and shrinks only the visual viewport.
