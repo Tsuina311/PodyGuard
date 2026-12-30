@@ -1,5 +1,6 @@
+import { ServerReady } from './server-ready';
 import { historyChanged, pendingGames, syncGames } from './quick-history';
-import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode, type Ref } from 'react';
+import { useContext, useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode, type Ref } from 'react';
 import { Link, useLocation, useNavigate, useNavigationType } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
@@ -39,6 +40,7 @@ import { SavedPlayersShortcut } from './SavedPlayersPage';
 import { InvitationPlanningFields } from './game-nights/InvitationPlanningFields';
 import { createNight } from './game-nights/api';
 import { rememberRecentEvent } from './recent-events';
+import { clearEventSetupDraft, loadEventSetupDraft, saveEventSetupDraft, type EventSetupDraft } from './event-setup-draft';
 import {
   defaultHostLimitedConfigs,
   limitedConfigsForEventCreate,
@@ -86,6 +88,7 @@ type HomeTab = 'play' | 'host' | 'scan';
 type FormatTab = 'constructed' | 'limited';
 
 export function HomePage() {
+  const serverReady = useContext(ServerReady);
   useLayoutEffect(() => { window.scrollTo(0, 0); }, []);
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -102,6 +105,11 @@ export function HomePage() {
   const [tab, setTab] = useState<HomeTab | null>(() => resumeSetup ? homeState?.homeTab ?? 'play' : null);
   const [formatTab, setFormatTab] = useState<FormatTab | null>(() => resumeSetup ? homeState?.formatTab ?? 'constructed' : null);
   const setupCard = useRef<HTMLDivElement>(null);
+  const [accountSession] = useState(() => loadAccountSession());
+  const owner = accountSession?.account.id;
+  const [storedDraft] = useState(() => loadEventSetupDraft(owner));
+  const [draftPrompt, setDraftPrompt] = useState(() => Boolean(storedDraft));
+  const [draftSaved, setDraftSaved] = useState<boolean | null>(null);
   const [steps, setSteps] = useState(() => ({
     rules: resumeSetup, mode: resumeSetup, seats: resumeSetup, limited: resumeSetup, style: resumeSetup,
   }));
@@ -153,7 +161,6 @@ export function HomePage() {
   const [busy, setBusy] = useState(false);
 
   // Account & Playgroup state for authenticated hosts
-  const [accountSession] = useState(() => loadAccountSession());
   const [pending, setPending] = useState(pendingGames);
   useEffect(() => {
     const refresh = () => setPending(pendingGames());
@@ -171,7 +178,7 @@ export function HomePage() {
   );
   const [playgroupOverview, setPlaygroupOverview] =
     useState<PlaygroupOverview | null>(null);
-  const chosenGroup = useRef<string | null>(null);
+  const chosenGroup = useRef<string | null | undefined>(undefined);
   const [planInvitation, setPlanInvitation] = useState(false);
   const [invitationStartsAt, setInvitationStartsAt] = useState('');
   const [invitationLocation, setInvitationLocation] = useState('');
@@ -183,11 +190,61 @@ export function HomePage() {
     [],
   );
 
+  function applyEventDraft(draft: EventSetupDraft) {
+    setFormatTab(draft.formatTab);
+    setName(draft.name);
+    setTableCount(draft.tableCount);
+    setTableLayouts(draft.tableLayouts);
+    setAllowThreePods(draft.allowThreePods);
+    setAllowFivePods(draft.allowFivePods);
+    setHostBaseMode(draft.hostBaseMode);
+    setHostCommander(draft.hostCommander);
+    setCommanderPodSize(draft.commanderPodSize);
+    setPreferredPodSize(draft.preferredPodSize);
+    setAssassinPodSize(draft.assassinPodSize);
+    setMultiplayerPodSize(draft.multiplayerPodSize);
+    setLifetimeHours(draft.lifetimeHours);
+    setTournamentFormat(draft.tournamentFormat);
+    setOperationMode(draft.operationMode);
+    setTournamentMatchSize(draft.tournamentMatchSize);
+    setDefaultBestOf(draft.defaultBestOf);
+    setFinalBestOf(draft.finalBestOf);
+    setSwissRounds(draft.swissRounds);
+    setLimitedConfigs(draft.limitedConfigs);
+    setSelectedLocalGuestIds([]);
+    if (draft.selectedPlaygroupId !== selectedPlaygroupId) setPlaygroupOverview(null);
+    setPlanInvitation(draft.planInvitation);
+    setInvitationLocation(draft.invitationLocation);
+    setInvitationStartsAt(draft.invitationStartsAt);
+    setInvitedGuestIds(draft.invitedGuestIds);
+    setSelectedPlaygroupId(draft.selectedPlaygroupId);
+    chosenGroup.current = draft.selectedPlaygroupId;
+    setShowReturningSuggestions(draft.showReturningSuggestions);
+    setSteps(draft.steps);
+  }
+
   useEffect(() => {
-    if (!accountSession?.token) return;
+    if (draftPrompt || tab !== 'host' || !formatTab || busy || (!steps.rules && !steps.limited)) return;
+    setDraftSaved(saveEventSetupDraft(owner, {
+      version: 1, formatTab, steps, name, tableCount, planInvitation,
+      invitationStartsAt, invitationLocation, invitedGuestIds,
+      tableLayouts, allowThreePods, allowFivePods, hostBaseMode, hostCommander, commanderPodSize,
+      preferredPodSize, assassinPodSize, multiplayerPodSize, lifetimeHours, tournamentFormat,
+      operationMode, tournamentMatchSize, defaultBestOf, finalBestOf, swissRounds, limitedConfigs,
+      selectedPlaygroupId, showReturningSuggestions,
+    }));
+  }, [owner, busy, draftPrompt, steps, planInvitation, invitationStartsAt, invitationLocation, invitedGuestIds,
+    tab, formatTab, name, tableCount, tableLayouts, allowThreePods, allowFivePods,
+    hostBaseMode, hostCommander, commanderPodSize, preferredPodSize, assassinPodSize,
+    multiplayerPodSize, lifetimeHours, tournamentFormat, operationMode, tournamentMatchSize,
+    defaultBestOf, finalBestOf, swissRounds, limitedConfigs, selectedPlaygroupId, showReturningSuggestions]);
+
+  useEffect(() => {
+    if (!accountSession?.token || !serverReady) return;
+    setPlaygroupStatus('loading');
     let cancelled = false;
     void listMyPlaygroups(accountSession.token)
-      .then(async ({ playgroups: list }) => {
+      .then(({ playgroups: list }) => {
         if (cancelled) return;
         setPlaygroups(list);
         const preferred = loadPreferredPlaygroupId();
@@ -197,13 +254,11 @@ export function HomePage() {
             : null) ??
           list[0]?.id ??
           null;
-        setSelectedPlaygroupId(chosen);
-        chosenGroup.current = chosen;
-        setPlaygroupStatus('ready');
-        if (chosen) {
-          const ov = await getPlaygroupOverview(accountSession.token, chosen).catch(() => null);
-          if (!cancelled && chosenGroup.current === chosen) setPlaygroupOverview(ov?.overview ?? null);
+        if (chosenGroup.current === undefined) {
+          setSelectedPlaygroupId(chosen);
+          chosenGroup.current = chosen;
         }
+        setPlaygroupStatus('ready');
       })
       .catch(() => {
         if (!cancelled) setPlaygroupStatus('unavailable');
@@ -211,25 +266,25 @@ export function HomePage() {
     return () => {
       cancelled = true;
     };
-  }, [accountSession?.token]);
+  }, [accountSession?.token, serverReady]);
 
-  async function onChoosePlaygroup(pgId: string | null) {
+  useEffect(() => {
+    if (!selectedPlaygroupId || !accountSession || !serverReady || playgroupStatus !== 'ready') return;
+    let cancelled = false;
+    void getPlaygroupOverview(accountSession.token, selectedPlaygroupId)
+      .then(({ overview }) => { if (!cancelled) setPlaygroupOverview(overview); })
+      .catch(() => { if (!cancelled) setPlaygroupOverview(null); });
+    return () => { cancelled = true; };
+  }, [selectedPlaygroupId, accountSession, serverReady, playgroupStatus]);
+
+  function onChoosePlaygroup(pgId: string | null) {
+    if (pgId === selectedPlaygroupId) return;
     setSelectedLocalGuestIds([]);
     setSelectedPlaygroupId(pgId);
     chosenGroup.current = pgId;
     setPlaygroupOverview(null);
     setInvitedGuestIds(null);
     savePreferredPlaygroupId(pgId);
-    if (!pgId || !accountSession?.token) {
-      setPlaygroupOverview(null);
-      return;
-    }
-    try {
-      const ov = await getPlaygroupOverview(accountSession.token, pgId);
-      if (chosenGroup.current === pgId) setPlaygroupOverview(ov.overview);
-    } catch {
-      if (chosenGroup.current === pgId) setPlaygroupOverview(null);
-    }
   }
 
   function applyLastPlaygroupEventSetup() {
@@ -265,8 +320,14 @@ export function HomePage() {
       return next;
     });
   }
+  const [previousSetup] = useState(loadMatchConfig);
+  const reuseSetup = !ongoingMatch && !resumeSetup &&
+    (!previousSetup.historyOwnerId || previousSetup.historyOwnerId === owner) &&
+    (!previousSetup.playgroupId || !!previousSetup.historyOwnerId) &&
+    (previousSetup.commanders.some(seat => seat.length > 0) ||
+      defaultSeatNames(previousSetup.seatCount).some((name, i) => previousSetup.names[i] && previousSetup.names[i] !== name));
   const [trackerSeats, setTrackerSeats] = useState(() => {
-    const saved = loadMatchConfig();
+    const saved = previousSetup;
     return seatCountForMode(
       resolveConstructedMode(
         baseModeFromGameMode(saved.gameMode),
@@ -305,6 +366,8 @@ export function HomePage() {
   const limitedEnabled = limitedConfigs.some((config) => config.enabled);
 
   function selectTab(next: HomeTab) {
+    // Don't silently attach a playgroup if the host began setting up before the list arrived.
+    if (next === 'host' && chosenGroup.current === undefined) chosenGroup.current = null;
     if (next !== tab) {
       setFormatTab(null);
       resetSteps();
@@ -490,7 +553,7 @@ export function HomePage() {
 
   async function onCreate(event: FormEvent) {
     event.preventDefault();
-    if (playgroupStatus === 'loading') return;
+    if (!serverReady || busy || playgroupStatus === 'loading' || draftPrompt) return;
     setError(null);
     if (formatTab === 'limited' && !limitedEnabled) {
       setError(t('home.limitedEnableOne'));
@@ -556,11 +619,14 @@ export function HomePage() {
           invitedGuestIds: effectiveInvitedIds, eventSetup: { ...eventSetup, tableCount: Number(tableCount) },
         });
         rememberRecentEvent(`/nights/${night.id}`, night.name);
+        clearEventSetupDraft(owner);
         void navigate(`/nights/${night.id}`);
         return;
       }
       const result = await createEvent(name.trim() || suggestedName, hostPin, Number(tableCount), options);
+      if (!result.event?.joinCode || !result.hostToken) throw new Error(t('common.errors.createEvent'));
       saveHostToken(result.event.joinCode, result.hostToken, result.event.name);
+      clearEventSetupDraft(owner);
       void navigate(`/host/${result.event.joinCode}`);
     } catch (caught) {
       setError(
@@ -568,7 +634,6 @@ export function HomePage() {
           ? caught.message
           : caught instanceof Error ? caught.message : t('common.errors.createEvent'),
       );
-    } finally {
       setBusy(false);
     }
   }
@@ -588,6 +653,12 @@ export function HomePage() {
     onInvitedIds={setInvitedGuestIds} startsAt={invitationStartsAt} onStartsAt={setInvitationStartsAt}
     location={invitationLocation} onLocation={setInvitationLocation} />;
 
+  const draftNotice = (
+    <p role="status" className="mb-3 text-sm text-muted">
+      {draftSaved !== null && t(draftSaved ? 'homeDraft.saved' : 'homeDraft.temporary')}
+      {!serverReady && <span className="block">{t('homeDraft.waitingForServer')}</span>}
+    </p>
+  );
   const hostPlaygroupPicker = (
     <div role="group" aria-label={t('home.playgroup.title')} className="border-muted/20 bg-void/40 mb-4 rounded-xl border p-3">
       <p className="text-muted mb-2 text-xs font-medium tracking-wider uppercase">
@@ -724,7 +795,20 @@ export function HomePage() {
         })}
       </div>
 
-      {tab === 'play' || tab === 'host' ? (
+      {tab === 'play' && !formatTab && reuseSetup && (
+        <Link to="/match-config" className="text-neon flex min-h-11 items-center justify-center rounded-xl border border-neon/30 text-sm font-semibold">
+          {t('connection.reuse', { count: previousSetup.seatCount })}
+        </Link>
+      )}
+      {tab === 'host' && draftPrompt && storedDraft ? <div role="group" aria-label={t('homeDraft.title')} className="mb-3 rounded-xl border border-neon/40 bg-hull p-4">
+        <p className="font-semibold">{t('homeDraft.title')}</p>
+        <p className="text-muted mt-1 text-sm">{t('homeDraft.message')}</p>
+        <div className="mt-3 flex gap-2">
+          <Button size="sm" onClick={() => { applyEventDraft(storedDraft); setDraftPrompt(false); }}>{t('homeDraft.resume')}</Button>
+          <Button size="sm" variant="ghost" onClick={() => { clearEventSetupDraft(owner); setDraftPrompt(false); }}>{t('homeDraft.discard')}</Button>
+        </div>
+      </div> : null}
+      {tab === 'play' || (tab === 'host' && !draftPrompt) ? (
         <SlideReveal><div
           role="tablist"
           aria-label={t('home.formatMenu')}
@@ -919,7 +1003,7 @@ export function HomePage() {
         </Panel></SlideReveal>
       ) : null}
 
-      {tab === 'host' && formatTab === 'constructed' ? (
+      {tab === 'host' && !draftPrompt && formatTab === 'constructed' ? (
         <SlideReveal elementRef={setupCard} className="home-setup-card"><Panel onSubmit={onCreate}>
           <fieldset className="mb-4">
             <legend className="text-muted mb-2 text-sm">{t('common.game')}</legend>
@@ -1366,6 +1450,7 @@ export function HomePage() {
             max={168}
             required
           />
+          {draftNotice}
           {!planInvitation && <Field
             label={t('home.hostPin')}
             hint={t('home.hostPinHint')}
@@ -1375,7 +1460,7 @@ export function HomePage() {
             autoComplete="off"
             required
           />}
-          <Button type="submit" size="lg" block disabled={busy || playgroupStatus === 'loading'}>
+          <Button type="submit" size="lg" block disabled={busy || !serverReady || playgroupStatus === 'loading'}>
             {busy ? t('common.creating') : t(planInvitation ? 'invitationPlan.create' : 'home.createEvent')}
           </Button>
           </SlideReveal>}
@@ -1383,7 +1468,7 @@ export function HomePage() {
         </Panel></SlideReveal>
       ) : null}
 
-      {tab === 'host' && formatTab === 'limited' ? (
+      {tab === 'host' && !draftPrompt && formatTab === 'limited' ? (
         <SlideReveal elementRef={setupCard} className="home-setup-card"><Panel onSubmit={onCreate}>
           <fieldset className="mb-4">
             <legend className="text-muted mb-2 text-sm">
@@ -1451,6 +1536,7 @@ export function HomePage() {
             max={168}
             required
           />
+          {draftNotice}
           {!planInvitation && <Field
             label={t('home.hostPin')}
             hint={t('home.hostPinHint')}
@@ -1464,7 +1550,7 @@ export function HomePage() {
             type="submit"
             size="lg"
             block
-            disabled={busy || !limitedEnabled || playgroupStatus === 'loading'}
+            disabled={busy || !serverReady || !limitedEnabled || playgroupStatus === 'loading'}
           >
             {busy ? t('common.creating') : t(planInvitation ? 'invitationPlan.create' : 'home.createEvent')}
           </Button>

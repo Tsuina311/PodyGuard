@@ -1,7 +1,8 @@
+import { ServerReady } from './server-ready';
 import { EventTableLink } from './table-view/EventTableLink';
 import { EventTrackerSession, type TrackerIntent } from './table-view/EventTrackerSession';
 import { Agreement } from './game-nights/Agreement';
-import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
+import { useContext, useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { DevicePlayers } from './DevicePlayers';
 import { playerTabName } from './player-tabs';
@@ -136,6 +137,7 @@ function PlayerJoinPage({
   embeddedHost,
   scope,
 }: JoinPageProps & { scope: string }) {
+  const serverReady = useContext(ServerReady);
   const { t } = useTranslation();
   const { joinCode = '' } = useParams();
   const storageCode = playerStorageCode(joinCode, scope);
@@ -157,6 +159,10 @@ function PlayerJoinPage({
     return () => { mounted.current = false; };
   }, []);
   const [event, setEvent] = useState<PublicEvent | null>(null);
+  const [lookupAttempt, setLookupAttempt] = useState(0);
+  const editingDraft = useRef(false);
+  // Keep the live session mounted through later outages.
+  const lookupEnabled = serverReady || event !== null;
   const [displayName, setDisplayName] = useState(
     () => loadJoinDraft(storageCode).displayName,
   );
@@ -207,6 +213,7 @@ function PlayerJoinPage({
   }, [decks, displayName, joinCode, joinDraftKey, participant]);
 
   useEffect(() => {
+    if (!lookupEnabled) return;
     let cancelled = false;
     setError(null);
     setEvent(null);
@@ -235,7 +242,7 @@ function PlayerJoinPage({
               removeRecentEvent(seatPath);
               forgetActiveMatch(resumePath);
             }
-            setDisplayName(existing.displayName);
+            setDisplayName(current => current || existing.displayName);
           }
           if (loaded.playgroupId && loaded.showReturningPlayerSuggestions !== false) {
             try {
@@ -243,7 +250,7 @@ function PlayerJoinPage({
               if (!cancelled && (sug.suggestions.length > 0 || sug.mode === 'search')) {
                 setSuggestions(sug.suggestions);
                 setSuggestionMode(sug.mode);
-                setJoinStep('choose-identity');
+                if (!editingDraft.current) setJoinStep('choose-identity');
               }
             } catch {
               /* Fall back to the standard join form. */
@@ -324,7 +331,7 @@ function PlayerJoinPage({
     return () => {
       cancelled = true;
     };
-  }, [joinCode, navigate, t, scope, storageCode, seatPath, resumePath, hostPlayPath]);
+  }, [joinCode, navigate, t, scope, storageCode, seatPath, resumePath, hostPlayPath, lookupEnabled, lookupAttempt]);
 
   useEffect(() => {
     const previous = document.title;
@@ -566,7 +573,7 @@ function PlayerJoinPage({
 
   async function onJoin(submit: FormEvent) {
     submit.preventDefault();
-    if (busy || !event || !displayName.trim()) {
+    if (busy || !serverReady || !event || !displayName.trim()) {
       return;
     }
     if (
@@ -1012,7 +1019,7 @@ function PlayerJoinPage({
         </p>
       </header>}
 
-      {event && <DevicePlayers joinCode={event.joinCode} scope={scope} displayName={participant?.displayName} onOpenDesk={embeddedHost?.onOpenDesk} compact={limitedQueues} />}
+      <DevicePlayers joinCode={joinCode} scope={scope} displayName={participant?.displayName} onOpenDesk={embeddedHost?.onOpenDesk} compact={limitedQueues} />
       {event && limitedQueues && <LimitedPlayerTimeline event={event} participant={participant} snapshot={snapshot} />}
 
       {showLimitedStep && (
@@ -1032,7 +1039,9 @@ function PlayerJoinPage({
 
       <Agreement agreement={event?.pregameAgreement} />
 
-      {participant && token ? (!showLimitedStep || !activeLimited || liveWarning ? (
+      {!event && loadPlayerSession(joinCode, scope) ? (
+        <p role="status" className="text-muted text-sm">{t('connection.restoring')}</p>
+      ) : participant && token ? (!showLimitedStep || !activeLimited || liveWarning ? (
         <Panel
           title={showLimitedStep ? undefined : participant.displayName}
           aside={showLimitedStep ? undefined : <Badge tone={statusTone(participant.status)}>{participant.status}</Badge>}
@@ -1493,7 +1502,7 @@ function PlayerJoinPage({
               variant="neon"
               size="lg"
               block
-              disabled={busy || (!selectedSavedDeckId && !canJoin)}
+              disabled={!serverReady || busy || (!selectedSavedDeckId && !canJoin)}
             >
               {busy ? t('common.joining') : t('join.joinEventButton')}
             </Button>
@@ -1509,6 +1518,7 @@ function PlayerJoinPage({
         </Panel>
       ) : (
         <Panel title={t(limitedQueues ? 'join.joinEvent' : 'join.takeSeat')} onSubmit={onJoin}>
+          {!event && <p className="text-muted mb-3 text-sm">{t('connection.prepare')}</p>}
           {event?.tournament &&
           event.tournament.phase !== 'registration' ? (
             <p className="text-muted text-sm">
@@ -1534,9 +1544,10 @@ function PlayerJoinPage({
                     type="button"
                     size="sm"
                     variant="glass"
-                    onClick={() =>
-                      setDisplayName(accountSession.account.displayName)
-                    }
+                    onClick={() => {
+                      editingDraft.current = true;
+                      setDisplayName(accountSession.account.displayName);
+                    }}
                   >
                     Use my account name ({accountSession.account.displayName})
                   </Button>
@@ -1545,7 +1556,10 @@ function PlayerJoinPage({
               <Field
                 label={t('join.displayName')}
                 value={displayName}
-                onChange={(change) => setDisplayName(change.target.value)}
+                onChange={(change) => {
+                  editingDraft.current = true;
+                  setDisplayName(change.target.value);
+                }}
                 placeholder={t('join.displayNamePlaceholder')}
                 autoComplete="nickname"
                 required
@@ -1555,7 +1569,10 @@ function PlayerJoinPage({
               ) : (
                 <DeckEditor
                   decks={decks}
-                  onChange={setDeckRows}
+                  onChange={rows => {
+                    editingDraft.current = true;
+                    setDeckRows(rows);
+                  }}
                   disabled={busy}
                   requireCommanders={commanderRules}
                   searchProfile={
@@ -1578,7 +1595,7 @@ function PlayerJoinPage({
                 type="submit"
                 size="lg"
                 block
-                disabled={busy || !canJoin}
+                disabled={!serverReady || busy || !canJoin}
               >
                 {busy ? t('common.joining') : t('join.joinEventButton')}
               </Button>
@@ -1588,6 +1605,11 @@ function PlayerJoinPage({
       )}
 
       {error ? <p className="text-danger text-sm">{error}</p> : null}
+      {error && !event && serverReady && (
+        <Button type="button" variant="glass" onClick={() => setLookupAttempt(n => n + 1)}>
+          {t('join.retryLive')}
+        </Button>
+      )}
 
       {roleOpen && treacheryRole && participant ? (
         <TreacheryRoleDialog

@@ -82,6 +82,7 @@ export async function request<T>(path: string, init?: RequestInit): Promise<T> {
       },
     });
   } catch {
+    if (typeof window !== 'undefined') window.dispatchEvent(new Event('podyguard:api-unreachable'));
     throw new ApiError(
       0,
       'API_UNREACHABLE',
@@ -96,6 +97,9 @@ export async function request<T>(path: string, init?: RequestInit): Promise<T> {
     message?: string;
   };
   if (!response.ok) {
+    if (response.status >= 502 && typeof window !== 'undefined') {
+      window.dispatchEvent(new Event('podyguard:api-unreachable'));
+    }
     // Fastify's own 500s use { message }, our handled errors use { error }.
     throw new ApiError(
       response.status,

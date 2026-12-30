@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'react';
+import { useContext, useEffect, useId, useState } from 'react';
 import { Search, ArrowLeftRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { CommanderSearchProfile } from '@podyguard/shared';
@@ -10,6 +10,8 @@ import type {
 } from './scryfall';
 import { cx } from './ui/cx';
 import { Button } from './ui/Button';
+import { cachedCommanders, rememberCommander } from './cached-commanders';
+import { ServerReady } from './server-ready';
 
 type Props = {
   label: string;
@@ -32,6 +34,7 @@ export function CommanderPicker({
 }: Props) {
   const { t } = useTranslation();
   const id = useId();
+  const ready = useContext(ServerReady);
   const [query, setQuery] = useState(value?.name ?? '');
   const [results, setResults] = useState<CommanderCandidate[]>([]);
   const [searching, setSearching] = useState(false);
@@ -46,6 +49,8 @@ export function CommanderPicker({
 
   useEffect(() => {
     const trimmed = query.trim();
+    setError(null);
+    setSearching(false);
     /*
       Choosing a card writes its name into the box, so without the artwork guard
       the box would search for the card whose printings are already on screen and
@@ -61,6 +66,10 @@ export function CommanderPicker({
       return;
     }
     let cancelled = false;
+    const partner = partnerFor?.cardId;
+    const cached = cachedCommanders(trimmed, searchProfile, partner);
+    setResults(cached);
+    if (!ready) return;
     const timer = window.setTimeout(() => {
       setSearching(true);
       setError(null);
@@ -72,7 +81,7 @@ export function CommanderPicker({
         })
         .catch((caught: unknown) => {
           if (!cancelled) {
-            setResults([]);
+            setResults(cached);
             setError(
               caught instanceof ApiError
                 ? caught.message
@@ -90,9 +99,10 @@ export function CommanderPicker({
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [artCard?.name, partnerFor?.cardId, query, searchProfile, t, value?.name]);
+  }, [artCard?.name, partnerFor?.cardId, query, ready, searchProfile, t, value?.name]);
 
   async function chooseCard(card: CommanderCandidate) {
+    rememberCommander(card, searchProfile, partnerFor?.cardId);
     setResults([]);
     setQuery(card.name);
     /*
@@ -109,6 +119,7 @@ export function CommanderPicker({
       oracleText: card.oracleText,
       keywords: card.keywords,
     });
+    if (!ready) return;
     setArtCard(card);
     setArtwork([]);
     setLoadingArt(true);
@@ -133,6 +144,7 @@ export function CommanderPicker({
   }
 
   function chooseArt(card: CommanderCandidate, art: CommanderArtwork) {
+    rememberCommander({ ...card, cardId: art.cardId, artCropUri: art.artCropUri }, searchProfile, partnerFor?.cardId);
     onChange({
       oracleId: card.oracleId,
       cardId: art.cardId,
@@ -221,11 +233,14 @@ export function CommanderPicker({
             picker, so the artwork grid opening below can never push the results
             down past the bottom of the screen.
           */}
-          {searching || results.length > 0 || error ? (
+          {searching || results.length > 0 || error || (!ready && query.trim().length >= 2) ? (
             <div className={cx(
               'border-muted/25 bg-void mt-1 rounded-xl border p-1 shadow-xl',
               !inlineResults && 'absolute top-full right-0 left-0 z-30 max-h-[min(21rem,55dvh)] overflow-y-auto overscroll-contain',
             )}>
+              {!ready && <p className="text-muted px-3 py-2 text-xs">
+                {t(results.length ? 'connection.recent' : 'connection.noMatch')}
+              </p>}
               {searching ? (
                 <p className="text-muted px-3 py-2 text-xs">
                   {t('common.searching')}

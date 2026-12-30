@@ -104,7 +104,18 @@ export default defineConfig(async () => {
 
   return {
     base: publicBase(),
-    plugins: [react(), tailwindcss(), devScryfall()],
+    plugins: [react(), tailwindcss(), devScryfall(), {
+      name: 'preload-api-health',
+      apply: 'build',
+      transformIndexHtml() {
+        // On Pages, wake the separate API host while the browser downloads React.
+        const api = process.env.VITE_API_URL?.trim().replace(/\/$/, '');
+        if (!api) return;
+        return [{ tag: 'link', injectTo: 'head-prepend', attrs: {
+          rel: 'preload', as: 'fetch', crossorigin: 'anonymous', href: api + '/api/health',
+        } }];
+      },
+    }],
     define: {
       __LAN_HOST__: JSON.stringify(lan),
       __APP_VERSION__: JSON.stringify(releaseVersion()),

@@ -4,8 +4,9 @@ import { GameNightPage } from './game-nights/GameNights';
 import { useEffect, useState } from 'react';
 import { Link, Navigate, Route, Routes, useMatch, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { watchQuickHistory } from './quick-history';
+import { syncGames, watchQuickHistory } from './quick-history';
 import { checkHealth } from './api';
+import { ServerReady } from './server-ready';
 import { ConnectivityPage } from './ConnectivityPage';
 import { FeedbackProvider } from './feedback/FeedbackContext';
 import {
@@ -57,26 +58,14 @@ export function App() {
     displayPair || displayLive || displayEvent || displayLegacy,
   );
   const wide = Boolean(host || publicDisplay);
-  // Both routes are probed on every render: `||` would skip the second hook.
-  const sandbox = useMatch('/match');
-  const sandboxConfig = useMatch('/match-config');
   const tools = useMatch('/tools');
-  const savedPlayers = useMatch('/players');
-  const themes = useMatch('/themes');
-  const localLimited = useMatch('/limited');
-  const connectivity = useMatch('/connectivity');
-  const wakeDemo = useMatch('/wake');
-  const artworkQuiz = useMatch('/artwork-quiz');
   const home = useMatch({ path: '/', end: true });
-  // /wake is the same screen with no health timer, so the timed cover stays off.
-  const localOnly = Boolean(
-    sandbox || sandboxConfig || localLimited || connectivity || wakeDemo || artworkQuiz || tools || savedPlayers || themes,
-  );
   const serverWake = useServerWake();
-  const waking = serverWake.waking && !localOnly;
-  const [quizOpen, setQuizOpen] = useState(false);
-  const showWake = !localOnly && (waking || quizOpen);
+  useEffect(() => {
+    if (serverWake.ready) void syncGames();
+  }, [serverWake.ready]);
   return (
+    <ServerReady.Provider value={serverWake.ready}>
     <FeedbackProvider>
       <ButtonEffects />
       <div className={cx(
@@ -87,9 +76,7 @@ export function App() {
           aria-hidden
           className="bg-grid pointer-events-none absolute inset-0"
         />
-        {showWake ? <ServerWakeScreen serverReady={serverWake.ready} onGameOpen={setQuizOpen} onEnter={() => setQuizOpen(false)} /> : null}
         <main
-          inert={showWake}
           className={cx(
             'relative mx-auto flex w-full flex-col',
             player ? 'gap-3' : 'gap-5',
@@ -100,6 +87,7 @@ export function App() {
           )}
         >
           <PageBreadcrumbs />
+          {(home || player || host) && <ConnectionNotice waking={serverWake.waking} home={!!home} />}
           <Routes>
             <Route path="/" element={<HomePage />} />
             <Route path="/players" element={<SavedPlayersPage />} />
@@ -146,14 +134,38 @@ export function App() {
         </main>
       </div>
     </FeedbackProvider>
+    </ServerReady.Provider>
   );
 }
 
-/**
- * Cold-start wake screen, then a light shared keepalive while the tab is
- * visible. GitHub Actions also pings on a schedule; phones only fill the gaps
- * and never each open their own hammer.
- */
+function ConnectionNotice({ waking, home }: { waking: boolean; home: boolean }) {
+  const { t } = useTranslation();
+  const [state, setState] = useState<'connecting' | 'offline' | 'connected' | null>(null);
+  useEffect(() => {
+    if (waking) {
+      setState(navigator.onLine ? 'connecting' : 'offline');
+      const timer = window.setTimeout(() => setState('offline'), 60_000);
+      return () => window.clearTimeout(timer);
+    }
+    setState(current => current ? 'connected' : null);
+    const timer = window.setTimeout(() => setState(null), 2000);
+    return () => window.clearTimeout(timer);
+  }, [waking]);
+  if (!state) return null;
+  return (
+    <div className="border-muted/20 bg-void/70 flex items-center gap-3 rounded-xl border px-3 py-2 text-sm">
+      <span aria-hidden className={cx('size-2 shrink-0 rounded-full', state === 'connected'
+        ? 'bg-emerald-400' : state === 'offline' ? 'bg-muted' : 'bg-warning')} />
+      <p role="status" className="flex-1">
+        {t(`connection.${state}`)}
+        {home && waking && <span className="text-muted block text-xs">{t('connection.local')}</span>}
+      </p>
+      {home && waking && <Link className="text-neon py-2 text-xs font-semibold" to="/artwork-quiz">{t('artQuiz.title')}</Link>}
+    </div>
+  );
+}
+
+/** Wake the API in the background without interrupting an active game or form. */
 export function useServerWake(): { waking: boolean; ready: boolean } {
   const isProd = import.meta.env.PROD;
   const [healthOk, setHealthOk] = useState<boolean | null>(isProd ? null : true);
@@ -168,6 +180,7 @@ export function useServerWake(): { waking: boolean; ready: boolean } {
     let retryTimer = 0;
     let intervalTimer = 0;
     let waking = true;
+    let checking = false;
 
     const markWaited = () => {
       if (!cancelled) {
@@ -176,7 +189,7 @@ export function useServerWake(): { waking: boolean; ready: boolean } {
     };
 
     const probe = async (force: boolean) => {
-      if (cancelled) {
+      if (cancelled || checking || !navigator.onLine) {
         return;
       }
       if (
@@ -188,9 +201,12 @@ export function useServerWake(): { waking: boolean; ready: boolean } {
       ) {
         return;
       }
+      checking = true;
+      window.clearTimeout(retryTimer);
       // Claim the slot before awaiting so sibling tabs skip this beat.
       writeLastKeepAlivePingAt(Date.now());
-      const ok = await checkHealth();
+      const ok = await checkHealth() && navigator.onLine;
+      checking = false;
       if (cancelled) {
         return;
       }
@@ -201,7 +217,7 @@ export function useServerWake(): { waking: boolean; ready: boolean } {
         ok ? 'API_HEALTH_OK' : 'API_HEALTH_FAILED',
         getSessionDiagnosticId(),
       );
-      if (!ok) {
+      if (!ok && navigator.onLine) {
         retryTimer = window.setTimeout(() => void probe(true), 2500);
       }
     };
@@ -215,8 +231,21 @@ export function useServerWake(): { waking: boolean; ready: boolean } {
       void probe(waking);
     };
 
+    const reconnect = () => void probe(true);
+    const verifyConnection = () => {
+      if (!waking) reconnect();
+    };
+    const offline = () => {
+      window.clearTimeout(retryTimer);
+      waking = true;
+      setHealthOk(false);
+    };
     const delay = window.setTimeout(markWaited, 800);
-    void probe(true);
+    if (navigator.onLine) reconnect();
+    else offline();
+    window.addEventListener('online', reconnect);
+    window.addEventListener('offline', offline);
+    window.addEventListener('podyguard:api-unreachable', verifyConnection);
     document.addEventListener('visibilitychange', onVisible);
     window.addEventListener('focus', onVisible);
     intervalTimer = window.setInterval(() => {
@@ -230,6 +259,9 @@ export function useServerWake(): { waking: boolean; ready: boolean } {
       window.clearTimeout(retryTimer);
       window.clearTimeout(delay);
       window.clearInterval(intervalTimer);
+      window.removeEventListener('online', reconnect);
+      window.removeEventListener('offline', offline);
+      window.removeEventListener('podyguard:api-unreachable', verifyConnection);
       document.removeEventListener('visibilitychange', onVisible);
       window.removeEventListener('focus', onVisible);
     };

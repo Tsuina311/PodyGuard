@@ -1,4 +1,24 @@
 {
+  "connection": {
+    "reuse": "Reuse last setup · {{count}} seats",
+    "connecting": "Connecting…",
+    "offline": "Server unavailable",
+    "connected": "Connected",
+    "local": "Play now or prepare an event.",
+    "prepare": "Prepare your name and deck while we check the event rules.",
+    "restoring": "Reconnecting to your saved seat…",
+    "recent": "Recent choices on this device",
+    "noMatch": "No saved matches. Try searching again when connected."
+  },
+  "homeDraft": {
+    "saved": "Setup saved on this device. PIN excluded.",
+    "temporary": "Keep this tab open. Your browser could not save a lasting copy.",
+    "title": "Resume event setup?",
+    "message": "Your settings are on this device. Enter the host PIN again before creating the event.",
+    "resume": "Resume setup",
+    "discard": "Discard",
+    "waitingForServer": "You can keep editing. Create the event when connected."
+  },
   "tableShare": {
     "open": "Share live tracker",
     "stop": "Stop sharing",

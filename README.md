@@ -68,7 +68,20 @@ If `DATABASE_URL` is missing, the server exits with a setup message. It will not
 
 The player-facing site is a static build on **GitHub Pages** (always on). The
 API, database, and live updates stay on **Render** (free instances sleep when
-idle). Phones open Pages immediately and see a wake message while Render boots.
+idle). Pages starts waking the API while the app downloads. Quick games and
+local Limited stay usable during startup. The connection notice leaves the
+page interactive, including event setup and QR join preparation.
+
+Host event saves one unfinished setup per account on the device (one shared
+guest draft for signed-out hosts). Resume or discard it under Host event.
+Invitation details are included, but host PINs and credentials are excluded.
+Creation and joining require a live server and an explicit submission.
+Returning players can reopen saved seats once the server verifies them.
+Quick Play can reuse the previous local setup and recently selected commanders.
+Card artwork and new searches can still require a network connection.
+
+Opening the app without internet requires a previous online visit and the
+browser's cached shell. Clearing site data removes drafts and offline data.
 
 A scheduled GitHub Action (`Keep API awake`) pings `/health` on a best-effort
 cron (nominally every ten minutes). **GitHub scheduled workflows are not a
